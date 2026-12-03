@@ -17,6 +17,7 @@ import { CarbTypeBadge } from "../../../components/common/CarbTypeBadge/CarbType
 import { useCarbLookup } from "../../../carbTypes";
 import { buildMealLabel, getCoverageCodeFromMealCounts, printMealDeliveryLabels } from "../../../mealDeliveryLabel";
 import { formatTastePreference } from "../../../tastePreferences";
+import { MapsLink } from "../../../components/common/MapsLink/MapsLink";
 import {
   ChevronUp,
   ChevronDown,
@@ -317,7 +318,7 @@ const ScheduledMealDeliveryList = () => {
 
   const exportToCSV = () => {
     // Define headers
-    const headers = ["Name", "Email", "Mobile", "Address", "Meal Type", "Carb Type", "Allergy", "Taste Preference", "Selected Plan", "Meal Counts Left"];
+    const headers = ["Name", "Email", "Mobile", "Address", "Maps Link", "Meal Type", "Carb Type", "Allergy", "Taste Preference", "Selected Plan", "Meal Counts Left"];
 
     // Convert data to CSV format
     const csvData = filteredMeals.map(meal => [
@@ -325,6 +326,7 @@ const ScheduledMealDeliveryList = () => {
       meal.email,
       meal.mobile,
       meal.address,
+      meal.mapsUrl || "",
       formatDietLabel(meal),
       carbs.label(meal?.carbType),
       meal.allergy,
@@ -628,6 +630,7 @@ const ScheduledMealDeliveryList = () => {
                                   </td>
                                   <td className="px-4 py-4 text-sm text-gray-700">
                                     <div className="break-words">{meal.address}</div>
+                                    <MapsLink url={meal.mapsUrl} className="mt-1" />
                                   </td>
                                   <td className="px-4 py-4 text-sm text-gray-700">
                                     <div className="flex items-center break-words">
@@ -698,7 +701,10 @@ const ScheduledMealDeliveryList = () => {
                                 </div>
                                 <div className="flex justify-between pb-2 border-b">
                                   <span className="font-medium text-gray-500">Address:</span>
-                                  <span className="text-gray-900 text-right break-words max-w-[60%]">{meal.address}</span>
+                                  <span className="text-gray-900 text-right break-words max-w-[60%]">
+                                    {meal.address}
+                                    <MapsLink url={meal.mapsUrl} className="flex justify-end mt-1" />
+                                  </span>
                                 </div>
                                 <div className="flex justify-between pb-2 border-b">
                                   <span className="font-medium text-gray-500">Meal Type:</span>
@@ -811,6 +817,7 @@ const ScheduledMealDeliveryList = () => {
                   <div className="col-span-2">
                     <p className="flex gap-1.5 items-center text-gray-500"><MapPin className="w-3.5 h-3.5" />Address</p>
                     <p className="font-semibold">{selectedUser.postalAddress}</p>
+                    <MapsLink url={selectedUser.mapsUrl} className="mt-1" />
                   </div>
                 </div>
 

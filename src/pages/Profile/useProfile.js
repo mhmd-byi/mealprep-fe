@@ -2,6 +2,7 @@ import { useState } from "react";
 import axios from "axios";
 import { toast } from "sonner";
 import { pickProfileFields } from "../../profileFields";
+import { normalizeMapsLink } from "../../mapsLink";
 import { failureText, uploadProfilePhoto } from "../../utils/imageUpload";
 
 const useProfile = (setUserDetails, userDetails) => {
@@ -19,6 +20,7 @@ const useProfile = (setUserDetails, userDetails) => {
   const token = sessionStorage.getItem("token");
   const userId = sessionStorage.getItem("userId");
   const [profileDraft, setProfileDraft] = useState(null);
+  const [mapsDraft, setMapsDraft] = useState(null);
   const [showPopup, setShowPopup] = useState(false);
   const [file, setFile] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -79,6 +81,11 @@ const useProfile = (setUserDetails, userDetails) => {
   const handleSubmit = async (event) => {
     event.preventDefault();
     const updatedFormData = { ...formData };
+    const maps = mapsDraft === null ? null : normalizeMapsLink(mapsDraft);
+    if (maps?.error) {
+      toast.error(maps.error);
+      return;
+    }
     if (updatedFormData.password === updatedFormData.confirmPassword) {
       try {
         const response = await axios({
@@ -87,7 +94,7 @@ const useProfile = (setUserDetails, userDetails) => {
           headers: {
             Authorization: `Bearer ${token}`,
           },
-          data: { ...updatedFormData, ...(profileDraft || {}) },
+          data: { ...updatedFormData, ...(profileDraft || {}), ...(maps ? { mapsUrl: maps.value } : {}) },
         });
         // Not response.data — that's the raw server document, and its
         // `password` is the bcrypt hash, not something to show back in a
@@ -108,6 +115,7 @@ const useProfile = (setUserDetails, userDetails) => {
           firstName: response.data.firstName,
           lastName: response.data.lastName,
           postalAddress: response.data.postalAddress,
+          mapsUrl: response.data.mapsUrl || "",
           ...pickProfileFields(response.data),
         }));
         toast.success("Profile updated successfully.");
@@ -115,6 +123,8 @@ const useProfile = (setUserDetails, userDetails) => {
         const labels = Object.keys(CHANGED_FIELD_LABELS)
           .filter((key) => formData[key])
           .map((key) => CHANGED_FIELD_LABELS[key]);
+        if (maps && maps.value !== (userDetails.mapsUrl || "")) labels.push("Google Maps Link");
+        setMapsDraft(null);
         if (profileDraft) {
           const saved = pickProfileFields(userDetails);
           if (profileDraft.gender !== saved.gender || profileDraft.genderOther !== saved.genderOther) labels.push("Gender");
@@ -138,6 +148,8 @@ const useProfile = (setUserDetails, userDetails) => {
     setFormData,
     profileDraft,
     setProfileDraft,
+    mapsDraft,
+    setMapsDraft,
     showPopup,
     setShowPopup,
     handleChange,

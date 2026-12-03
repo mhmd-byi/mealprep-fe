@@ -134,6 +134,7 @@ export const useAllRegisteredUsers = () => {
     planFilter,
     downloadCSV,
     cancelQueuedPlan,
-    holidayDateKeys
+    holidayDateKeys,
+    refreshUsers: () => queryClient.invalidateQueries({ queryKey: ['users'] })
   };
 };

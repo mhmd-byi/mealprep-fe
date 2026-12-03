@@ -10,6 +10,7 @@ export const useDashboard = () => {
     email: "",
     profileImageUrl: "",
     postalAddress: "",
+    mapsUrl: "",
     password: "",
     confirmPassword: "",
     role: "", // Default to empty string while loading
@@ -40,6 +41,7 @@ export const useDashboard = () => {
           email: res.data.email,
           profileImageUrl: res.data.profileImageUrl,
           postalAddress: res.data.postalAddress,
+          mapsUrl: res.data.mapsUrl || "",
           password: res.data.password,
           confirmPassword: res.data.confirmPassword,
           role: res.data.role || "user", // Include role, default to "user" if not provided

@@ -40,6 +40,8 @@ import {
 import { calculateSubEndDate, statusCountsAsOf, subscriptionEndLabel } from "../../../subscriptionUtils";
 import { formatTastePreference } from "../../../tastePreferences";
 import { formatGender, formatProfession } from "../../../profileFields";
+import { MapsLink } from "../../../components/common/MapsLink/MapsLink";
+import { MapsLinkEditor } from "../../../components/common/MapsLink/MapsLinkEditor";
 
 // A blank field is the obvious "no allergy" case, but customers often type
 // "No" / "None" / "N/A" / "Nil" into the field instead of leaving it empty —
@@ -185,6 +187,7 @@ export const AllRegisteredUsers = () => {
     downloadCSV,
     cancelQueuedPlan,
     holidayDateKeys,
+    refreshUsers,
   } = useAllRegisteredUsers();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedUser, setSelectedUser] = useState(null);
@@ -868,6 +871,7 @@ export const AllRegisteredUsers = () => {
                               </td>
                               <td className="px-4 py-4 text-sm text-gray-700 max-w-[220px] break-words">
                                 {user.postalAddress}
+                                <MapsLink url={user.mapsUrl} className="flex mt-1" />
                               </td>
                               <td className="px-4 py-4 whitespace-nowrap">
                                 {latestSub ? (
@@ -1004,6 +1008,7 @@ export const AllRegisteredUsers = () => {
                               </span>
                               <span className="text-gray-900 text-right break-words max-w-[60%]">
                                 {user.postalAddress}
+                                <MapsLink url={user.mapsUrl} className="flex justify-end mt-1" />
                               </span>
                             </div>
                             <div className="flex justify-between pb-2 border-b">
@@ -1168,6 +1173,18 @@ export const AllRegisteredUsers = () => {
                   <div className="sm:col-span-2">
                     <DetailRow label="Address">
                       {selectedUser.postalAddress}
+                    </DetailRow>
+                  </div>
+                  <div className="sm:col-span-2">
+                    <DetailRow label="Google Maps Link">
+                      <MapsLinkEditor
+                        userId={selectedUser._id}
+                        value={selectedUser.mapsUrl}
+                        onSaved={(mapsUrl) => {
+                          setSelectedUser((prev) => ({ ...prev, mapsUrl }));
+                          refreshUsers();
+                        }}
+                      />
                     </DetailRow>
                   </div>
                 </div>

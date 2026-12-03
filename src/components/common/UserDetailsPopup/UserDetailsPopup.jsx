@@ -8,6 +8,7 @@ import { PlanBadge } from "../PlanBadge/PlanBadge";
 import { SubscriptionField } from "../SubscriptionField/SubscriptionField";
 import { CarbTypeBadge } from "../CarbTypeBadge/CarbTypeBadge";
 import { MealSlotIcon } from "../MealSlotIcon/MealSlotIcon";
+import { MapsLinkEditor } from "../MapsLink/MapsLinkEditor";
 import { formatTastePreference } from "../../../tastePreferences";
 import { formatGender, formatProfession } from "../../../profileFields";
 import { CalendarDays, CreditCard, Droplets, Utensils, History, Sun, Pencil, Package } from "lucide-react";
@@ -158,6 +159,15 @@ export const UserDetailsPopup = ({ userId, isOpen, onClose }) => {
                   <DetailRow label="Profession">{formatProfession(user) || "—"}</DetailRow>
                   <div className="sm:col-span-2">
                     <DetailRow label="Address">{user.postalAddress}</DetailRow>
+                  </div>
+                  <div className="sm:col-span-2">
+                    <DetailRow label="Google Maps Link">
+                      <MapsLinkEditor
+                        userId={user._id}
+                        value={user.mapsUrl}
+                        onSaved={(mapsUrl) => setUser((prev) => ({ ...prev, mapsUrl }))}
+                      />
+                    </DetailRow>
                   </div>
                 </div>
               </div>

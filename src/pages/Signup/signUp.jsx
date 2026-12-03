@@ -8,6 +8,7 @@ import { PasswordMatchMessage } from "../../components/common/PasswordMatchMessa
 import { useRef } from "react";
 import usePincodeValidation from "./usePincodeValidation";
 import { ShieldCheck, AlertTriangle } from "lucide-react";
+import { MAPS_LINK_HELP } from "../../mapsLink";
 
 const Signup = () => {
   const navigate = useNavigate();
@@ -196,6 +197,17 @@ const Signup = () => {
             onChange={handleChange}
             disabled={!otpVerified}
           />
+        </div>
+        <div>
+          <Input
+            id="mapsUrl"
+            name="mapsUrl"
+            type="text"
+            placeholder="Google Maps link (optional)"
+            onChange={handleChange}
+            disabled={!otpVerified}
+          />
+          <p className="mt-1 text-xs text-gray-500">{MAPS_LINK_HELP}</p>
         </div>
 
         {errMsg.length > 1 && (

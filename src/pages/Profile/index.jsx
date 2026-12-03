@@ -6,9 +6,11 @@ import { PasswordMatchMessage } from "../../components/common/PasswordMatchMessa
 import { useDashboard } from "../../components/common/Dashboard/useDashboard";
 import { Helmet } from "react-helmet";
 import { Loader } from "../../components";
-import { Camera, Mail, Phone, MapPin, Lock } from "lucide-react";
+import { Camera, Mail, Phone, MapPin, Lock, Navigation } from "lucide-react";
 import { ProfileDetailsFields } from "../../components/common/ProfileDetailsFields/ProfileDetailsFields";
+import { MapsLink } from "../../components/common/MapsLink/MapsLink";
 import { pickProfileFields } from "../../profileFields";
+import { MAPS_LINK_HELP } from "../../mapsLink";
 
 const Profile = () => {
   const { userDetails, getInitials, setUserDetails } = useDashboard();
@@ -24,6 +26,8 @@ const Profile = () => {
     formData,
     profileDraft,
     setProfileDraft,
+    mapsDraft,
+    setMapsDraft,
   } = useProfile(setUserDetails, userDetails);
 
   const currentProfile = profileDraft || pickProfileFields(userDetails);
@@ -213,6 +217,27 @@ const Profile = () => {
                       value={formData.postalAddress || userDetails.postalAddress}
                       onChange={handleChange}
                     />
+                  </div>
+
+                  <div>
+                    <label className="flex gap-1.5 items-center mb-1 text-sm font-medium text-gray-700">
+                      <Navigation className="w-3.5 h-3.5 text-gray-400" />
+                      Google Maps Link
+                      <span className="font-normal text-gray-400">(optional)</span>
+                    </label>
+                    <Input
+                      type="text"
+                      name="mapsUrl"
+                      id="maps_url"
+                      className={inputClass}
+                      placeholder="https://maps.app.goo.gl/..."
+                      value={mapsDraft ?? userDetails.mapsUrl ?? ""}
+                      onChange={(event) => setMapsDraft(event.target.value)}
+                    />
+                    <p className="mt-1 text-xs text-gray-500">{MAPS_LINK_HELP}</p>
+                    {userDetails.mapsUrl && mapsDraft === null ? (
+                      <MapsLink url={userDetails.mapsUrl} label="Check saved location" className="mt-1" />
+                    ) : null}
                   </div>
 
                   <ProfileDetailsFields

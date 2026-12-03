@@ -2,6 +2,7 @@ import axios from "axios";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { sendEmail, isValidEmail, isValidMobile, sanitizeMobileInput } from "../../utils";
+import { normalizeMapsLink } from "../../mapsLink";
 
 export const useSignup = () => {
   const navigate = useNavigate();
@@ -18,6 +19,7 @@ export const useSignup = () => {
     password: "",
     confirmPassword: "",
     postalAddress: "",
+    mapsUrl: "",
     pincode: undefined,
     gender: "",
     genderOther: "",
@@ -120,6 +122,11 @@ export const useSignup = () => {
       setErrMsg("Please enter a valid email address");
       return;
     }
+    const maps = normalizeMapsLink(formData.mapsUrl);
+    if (maps.error) {
+      setErrMsg(maps.error);
+      return;
+    }
     setLoaderState(true);
     axios({
       method: "POST",
@@ -132,6 +139,7 @@ export const useSignup = () => {
         password: formData.password,
         confirmPassword: formData.confirmPassword,
         postalAddress: formData.postalAddress + " " + formData.pincode,
+        mapsUrl: maps.value,
         gender: formData.gender,
         genderOther: formData.genderOther,
         profession: formData.profession,
