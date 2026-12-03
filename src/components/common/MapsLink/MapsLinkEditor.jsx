@@ -2,13 +2,13 @@ import { useState } from "react";
 import axios from "axios";
 import { toast } from "sonner";
 import { Pencil } from "lucide-react";
-import { MapsLink } from "./MapsLink";
+import { MapsLinkActions } from "./MapsLinkActions";
 import { normalizeMapsLink } from "../../../mapsLink";
 
 const inputClass =
   "w-full px-3 py-2 text-sm font-normal text-gray-700 bg-white rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-theme-color-1";
 
-export const MapsLinkEditor = ({ userId, value, onSaved }) => {
+export const MapsLinkEditor = ({ userId, value, name = "", onSaved }) => {
   const [draft, setDraft] = useState(null);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -70,7 +70,7 @@ export const MapsLinkEditor = ({ userId, value, onSaved }) => {
 
   return (
     <div className="flex flex-wrap gap-3 items-center">
-      {value ? <MapsLink url={value} /> : <span className="text-sm font-normal text-gray-400">Not added</span>}
+      {value ? <MapsLinkActions url={value} name={name} /> : <span className="text-sm font-normal text-gray-400">Not added</span>}
       <button
         type="button"
         onClick={() => setDraft(value || "")}

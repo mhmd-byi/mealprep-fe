@@ -165,6 +165,7 @@ export const UserDetailsPopup = ({ userId, isOpen, onClose }) => {
                       <MapsLinkEditor
                         userId={user._id}
                         value={user.mapsUrl}
+                        name={`${user.firstName || ""} ${user.lastName || ""}`}
                         onSaved={(mapsUrl) => setUser((prev) => ({ ...prev, mapsUrl }))}
                       />
                     </DetailRow>
