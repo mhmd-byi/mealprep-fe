@@ -63,6 +63,13 @@
     "userOnly": true
   },
   {
+    "name": "Macro Calculator",
+    "icon": "Calculator",
+    "path": "/dashboard/macro-calculator",
+    "requiresSubscription": false,
+    "userOnly": true
+  },
+  {
     "name": "Meal Trackings",
     "icon": "Activity",
     "path": "/dashboard/meal-tracking",

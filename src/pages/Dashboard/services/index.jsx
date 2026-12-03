@@ -11,6 +11,7 @@ import {
   ClipboardList,
   HelpCircle,
   MessageCircle,
+  Calculator,
 } from "lucide-react";
 import useSubscription from "../../Plans/useSubscription";
 
@@ -43,6 +44,7 @@ export const Services = () => {
     { name: "Taste Preferences", path: "/dashboard/my-taste-preferences", icon: Flame, tone: "bg-orange-50 text-orange-600", showOnlyToSubscribed: true },
     { name: "My Billings", path: "/dashboard/my-billing", icon: Receipt, tone: "bg-purple-50 text-purple-600", showOnlyToSubscribed: true },
     { name: "Subscription Plans", path: "/dashboard/plans", icon: ClipboardList, tone: "bg-teal-50 text-teal-600", showOnlyToSubscribed: false },
+    { name: "Macro Calculator", path: "/dashboard/macro-calculator", icon: Calculator, tone: "bg-emerald-50 text-emerald-600", showOnlyToSubscribed: false },
     { name: "Chat on WhatsApp", path: "https://wa.me/+919826157131", icon: MessageCircle, tone: "bg-green-50 text-green-600", showOnlyToSubscribed: false },
     { name: "FAQs", path: "/dashboard/help", icon: HelpCircle, tone: "bg-indigo-50 text-indigo-600", showOnlyToSubscribed: false },
   ];

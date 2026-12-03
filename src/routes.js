@@ -11,6 +11,7 @@ import { HelpPage } from "./pages/Help";
 import { MyPlan } from "./pages/My-Plans";
 import { MyMealSchedule } from "./pages/My-Schedule";
 import { MyTastePreferences } from "./pages/My-Taste";
+import MacroCalculator from "./pages/Macro-Calculator";
 import AddMeal from "./pages/Admin/Add-Meal";
 import MealLibrary from "./pages/Admin/Meal-Library";
 import MealCategories from "./pages/Admin/Meal-Categories";
@@ -113,6 +114,11 @@ export const routes = [
   {
     path: "/dashboard/my-taste-preferences",
     component: MyTastePreferences,
+    exact: true,
+  },
+  {
+    path: "/dashboard/macro-calculator",
+    component: MacroCalculator,
     exact: true,
   },
   {

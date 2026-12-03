@@ -1,11 +1,12 @@
 import React, { useState } from "react";
+import { Link } from "react-router-dom";
 import { Button } from "../../components";
 import DashboardLayoutComponent from "../../components/common/Dashboard/Dashboard";
 import { planQuote, useActivePlans } from "../../plans";
 import { useSubscription, purchaseOverlapsActiveSubs } from "./useSubscription";
 import { CheckmarkCircleOutline } from "./circleCheckmark";
 import { useActiveCarbTypes, useCarbLookup } from "../../carbTypes";
-import { CheckCircle2, Clock, Lock, Info, CalendarDays, AlertTriangle } from "lucide-react";
+import { CheckCircle2, Clock, Lock, Info, CalendarDays, AlertTriangle, Calculator } from "lucide-react";
 import { MealSlotIcon } from "../../components/common/MealSlotIcon/MealSlotIcon";
 import { TastePreferenceFields } from "../../components/common/TastePreferenceFields/TastePreferenceFields";
 
@@ -294,6 +295,13 @@ const PlansContent = ({ plans, carbTypes }) => {
                       {carbs.nutritionLine(currentPlanDetails.carbType) && (
                         <p className="mt-1 text-xs text-gray-400">{carbs.nutritionLine(currentPlanDetails.carbType)} (per meal)</p>
                       )}
+                      <Link
+                        to="/dashboard/macro-calculator"
+                        className="inline-flex gap-1 items-center mt-1.5 text-xs font-semibold text-theme-color-1 hover:underline"
+                      >
+                        <Calculator className="w-3.5 h-3.5" />
+                        Not sure? Find your carb type with the macro calculator
+                      </Link>
                     </div>
 
                     {wouldOverlap ? (
