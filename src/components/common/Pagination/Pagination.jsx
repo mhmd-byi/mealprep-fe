@@ -57,36 +57,38 @@ const Pagination = ({
     "flex items-center justify-center w-8 h-8 rounded-md border border-gray-300 bg-white text-gray-600 transition-colors duration-200 hover:border-theme-color-1 hover:text-theme-color-1 hover:bg-green-50 disabled:opacity-30 disabled:cursor-not-allowed";
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-t border-gray-200 bg-white rounded-b-lg">
-      {/* Left: rows per page selector */}
-      <div className="flex items-center gap-2">
+    <div className="flex flex-col gap-2.5 px-3 py-3 border-t border-gray-200 bg-white rounded-b-lg sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3 sm:px-4">
+      <div className="flex items-center justify-between gap-2 sm:contents">
+        {/* Left: rows per page selector */}
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="text-sm font-medium text-gray-500 whitespace-nowrap">
+            Rows per page:
+          </span>
+          <select
+            id="pagination-rows-select"
+            className="text-sm font-semibold text-gray-700 bg-gray-50 border border-gray-300 rounded-md px-2 py-1 pr-7 cursor-pointer appearance-none focus:outline-none focus:ring-2 focus:ring-theme-color-1 focus:border-theme-color-1 hover:border-theme-color-1 transition-colors duration-200"
+            value={rowsPerPage}
+            onChange={handleRowsChange}
+            aria-label="Rows per page"
+          >
+            {rowsOptions.map((opt) => (
+              <option key={opt} value={opt}>
+                {opt}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {/* Centre: item range info */}
         <span className="text-sm font-medium text-gray-500 whitespace-nowrap">
-          Rows per page:
+          {totalItems === 0
+            ? "No results"
+            : `${startItem}–${endItem} of ${totalItems}`}
         </span>
-        <select
-          id="pagination-rows-select"
-          className="text-sm font-semibold text-gray-700 bg-gray-50 border border-gray-300 rounded-md px-2 py-1 pr-7 cursor-pointer appearance-none focus:outline-none focus:ring-2 focus:ring-theme-color-1 focus:border-theme-color-1 hover:border-theme-color-1 transition-colors duration-200"
-          value={rowsPerPage}
-          onChange={handleRowsChange}
-          aria-label="Rows per page"
-        >
-          {rowsOptions.map((opt) => (
-            <option key={opt} value={opt}>
-              {opt}
-            </option>
-          ))}
-        </select>
       </div>
 
-      {/* Centre: item range info */}
-      <span className="text-sm font-medium text-gray-500 whitespace-nowrap">
-        {totalItems === 0
-          ? "No results"
-          : `${startItem}–${endItem} of ${totalItems}`}
-      </span>
-
       {/* Right: navigation controls */}
-      <div className="flex items-center gap-1">
+      <div className="flex items-center justify-center gap-1 sm:justify-start">
         {/* First page */}
         <button
           className={navBtnBase}
@@ -109,8 +111,12 @@ const Pagination = ({
           <ChevronLeft size={16} />
         </button>
 
+        <span className="min-w-[96px] mx-1 text-sm font-semibold text-center text-gray-700 sm:hidden">
+          Page {currentPage} of {totalPages}
+        </span>
+
         {/* Numbered pages */}
-        <div className="flex items-center gap-1 mx-1">
+        <div className="hidden items-center gap-1 mx-1 sm:flex">
           {pageNumbers.map((page, idx) =>
             page === "..." ? (
               <span

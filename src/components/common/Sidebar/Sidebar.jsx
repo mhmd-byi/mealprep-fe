@@ -5,14 +5,22 @@ import { AnimatePresence, motion } from "framer-motion";
 import axios from "axios";
 import { useQuery } from "@tanstack/react-query";
 import sidebarData from "./data.json";
-import whiteLogo from "../../../assets/images/logo/white-logo.png";
-import Diet from "../../../assets/images/diet.png";
+import mealprepLogo from "../../../assets/images/logo/mp-logo.png";
 import { useDashboard } from "../Dashboard/useDashboard";
-import { LogOut, X, ChevronUp, UserCircle } from "lucide-react";
+import { CalendarDays, ChevronRight, ChevronUp, ConciergeBell, Leaf, LogOut, UserCircle, X } from "lucide-react";
 import * as LucideIcons from "lucide-react";
 import { useHeader } from "../Header/useHeader";
 import useSubscription from "../../../pages/Plans/useSubscription";
 import userProfileImg from "../../../assets/images/user/user-placeholder.png";
+
+const shortPlanName = (name) => name.trim().replace(/\s+(meal\s+)?(plan|pack)$/i, "");
+
+const SummaryStat = ({ label, value, className = "flex-1" }) => (
+  <div className={`min-w-0 ${className}`}>
+    <p className="text-xs text-green-100 truncate">{label}</p>
+    <p className="text-lg font-bold leading-tight text-white truncate">{value}</p>
+  </div>
+);
 
 const Sidebar = ({ closeSidebar }) => {
   const { userDetails, isLoading: isUserLoading } = useDashboard();
@@ -121,26 +129,33 @@ const Sidebar = ({ closeSidebar }) => {
 
   const visibleItems = sidebarData.filter(isItemVisible);
   let adminSectionStarted = false;
+  const planName = isSubscribed && currentPlan?.plan ? shortPlanName(currentPlan.plan) : "No plan";
 
   return (
-    <div className="bg-[#161b16] text-white w-80 lg:w-72 h-full flex flex-col overflow-y-auto">
-      <div className="flex flex-shrink-0 justify-between items-center px-5 pt-8 pb-4">
-        <img src={whiteLogo} alt="Mealprep Logo" className="w-32" />
-        <button onClick={closeSidebar} className="p-1.5 rounded-lg hover:bg-white/10 md:hidden">
-          <X className="w-5 h-5 text-white" />
+    <div className="flex flex-col w-[82vw] max-w-[20rem] h-full overflow-y-auto text-gray-900 bg-[#fbfcf9] border-r border-gray-100 md:w-80 md:max-w-none lg:w-72">
+      <div className="flex flex-shrink-0 justify-between items-center px-4 pt-6 pb-3">
+        <img src={mealprepLogo} alt="Mealprep Logo" className="w-32" />
+        <button
+          onClick={closeSidebar}
+          aria-label="Close menu"
+          className="flex justify-center items-center w-9 h-9 bg-green-50 rounded-lg md:hidden"
+        >
+          <X className="w-5 h-5 text-gray-900" />
         </button>
       </div>
 
       {!isLoading && userRole !== "admin" && (
-        <div className="flex gap-1.5 items-center px-5 pb-4 flex-shrink-0">
-          <span className="flex gap-1.5 items-center px-2.5 py-1 text-xs font-semibold rounded-full bg-white/10 text-theme-color-1">
-            <img src={Diet} alt="meal-icon" className="w-4 h-4" />
-            {mealsLeft} meals left
-          </span>
+        <div className="flex overflow-hidden relative flex-shrink-0 gap-2 items-center px-3.5 py-2.5 mx-4 mb-2.5 bg-green-800 rounded-2xl shadow-sm">
+          <Leaf className="absolute -right-5 -bottom-6 w-20 h-20 text-white opacity-10 pointer-events-none" />
+          <ConciergeBell className="flex-shrink-0 w-6 h-6 text-green-100" />
+          <SummaryStat label="Meals Left" value={mealsLeft.toLocaleString("en-IN")} />
+          <div className="self-stretch w-px bg-white/25" />
+          <CalendarDays className="flex-shrink-0 w-[18px] h-[18px] text-green-100" />
+          <SummaryStat label="Active Plan" value={planName} className="flex-[1.2]" />
         </div>
       )}
 
-      <nav className="flex-1 px-4 pb-4 space-y-1">
+      <nav className="flex-1 px-3 pb-2">
         {isLoading ? (
           <div className="flex justify-center items-center py-10">
             <div className="w-8 h-8 rounded-full border-2 animate-spin border-theme-color-1 border-t-transparent"></div>
@@ -154,32 +169,47 @@ const Sidebar = ({ closeSidebar }) => {
             return (
               <React.Fragment key={index}>
                 {showAdminLabel && (
-                  <p className="px-3 pt-5 pb-2 text-xs font-semibold tracking-wider uppercase text-white/30">Admin</p>
+                  <p className="px-2 pt-4 pb-1.5 text-xs font-semibold tracking-wider text-gray-400 uppercase">Admin</p>
                 )}
                 <motion.button
                   initial={{ opacity: 0, x: -8 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: index * 0.025, duration: 0.2 }}
                   whileTap={{ scale: 0.97 }}
-                  className={`relative flex items-center gap-3 w-full px-3 py-2.5 rounded-xl text-sm font-medium ${
-                    isActive ? "text-white shadow-sm" : "text-white/70 hover:bg-white/10 hover:text-white"
+                  className={`relative flex items-center gap-2.5 w-full px-1.5 rounded-xl text-left ${
+                    isActive ? "shadow-sm" : "hover:bg-green-50/60"
                   }`}
                   onClick={() => handleNavigate(item.path)}
                 >
                   {isActive && (
                     <motion.div
                       layoutId="sidebarActivePill"
-                      className="absolute inset-0 rounded-xl bg-theme-color-1"
+                      className="absolute inset-0 bg-green-800 rounded-xl"
                       transition={{ type: "spring", stiffness: 500, damping: 35 }}
                     />
                   )}
-                  <Icon className="relative z-10 flex-shrink-0 w-5 h-5" />
-                  <span className="relative z-10 truncate">{item.name}</span>
-                  {item.badge && badgeCounts[item.badge] > 0 && (
-                    <span className="relative z-10 px-1.5 ml-auto min-w-[1.25rem] text-xs font-bold text-center text-white bg-red-500 rounded-full">
-                      {badgeCounts[item.badge]}
+                  <span
+                    className={`relative z-10 flex flex-shrink-0 justify-center items-center my-[5px] w-[34px] h-[34px] rounded-lg ${
+                      isActive ? "bg-white/15" : "bg-green-50"
+                    }`}
+                  >
+                    {Icon && <Icon className={`w-[18px] h-[18px] ${isActive ? "text-white" : "text-green-900"}`} />}
+                  </span>
+                  <span
+                    className={`relative z-10 flex flex-1 gap-2 items-center self-stretch pr-1.5 min-w-0 ${
+                      isActive ? "" : "border-b border-gray-100"
+                    }`}
+                  >
+                    <span className={`flex-1 text-sm font-semibold truncate ${isActive ? "text-white" : "text-gray-900"}`}>
+                      {item.name}
                     </span>
-                  )}
+                    {item.badge && badgeCounts[item.badge] > 0 && (
+                      <span className="px-1.5 min-w-[1.25rem] text-xs font-bold text-center text-white bg-red-500 rounded-full">
+                        {badgeCounts[item.badge]}
+                      </span>
+                    )}
+                    <ChevronRight className={`flex-shrink-0 w-4 h-4 ${isActive ? "text-white" : "text-gray-400"}`} />
+                  </span>
                 </motion.button>
               </React.Fragment>
             );
@@ -187,7 +217,7 @@ const Sidebar = ({ closeSidebar }) => {
         )}
       </nav>
 
-      <div className="relative flex-shrink-0 p-4 border-t border-white/10" ref={profileMenuRef}>
+      <div className="relative flex-shrink-0 px-4 pt-2 pb-4" ref={profileMenuRef}>
         {menuPos &&
           createPortal(
             <AnimatePresence>
@@ -198,23 +228,23 @@ const Sidebar = ({ closeSidebar }) => {
                   animate={{ opacity: 1, scale: 1, y: 0 }}
                   exit={{ opacity: 0, scale: 0.97, y: 4 }}
                   transition={{ type: "spring", stiffness: 450, damping: 32 }}
-                  className="overflow-hidden fixed bg-[#1f251f] rounded-xl border border-white/10 shadow-lg origin-bottom z-[300]"
+                  className="overflow-hidden fixed bg-white rounded-xl border border-gray-200 shadow-lg origin-bottom z-[300]"
                   style={{ left: menuPos.left, width: menuPos.width, bottom: menuPos.bottom }}
                 >
                   <motion.button
                     type="button"
                     whileTap={{ scale: 0.98 }}
                     onClick={handleProfileNavigate}
-                    className="flex gap-3 items-center px-4 py-3 w-full text-sm font-medium text-left transition-colors text-white/80 hover:bg-white/10 hover:text-white"
+                    className="flex gap-3 items-center px-4 py-3 w-full text-sm font-medium text-left text-gray-800 transition-colors hover:bg-gray-50"
                   >
-                    <UserCircle className="flex-shrink-0 w-4 h-4" />
+                    <UserCircle className="flex-shrink-0 w-4 h-4 text-gray-700" />
                     Profile
                   </motion.button>
                   <motion.button
                     type="button"
                     whileTap={{ scale: 0.98 }}
                     onClick={logout}
-                    className="flex gap-3 items-center px-4 py-3 w-full text-sm font-medium text-left text-red-300 transition-colors border-t border-white/10 hover:bg-white/10 hover:text-red-200"
+                    className="flex gap-3 items-center px-4 py-3 w-full text-sm font-medium text-left text-red-600 border-t border-gray-100 transition-colors hover:bg-red-50"
                   >
                     <LogOut className="flex-shrink-0 w-4 h-4" />
                     Log out
@@ -227,18 +257,19 @@ const Sidebar = ({ closeSidebar }) => {
         <button
           type="button"
           onClick={() => setIsProfileMenuOpen((v) => !v)}
-          className="flex gap-3 items-center p-2 w-full rounded-xl transition-colors hover:bg-white/10"
+          className="flex overflow-hidden relative gap-3 items-center p-3 w-full bg-green-50 rounded-2xl border border-green-100 transition-colors hover:bg-green-100/60"
         >
+          <Leaf className="absolute right-9 -bottom-6 w-[72px] h-[72px] opacity-10 pointer-events-none text-theme-color-1" />
           <img
             src={fetchUserProfileImage || userProfileImg}
             alt="Profile"
-            className="object-cover flex-shrink-0 w-10 h-10 rounded-full ring-2 ring-white/10"
+            className="object-cover flex-shrink-0 w-11 h-11 rounded-full ring-2 ring-white"
           />
           <div className="flex-1 min-w-0 text-left">
-            <p className="text-xs text-white/50">Hi there,</p>
-            <p className="font-semibold text-white truncate">{fetchUserName}</p>
+            <p className="text-xs text-gray-500">Hi there,</p>
+            <p className="font-bold text-gray-900 truncate">{fetchUserName}</p>
           </div>
-          <ChevronUp className={`flex-shrink-0 w-4 h-4 text-white/50 transition-transform ${isProfileMenuOpen ? "" : "rotate-180"}`} />
+          <ChevronUp className={`flex-shrink-0 w-[18px] h-[18px] text-gray-700 transition-transform ${isProfileMenuOpen ? "" : "rotate-180"}`} />
         </button>
       </div>
     </div>
