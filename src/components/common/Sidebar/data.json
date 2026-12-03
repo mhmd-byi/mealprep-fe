@@ -14,7 +14,7 @@
   },
   {
     "name": "À la carte",
-    "icon": "ConciergeBell",
+    "icon": "ShoppingBasket",
     "path": "/dashboard/a-la-carte",
     "requiresSubscription": false,
     "userOnly": true
@@ -57,7 +57,7 @@
   },
   {
     "name": "Subscription Plans",
-    "icon": "Layers",
+    "icon": "ClipboardList",
     "path": "/dashboard/plans",
     "requiresSubscription": false,
     "userOnly": true
