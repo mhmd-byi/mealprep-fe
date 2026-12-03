@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { Button } from "../../components";
 import { ReviewOrderPopup } from "./ReviewOrderPopup";
+import { PlanCoupon } from "./PlanCoupon";
 import DashboardLayoutComponent from "../../components/common/Dashboard/Dashboard";
 import { planQuote, useActivePlans } from "../../plans";
 import { useSubscription, purchaseOverlapsActiveSubs } from "./useSubscription";
@@ -21,6 +22,8 @@ const PlansContent = ({ plans, carbTypes }) => {
   const [errorMessages, setErrorMessages] = useState({});
   const [dateWarnings, setDateWarnings] = useState({});
   const [review, setReview] = useState(null);
+  const [couponCodes, setCouponCodes] = useState({});
+  const setCouponCode = (planName) => (code) => setCouponCodes((previous) => ({ ...previous, [planName]: code }));
 
   const formatDateLocal = (date) => {
     const year = date.getFullYear();
@@ -246,6 +249,7 @@ const PlansContent = ({ plans, carbTypes }) => {
               // needs to queue; a genuinely non-overlapping one (e.g. dinner
               // bought while only lunch is active) activates immediately.
               const wouldOverlap = purchaseOverlapsActiveSubs(currentPlanDetails.lunchDinner, currentPlans);
+              const canBuy = isActive ? !hasQueuedPlan || !wouldOverlap : !isQueued && !(hasQueuedPlan && wouldOverlap);
 
               return (
                 <div
@@ -365,6 +369,16 @@ const PlansContent = ({ plans, carbTypes }) => {
                     />
                   </div>
 
+                  {canBuy && (
+                    <PlanCoupon
+                      planName={plan.name}
+                      lunchDinner={currentPlanDetails.lunchDinner}
+                      price={price}
+                      code={couponCodes[plan.name] || ""}
+                      onCodeChange={setCouponCode(plan.name)}
+                    />
+                  )}
+
                   {/* ── Status area ── */}
                   {isActive ? (
                     // This plan is already one of the user's active plans
@@ -451,6 +465,7 @@ const PlansContent = ({ plans, carbTypes }) => {
           details={reviewDetails}
           carbLabel={carbs.label(reviewDetails.carbType)}
           startsAfterCurrent={purchaseOverlapsActiveSubs(reviewDetails.lunchDinner, currentPlans)}
+          couponCode={couponCodes[reviewPlan.name] || ""}
           onClose={() => setReview(null)}
           onPay={(couponCode, setMessage) => payForPlan(reviewPlan.name, couponCode, setMessage)}
         />

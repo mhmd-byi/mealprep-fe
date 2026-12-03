@@ -312,7 +312,7 @@ const CouponFormBody = ({ initial, couponId, uses }) => {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-6 items-start lg:grid-cols-[minmax(0,1fr)_340px]">
+    <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-6 items-start lg:grid-cols-[minmax(0,1fr)_340px] 2xl:grid-cols-[minmax(0,1fr)_400px]">
       <div className="space-y-5">
         <Section title="Code and description">
           <Field
@@ -512,7 +512,7 @@ export const CouponForm = () => {
   return (
     <DashboardLayoutComponent>
       <div className="p-4 w-full text-left sm:p-6 md:p-8">
-        <div className="mx-auto space-y-6 w-full max-w-6xl">
+        <div className="mx-auto space-y-6 w-full">
           <div>
             <Link
               to={couponId ? `/dashboard/coupons/${couponId}` : "/dashboard/coupons"}

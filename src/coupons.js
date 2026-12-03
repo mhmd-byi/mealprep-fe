@@ -23,8 +23,12 @@ export const useCouponOffers = (context, enabled) =>
   });
 
 export const useAppliedCoupon = (context, enabled = true) => {
-  const queryClient = useQueryClient();
   const [code, setCode] = useState("");
+  return useCouponCheck(context, code, setCode, enabled);
+};
+
+export const useCouponCheck = (context, code, setCode, enabled = true) => {
+  const queryClient = useQueryClient();
   const contextKey = JSON.stringify(context);
 
   const query = useQuery({

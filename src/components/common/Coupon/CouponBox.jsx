@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { AlertCircle, Check, ChevronDown, ChevronUp, TicketPercent } from "lucide-react";
 import { formatINR } from "../../../alacarteDisplay";
 import { couponErrorText, useCouponOffers } from "../../../coupons";
@@ -38,6 +38,8 @@ const OfferCard = ({ offer, busy, onApply }) =>
   );
 
 export const CouponBox = ({ coupon, context, disabled = false }) => {
+  const inputId = useId();
+  const errorId = useId();
   const [draft, setDraft] = useState("");
   const [error, setError] = useState("");
   const [isApplying, setIsApplying] = useState(false);
@@ -96,12 +98,12 @@ export const CouponBox = ({ coupon, context, disabled = false }) => {
 
   return (
     <div className="space-y-2">
-      <label htmlFor="coupon-code" className="block text-sm font-semibold text-gray-700">
+      <label htmlFor={inputId} className="block text-sm font-semibold text-gray-700">
         Coupon code
       </label>
       <div className="flex gap-2">
         <input
-          id="coupon-code"
+          id={inputId}
           value={draft}
           disabled={disabled}
           onChange={(event) => {
@@ -117,7 +119,7 @@ export const CouponBox = ({ coupon, context, disabled = false }) => {
           maxLength={20}
           placeholder="Enter code"
           aria-invalid={Boolean(shownError)}
-          aria-describedby={shownError ? "coupon-error" : undefined}
+          aria-describedby={shownError ? errorId : undefined}
           className={`flex-1 min-w-0 px-3.5 py-2.5 font-mono text-sm font-bold tracking-wider text-gray-900 bg-white rounded-xl border-2 focus:outline-none focus:ring-2 focus:ring-theme-color-1 ${
             shownError ? "border-red-500" : "border-gray-300"
           }`}
@@ -132,7 +134,7 @@ export const CouponBox = ({ coupon, context, disabled = false }) => {
         </button>
       </div>
       {shownError && (
-        <p id="coupon-error" className="flex gap-1.5 items-center text-sm text-red-700">
+        <p id={errorId} className="flex gap-1.5 items-center text-sm text-red-700">
           <AlertCircle className="flex-shrink-0 w-4 h-4" />
           {shownError}
         </p>

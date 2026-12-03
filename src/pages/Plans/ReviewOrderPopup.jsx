@@ -1,32 +1,34 @@
 import { useState } from "react";
+import { AlertTriangle, Check } from "lucide-react";
 import Popup from "../../components/common/Popup/Popup";
-import { CouponBox } from "../../components/common/Coupon/CouponBox";
 import { formatINR } from "../../alacarteDisplay";
-import { useAppliedCoupon } from "../../coupons";
+import { formatTastePreference } from "../../tastePreferences";
+import { usePlanCoupon } from "./PlanCoupon";
 
 const MEAL_TYPE_LABELS = { veg: "Veg", "non-veg": "Non-Veg", both: "Veg & Non-Veg" };
 const LUNCH_DINNER_LABELS = { lunch: "Only Lunch", dinner: "Only Dinner", lunchAndDinner: "Lunch & Dinner" };
 
 const startLabel = (dateKey) =>
-  new Date(`${dateKey}T00:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+  new Date(`${dateKey}T00:00:00`).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
 
-export const ReviewOrderPopup = ({ planName, price, meals, details, carbLabel, startsAfterCurrent, onClose, onPay }) => {
-  const coupon = useAppliedCoupon({ kind: "plan", plan: planName, lunchDinner: details.lunchDinner });
+const noop = () => {};
+
+const Detail = ({ label, children }) => (
+  <div className="flex gap-4 justify-between py-2">
+    <dt className="text-sm text-gray-500">{label}</dt>
+    <dd className="text-sm font-medium text-right text-gray-900 break-words">{children}</dd>
+  </div>
+);
+
+export const ReviewOrderPopup = ({ planName, price, meals, details, carbLabel, startsAfterCurrent, couponCode, onClose, onPay }) => {
+  const coupon = usePlanCoupon(planName, details.lunchDinner, couponCode, noop);
   const [isPaying, setIsPaying] = useState(false);
   const [message, setMessage] = useState("");
 
   const discount = coupon.appliedCode ? coupon.discount : 0;
   const total = Math.round((price - discount) * 100) / 100;
   const canPay = !isPaying && !coupon.isChecking;
-
-  const summary = [
-    MEAL_TYPE_LABELS[details.mealType] || details.mealType,
-    LUNCH_DINNER_LABELS[details.lunchDinner] || details.lunchDinner,
-    carbLabel,
-    startsAfterCurrent ? "Starts after your current plan" : details.mealStartDate ? `Starts ${startLabel(details.mealStartDate)}` : "",
-  ]
-    .filter(Boolean)
-    .join(" · ");
+  const taste = formatTastePreference(details);
 
   const handlePay = async () => {
     if (!canPay) return;
@@ -44,23 +46,41 @@ export const ReviewOrderPopup = ({ planName, price, meals, details, carbLabel, s
       maxWidthClass="max-w-lg"
       content={
         <div className="space-y-4">
-          <div className="flex gap-3 justify-between p-3.5 bg-gray-50 rounded-2xl border border-gray-100">
-            <div className="space-y-1 min-w-0">
-              <p className="font-bold text-gray-900">{planName}</p>
-              <p className="text-xs text-gray-600">{summary}</p>
-              <p className="text-xs text-gray-500">
-                {meals} meal{meals === 1 ? "" : "s"}
-              </p>
-            </div>
-            <p className="font-bold text-gray-900">{formatINR(price)}</p>
+          <div className="px-4 py-2 bg-gray-50 rounded-2xl border border-gray-100">
+            <dl className="divide-y divide-gray-200">
+              <Detail label="Plan">{planName}</Detail>
+              <Detail label="Meals">
+                {meals} meal{meals === 1 ? "" : "s"} · {LUNCH_DINNER_LABELS[details.lunchDinner] || details.lunchDinner}
+              </Detail>
+              <Detail label="Meal type">{MEAL_TYPE_LABELS[details.mealType] || details.mealType}</Detail>
+              <Detail label="Carb type">{carbLabel}</Detail>
+              <Detail label="Starts">{startsAfterCurrent ? "After your current plan ends" : details.mealStartDate ? startLabel(details.mealStartDate) : "—"}</Detail>
+              <Detail label="Allergy">{details.allergy?.trim() || "None"}</Detail>
+              <Detail label="Taste">{taste || "Not specified"}</Detail>
+            </dl>
           </div>
 
-          <CouponBox coupon={coupon} context={{ kind: "plan", plan: planName, lunchDinner: details.lunchDinner }} disabled={isPaying} />
+          {couponCode && coupon.appliedCode && (
+            <p className="flex gap-2 items-center px-3.5 py-2.5 text-sm font-semibold text-green-900 bg-green-50 rounded-xl border border-green-300">
+              <Check className="flex-shrink-0 w-4 h-4" strokeWidth={3} />
+              <span>
+                <span className="font-mono tracking-wider">{coupon.appliedCode}</span> applied · {coupon.result.headline}
+              </span>
+            </p>
+          )}
+          {couponCode && coupon.error && (
+            <p className="flex gap-2 items-start px-3.5 py-2.5 text-sm text-amber-900 bg-amber-50 rounded-xl border border-amber-300">
+              <AlertTriangle className="flex-shrink-0 mt-0.5 w-4 h-4" />
+              <span>
+                {couponCode} can't be used: {coupon.error} Go back to remove it, or pay the full price.
+              </span>
+            </p>
+          )}
 
           <div className="space-y-2 text-[15px]">
             <div className="flex justify-between text-gray-700">
               <span>Plan price</span>
-              <span>{formatINR(price)}</span>
+              <span className={discount > 0 ? "text-gray-400 line-through" : ""}>{formatINR(price)}</span>
             </div>
             {discount > 0 && (
               <div className="flex justify-between font-semibold text-green-800">
@@ -70,8 +90,9 @@ export const ReviewOrderPopup = ({ planName, price, meals, details, carbLabel, s
             )}
             <div className="flex justify-between pt-2.5 text-base font-bold text-gray-900 border-t border-gray-200">
               <span>To pay</span>
-              <span>{formatINR(total)}</span>
+              <span>{coupon.isChecking ? "Checking..." : formatINR(total)}</span>
             </div>
+            {discount > 0 && <p className="text-sm font-semibold text-right text-green-800">You save {formatINR(discount)}</p>}
           </div>
 
           {message && <p className="p-3 text-sm text-red-700 bg-red-50 rounded-lg">{message}</p>}
