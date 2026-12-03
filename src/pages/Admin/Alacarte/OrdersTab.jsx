@@ -152,6 +152,12 @@ const OrderCard = ({ order, onStatus, onClearAttention, onCheckPayment, onViewIt
       <div className="flex flex-wrap gap-3 justify-between items-center">
         <div className="text-sm text-gray-600">
           Items {formatINR(order.subtotal)}
+          {order.discount > 0 && (
+            <span className="font-semibold text-green-800">
+              {" "}
+              · Coupon {order.couponCode} −{formatINR(order.discount)}
+            </span>
+          )}
           {order.deliveryFee > 0 && <> · Delivery {formatINR(order.deliveryFee)}</>}
           <span className="ml-2 font-bold text-gray-900">Total {formatINR(order.total)}</span>
         </div>

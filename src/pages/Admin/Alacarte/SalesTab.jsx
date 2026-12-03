@@ -18,6 +18,7 @@ const HEADINGS = [
   { label: "Orders", align: "text-right" },
   { label: "Items", align: "text-right" },
   { label: "Items amount", align: "text-right" },
+  { label: "Coupons", align: "text-right" },
   { label: "Delivery fees", align: "text-right" },
   { label: "Total sales", align: "text-right" },
 ];
@@ -50,8 +51,8 @@ export const SalesTab = () => {
       <div className="flex gap-2 items-start p-3 text-sm text-blue-800 bg-blue-50 rounded-lg">
         <Info className="flex-shrink-0 mt-0.5 w-4 h-4" />
         <p>
-          Sales are counted on the day the customer paid. Orders that were never paid or have expired are left out. These figures match the À la carte line on the
-          Finance dashboard.
+          Sales are counted on the day the customer paid. Orders that were never paid or have expired are left out. Total sales are what customers paid, after coupon
+          discounts. These figures match the À la carte line on the Finance dashboard.
         </p>
       </div>
 
@@ -103,7 +104,7 @@ export const SalesTab = () => {
             <Tile
               label="Total sales"
               value={formatINR(data.totals.total)}
-              note={`Items ${formatINR(data.totals.subtotal)} + delivery ${formatINR(data.totals.deliveryFee)}`}
+              note={`Items ${formatINR(data.totals.subtotal)}${data.totals.discount > 0 ? ` − coupons ${formatINR(data.totals.discount)}` : ""} + delivery ${formatINR(data.totals.deliveryFee)}`}
             />
             <Tile label="Orders" value={count(data.totals.orders)} note={`${count(data.totals.items)} item${data.totals.items === 1 ? "" : "s"} sold`} />
             <Tile label="Average order" value={formatINR(data.totals.averageOrder)} />
@@ -156,6 +157,7 @@ export const SalesTab = () => {
                           <td className={cellClass}>{quiet ? "—" : count(day.orders)}</td>
                           <td className={cellClass}>{quiet ? "—" : count(day.items)}</td>
                           <td className={cellClass}>{quiet ? "—" : formatINR(day.subtotal)}</td>
+                          <td className={cellClass}>{quiet || !day.discount ? "—" : `−${formatINR(day.discount)}`}</td>
                           <td className={cellClass}>{quiet ? "—" : formatINR(day.deliveryFee)}</td>
                           <td className={`${cellClass} ${quiet ? "" : "font-semibold text-gray-900"}`}>{quiet ? "—" : formatINR(day.total)}</td>
                         </tr>
@@ -169,6 +171,7 @@ export const SalesTab = () => {
                     <td className="px-4 py-3 text-right whitespace-nowrap">{count(data.totals.orders)}</td>
                     <td className="px-4 py-3 text-right whitespace-nowrap">{count(data.totals.items)}</td>
                     <td className="px-4 py-3 text-right whitespace-nowrap">{formatINR(data.totals.subtotal)}</td>
+                    <td className="px-4 py-3 text-right whitespace-nowrap">{data.totals.discount > 0 ? `−${formatINR(data.totals.discount)}` : "—"}</td>
                     <td className="px-4 py-3 text-right whitespace-nowrap">{formatINR(data.totals.deliveryFee)}</td>
                     <td className="px-4 py-3 text-right whitespace-nowrap">{formatINR(data.totals.total)}</td>
                   </tr>

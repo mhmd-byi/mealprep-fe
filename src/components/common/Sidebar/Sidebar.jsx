@@ -165,7 +165,8 @@ const Sidebar = ({ closeSidebar }) => {
           visibleItems.map((item, index) => {
             const showAdminLabel = item.adminOnly && !adminSectionStarted;
             if (showAdminLabel) adminSectionStarted = true;
-            const isActive = location.pathname === item.path;
+            const isActive =
+              location.pathname === item.path || (item.path !== "/dashboard" && location.pathname.startsWith(`${item.path}/`));
             const Icon = LucideIcons[item.icon];
             return (
               <React.Fragment key={index}>

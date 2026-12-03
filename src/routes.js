@@ -40,6 +40,9 @@ import { ManageSubscriptions } from "./pages/Admin/Manage-Subscriptions";
 import { FinanceDashboard } from "./pages/Admin/Finance-Dashboard";
 import { AuditLog } from "./pages/Admin/Audit-Log";
 import CatalogLog from "./pages/Admin/CatalogLog";
+import ManageCoupons from "./pages/Admin/Coupons";
+import CouponForm from "./pages/Admin/Coupons/CouponForm";
+import CouponDetail from "./pages/Admin/Coupons/CouponDetail";
 export const routes = [
   {
     path: "/",
@@ -174,6 +177,26 @@ export const routes = [
   {
     path: "/dashboard/manage-carb-types",
     component: ManageCarbTypes,
+    exact: true,
+  },
+  {
+    path: "/dashboard/coupons",
+    component: ManageCoupons,
+    exact: true,
+  },
+  {
+    path: "/dashboard/coupons/new",
+    component: CouponForm,
+    exact: true,
+  },
+  {
+    path: "/dashboard/coupons/:couponId",
+    component: CouponDetail,
+    exact: true,
+  },
+  {
+    path: "/dashboard/coupons/:couponId/edit",
+    component: CouponForm,
     exact: true,
   },
   {

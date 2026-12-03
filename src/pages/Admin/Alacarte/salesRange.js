@@ -57,9 +57,9 @@ export const buildSalesCSV = (data) => {
     line(["Range", `${data.startDate} to ${data.endDate}`]),
     line(["Counted on", "Day the customer paid (IST)"]),
     "",
-    line(["Date", "Orders", "Items", "Items amount", "Delivery fees", "Total sales"]),
-    ...data.days.map((day) => line([day.date, day.orders, day.items, day.subtotal, day.deliveryFee, day.total])),
-    line(["Total", data.totals.orders, data.totals.items, data.totals.subtotal, data.totals.deliveryFee, data.totals.total]),
+    line(["Date", "Orders", "Items", "Items amount", "Coupon discounts", "Delivery fees", "Total sales"]),
+    ...data.days.map((day) => line([day.date, day.orders, day.items, day.subtotal, day.discount || 0, day.deliveryFee, day.total])),
+    line(["Total", data.totals.orders, data.totals.items, data.totals.subtotal, data.totals.discount || 0, data.totals.deliveryFee, data.totals.total]),
   ];
   return lines.join("\n");
 };

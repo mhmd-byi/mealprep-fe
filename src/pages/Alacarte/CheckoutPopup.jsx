@@ -3,7 +3,9 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Trash2 } from "lucide-react";
 import Popup from "../../components/common/Popup/Popup";
 import VegNonVegIcon from "../../components/common/VegNonVegIcon/VegNonVegIcon";
+import { CouponBox } from "../../components/common/Coupon/CouponBox";
 import { formatINR } from "../../alacarteDisplay";
+import { useAppliedCoupon } from "../../coupons";
 import { QuantityStepper } from "./QuantityStepper";
 import { errorText, SHOP_KEY, startPayment, useQuote, useShopConfig } from "./useAlacarteShop";
 
@@ -22,6 +24,8 @@ export const CheckoutPopup = ({ lines, onQuantity, onClose, onOrdered }) => {
   const { data: config } = useShopConfig();
   const items = lines.map((line) => ({ productId: line.product._id, quantity: line.quantity }));
   const { data: quote, error: quoteError, isPlaceholderData } = useQuote(items);
+  const couponContext = { kind: "alacarte", items };
+  const coupon = useAppliedCoupon(couponContext, items.length > 0);
 
   const [dateChoice, setDateChoice] = useState("");
   const [slotChoice, setSlotChoice] = useState("morning");
@@ -36,10 +40,20 @@ export const CheckoutPopup = ({ lines, onQuantity, onClose, onOrdered }) => {
   const slots = quote?.slots || config?.slots || [];
   const slotFee = slots.find((slot) => slot.key === slotChoice)?.fee || 0;
   const subtotal = quote ? quote.subtotal : null;
-  const total = subtotal === null ? null : subtotal + slotFee;
+  const discount = coupon.appliedCode ? coupon.discount : 0;
+  const total = subtotal === null ? null : subtotal - discount + slotFee;
   const hasSoldOut = lines.some((line) => line.product.soldOut);
   const quoteMessage = quoteError ? errorText(quoteError, "We could not price your order. Please try again.") : "";
-  const canPay = Boolean(quote) && !isPlaceholderData && !quoteError && !hasSoldOut && dates.length > 0 && Boolean(date) && address.trim().length > 0 && !isPaying;
+  const canPay =
+    Boolean(quote) &&
+    !isPlaceholderData &&
+    !quoteError &&
+    !hasSoldOut &&
+    dates.length > 0 &&
+    Boolean(date) &&
+    address.trim().length > 0 &&
+    !coupon.isChecking &&
+    !isPaying;
 
   const handlePay = async () => {
     if (!canPay) return;
@@ -47,7 +61,14 @@ export const CheckoutPopup = ({ lines, onQuantity, onClose, onOrdered }) => {
     setMessage("");
     try {
       const result = await startPayment(
-        { items, deliveryDate: date, slot: slotChoice, address: address.trim(), note: note.trim() },
+        {
+          items,
+          deliveryDate: date,
+          slot: slotChoice,
+          address: address.trim(),
+          note: note.trim(),
+          ...(coupon.appliedCode ? { couponCode: coupon.appliedCode } : {}),
+        },
         { name: sessionStorage.getItem("userName") || "", email: sessionStorage.getItem("email") || "", contact: config?.mobile || "" }
       );
       await queryClient.invalidateQueries({ queryKey: [SHOP_KEY] });
@@ -171,11 +192,19 @@ export const CheckoutPopup = ({ lines, onQuantity, onClose, onOrdered }) => {
             <input className={fieldClass} maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Ring the bell twice" />
           </Section>
 
+          <CouponBox coupon={coupon} context={couponContext} disabled={isPaying || items.length === 0} />
+
           <div className="p-4 space-y-1 text-sm bg-gray-50 rounded-xl">
             <div className="flex justify-between text-gray-600">
               <span>Items</span>
               <span>{subtotal === null ? "—" : formatINR(subtotal)}</span>
             </div>
+            {discount > 0 && (
+              <div className="flex justify-between font-semibold text-green-800">
+                <span>Coupon ({coupon.appliedCode})</span>
+                <span>−{formatINR(discount)}</span>
+              </div>
+            )}
             <div className="flex justify-between text-gray-600">
               <span>Delivery</span>
               <span>{slotFee > 0 ? formatINR(slotFee) : "Free"}</span>

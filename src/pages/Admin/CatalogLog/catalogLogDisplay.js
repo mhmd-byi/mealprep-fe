@@ -6,6 +6,7 @@ export const MODULE_LABELS = {
   category: "Product category",
   slots: "Delivery slots",
   "carb-type": "Carb type",
+  coupon: "Discount coupon",
 };
 
 export const MODULE_OPTIONS = Object.entries(MODULE_LABELS).map(([value, label]) => ({ value, label }));

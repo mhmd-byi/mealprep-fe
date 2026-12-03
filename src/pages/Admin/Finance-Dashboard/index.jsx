@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { ShieldCheck, Wallet, TrendingUp, TrendingDown, Users, Truck, Download, ChevronDown, RefreshCw, ShoppingBag } from "lucide-react";
+import { ShieldCheck, Wallet, TrendingUp, TrendingDown, Users, Truck, Download, ChevronDown, RefreshCw, ShoppingBag, TicketPercent } from "lucide-react";
 import DashboardLayoutComponent from "../../../components/common/Dashboard/Dashboard";
 import { useFinanceDashboard, PRESET_OPTIONS } from "./useFinanceDashboard";
 import { GroupedBarChart } from "./GroupedBarChart";
@@ -383,6 +383,33 @@ export const FinanceDashboardContent = () => {
                 <p className="text-xs font-medium text-gray-500">Today</p>
                 <p className="text-xl font-bold text-gray-900">{formatINR(data?.alacarte?.today?.revenue)}</p>
                 <p className="text-xs text-gray-400">{formatCount(data?.alacarte?.today?.orders)} order(s)</p>
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-4 p-4 mb-4 bg-white border border-gray-100 shadow-sm rounded-2xl sm:flex-row sm:items-center">
+              <div className="flex justify-center items-center w-10 h-10 text-violet-600 bg-violet-50 rounded-xl shrink-0">
+                <TicketPercent className="w-5 h-5" />
+              </div>
+              <div className="flex-1">
+                <p className="text-sm font-bold tracking-wider text-gray-600 uppercase">Coupon discounts given</p>
+                <p className="mt-0.5 text-xs text-gray-400">
+                  Money customers saved with coupons in the selected range. Revenue figures already show what was paid after the discount.
+                </p>
+              </div>
+              <div>
+                <p className="text-xs font-medium text-gray-500">Total</p>
+                <p className="text-xl font-bold text-gray-900">{formatINR(data?.coupons?.discount)}</p>
+                <p className="text-xs text-gray-400">{formatCount(data?.coupons?.uses)} use(s)</p>
+              </div>
+              <div>
+                <p className="text-xs font-medium text-gray-500">Plans</p>
+                <p className="text-xl font-bold text-gray-900">{formatINR(data?.coupons?.plans?.discount)}</p>
+                <p className="text-xs text-gray-400">{formatCount(data?.coupons?.plans?.uses)} use(s)</p>
+              </div>
+              <div>
+                <p className="text-xs font-medium text-gray-500">À la carte</p>
+                <p className="text-xl font-bold text-gray-900">{formatINR(data?.coupons?.alacarte?.discount)}</p>
+                <p className="text-xs text-gray-400">{formatCount(data?.coupons?.alacarte?.uses)} use(s)</p>
               </div>
             </div>
 

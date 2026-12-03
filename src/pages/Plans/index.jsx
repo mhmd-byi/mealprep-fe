@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
+import { toast } from "sonner";
 import { Button } from "../../components";
+import { ReviewOrderPopup } from "./ReviewOrderPopup";
 import DashboardLayoutComponent from "../../components/common/Dashboard/Dashboard";
 import { planQuote, useActivePlans } from "../../plans";
 import { useSubscription, purchaseOverlapsActiveSubs } from "./useSubscription";
@@ -18,6 +20,7 @@ const PlansContent = ({ plans, carbTypes }) => {
   const { handleSubscribe, isSubscribedTo, isQueuedTo, isSubscribed, hasQueuedPlan, currentPlans } = useSubscription();
   const [errorMessages, setErrorMessages] = useState({});
   const [dateWarnings, setDateWarnings] = useState({});
+  const [review, setReview] = useState(null);
 
   const formatDateLocal = (date) => {
     const year = date.getFullYear();
@@ -85,35 +88,42 @@ const PlansContent = ({ plans, carbTypes }) => {
 
   const getAdjustedPlanDetails = (plan) => planQuote(plan, planDetails[plan.name].lunchDinner);
 
-  const handlePlanSubscribe = (
-    planName,
-    mealCount,
-    price,
-    mealType,
-    carbType,
-    lunchDinner,
-    mealStartDate,
-    allergy
-  ) => {
-    const plan = plans.find((p) => p.name === planName);
-    const { price: adjustedPrice, meals: adjustedMeals } =
-      getAdjustedPlanDetails(plan);
+  const reviewPlan = review ? plans.find((p) => p.name === review) : null;
+  const reviewDetails = reviewPlan ? planDetails[reviewPlan.name] : null;
+  const reviewQuote = reviewPlan ? getAdjustedPlanDetails(reviewPlan) : null;
 
-    handleSubscribe(
+  const openReview = (planName) => {
+    setErrorMessages((previous) => ({ ...previous, [planName]: "" }));
+    setReview(planName);
+  };
+
+  const payForPlan = (planName, couponCode, setMessage) => {
+    const plan = plans.find((p) => p.name === planName);
+    const details = planDetails[planName];
+    const { price: adjustedPrice, meals: adjustedMeals } = getAdjustedPlanDetails(plan);
+
+    return handleSubscribe(
       planName,
       adjustedMeals,
       adjustedPrice,
-      mealType,
-      carbType,
-      lunchDinner,
-      mealStartDate,
-      allergy,
+      details.mealType,
+      details.carbType,
+      details.lunchDinner,
+      details.mealStartDate,
+      details.allergy,
       {
-        spiceLevel: planDetails[planName].spiceLevel,
-        flavourPreferences: planDetails[planName].flavourPreferences,
+        spiceLevel: details.spiceLevel,
+        flavourPreferences: details.flavourPreferences,
       },
-      (message) => {
-        setErrorMessages({ ...errorMessages, [planName]: message });
+      setMessage,
+      couponCode,
+      (isQueued) => {
+        setReview(null);
+        toast.success(
+          isQueued
+            ? `Payment successful. Your ${planName} is queued and will activate when your current plan finishes.`
+            : `Payment successful. Your ${planName} is now active.`
+        );
       }
     );
   };
@@ -227,7 +237,7 @@ const PlansContent = ({ plans, carbTypes }) => {
 
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
             {plans.map((plan, index) => {
-              const { price, meals, duration } = getAdjustedPlanDetails(plan);
+              const { price, duration } = getAdjustedPlanDetails(plan);
               const currentPlanDetails = planDetails[plan.name];
               const isActive = isSubscribedTo(plan.name);
               const isQueued = isQueuedTo(plan.name);
@@ -372,18 +382,7 @@ const PlansContent = ({ plans, carbTypes }) => {
                               : "This covers a different meal type than your active plan, so it will activate immediately and run alongside it."}
                           </p>
                           <Button
-                            onClick={() =>
-                              handlePlanSubscribe(
-                                plan.name,
-                                meals,
-                                price,
-                                currentPlanDetails.mealType,
-                                currentPlanDetails.carbType,
-                                currentPlanDetails.lunchDinner,
-                                currentPlanDetails.mealStartDate,
-                                currentPlanDetails.allergy
-                              )
-                            }
+                            onClick={() => openReview(plan.name)}
                             classes="w-full justify-center mt-2"
                           >
                             {wouldOverlap ? "Queue as Next Plan" : "Subscribe"}
@@ -416,18 +415,7 @@ const PlansContent = ({ plans, carbTypes }) => {
                         </p>
                       )}
                       <Button
-                        onClick={() =>
-                          handlePlanSubscribe(
-                            plan.name,
-                            meals,
-                            price,
-                            currentPlanDetails.mealType,
-                            currentPlanDetails.carbType,
-                            currentPlanDetails.lunchDinner,
-                            currentPlanDetails.mealStartDate,
-                            currentPlanDetails.allergy
-                          )
-                        }
+                        onClick={() => openReview(plan.name)}
                         classes="w-full justify-center"
                       >
                         {isSubscribed ? (wouldOverlap ? "Queue as Next Plan" : "Subscribe") : "Select"}
@@ -455,6 +443,18 @@ const PlansContent = ({ plans, carbTypes }) => {
           </div>
         </div>
       </div>
+      {reviewPlan && (
+        <ReviewOrderPopup
+          planName={reviewPlan.name}
+          price={reviewQuote.price}
+          meals={reviewQuote.meals}
+          details={reviewDetails}
+          carbLabel={carbs.label(reviewDetails.carbType)}
+          startsAfterCurrent={purchaseOverlapsActiveSubs(reviewDetails.lunchDinner, currentPlans)}
+          onClose={() => setReview(null)}
+          onPay={(couponCode, setMessage) => payForPlan(reviewPlan.name, couponCode, setMessage)}
+        />
+      )}
     </DashboardLayoutComponent>
   );
 };

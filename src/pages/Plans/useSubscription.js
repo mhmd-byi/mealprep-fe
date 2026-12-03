@@ -104,6 +104,8 @@ export const useSubscription = () => {
     allergy,
     taste,
     setErrorMessage,
+    couponCode = "",
+    onPaid = null,
   ) => {
     // Only block on an existing queued plan if THIS purchase would also need to
     // queue (i.e. it overlaps an active plan's meal-type coverage) — a genuinely
@@ -138,6 +140,7 @@ export const useSubscription = () => {
           allergy,
           spiceLevel: taste.spiceLevel,
           flavourPreferences: taste.flavourPreferences,
+          ...(couponCode ? { couponCode } : {}),
         },
         headers: {
           Authorization: `Bearer ${token}`,
@@ -179,6 +182,7 @@ export const useSubscription = () => {
 
             if (verifyResponse.status === 201) {
               const isQueued = verifyResponse.data?.isQueued || false;
+              if (onPaid) onPaid(isQueued);
 
               if (isQueued) {
                 // Notification to Customer — queued plan
@@ -257,7 +261,7 @@ Please update the system accordingly.`);
       });
     } catch (error) {
       console.error("Error initiating payment:", error);
-      setErrorMessage("Unable to initiate payment. Please try again later.");
+      setErrorMessage(error?.response?.data?.message || "Unable to initiate payment. Please try again later.");
     }
   };
 

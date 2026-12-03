@@ -74,6 +74,13 @@ export const MyOrders = () => {
               ))}
             </ul>
 
+            {order.discount > 0 && (
+              <div className="flex justify-between text-sm font-semibold text-green-800">
+                <span>Coupon{order.couponCode ? ` (${order.couponCode})` : ""}</span>
+                <span>−{formatINR(order.discount)}</span>
+              </div>
+            )}
+
             <div className="flex justify-between text-sm">
               <span className="text-gray-500">{order.deliveryFee > 0 ? `Includes ${formatINR(order.deliveryFee)} delivery` : "Free delivery"}</span>
               <span className="font-bold text-gray-900">Total {formatINR(order.total)}</span>
