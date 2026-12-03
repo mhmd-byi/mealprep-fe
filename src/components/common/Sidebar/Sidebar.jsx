@@ -12,6 +12,7 @@ import * as LucideIcons from "lucide-react";
 import { useHeader } from "../Header/useHeader";
 import useSubscription from "../../../pages/Plans/useSubscription";
 import userProfileImg from "../../../assets/images/user/user-placeholder.png";
+import { navTone } from "../../../navTones";
 
 const shortPlanName = (name) => name.trim().replace(/\s+(meal\s+)?(plan|pack)$/i, "");
 
@@ -190,10 +191,10 @@ const Sidebar = ({ closeSidebar }) => {
                   )}
                   <span
                     className={`relative z-10 flex flex-shrink-0 justify-center items-center my-[5px] w-[34px] h-[34px] rounded-lg ${
-                      isActive ? "bg-white/15" : "bg-green-50"
+                      isActive ? "bg-white/15 text-white" : navTone(item.path)
                     }`}
                   >
-                    {Icon && <Icon className={`w-[18px] h-[18px] ${isActive ? "text-white" : "text-green-900"}`} />}
+                    {Icon && <Icon className="w-[18px] h-[18px]" />}
                   </span>
                   <span
                     className={`relative z-10 flex flex-1 gap-2 items-center self-stretch pr-1.5 min-w-0 ${
