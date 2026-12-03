@@ -81,12 +81,18 @@ const formatRelativeTime = (value) => {
 
 const PREVIEW_COUNT = 10;
 
+const COUNT_TONES = {
+  green: "bg-green-100 text-green-700",
+  red: "bg-red-100 text-red-700",
+  neutral: "bg-gray-100 text-gray-500",
+};
+
 const CATEGORIES = [
   { key: "account", label: "Account Created", icon: UserPlus, tone: "bg-purple-100 text-purple-600" },
-  { key: "subscription", label: "New Subscription", icon: CreditCard, tone: "bg-teal-100 text-teal-600" },
-  { key: "renewal", label: "Renewals", icon: RefreshCw, tone: "bg-indigo-100 text-indigo-600" },
-  { key: "alacarte", label: "À la carte", icon: ShoppingBag, tone: "bg-pink-100 text-pink-600" },
-  { key: "cancellation", label: "Cancellations", icon: CalendarX, tone: "bg-red-100 text-red-600" },
+  { key: "subscription", label: "New Subscription", icon: CreditCard, tone: "bg-teal-100 text-teal-600", countTone: "green" },
+  { key: "renewal", label: "Renewals", icon: RefreshCw, tone: "bg-indigo-100 text-indigo-600", countTone: "green" },
+  { key: "alacarte", label: "À la carte", icon: ShoppingBag, tone: "bg-pink-100 text-pink-600", countTone: "green" },
+  { key: "cancellation", label: "Cancellations", icon: CalendarX, tone: "bg-red-100 text-red-600", countTone: "red" },
   { key: "customisation", label: "Customisation", icon: SlidersHorizontal, tone: "bg-orange-100 text-orange-600" },
   { key: "profile", label: "Profile Update", icon: UserCog, tone: "bg-blue-100 text-blue-600" },
   { key: "diet", label: "Meal Preference", icon: Utensils, tone: "bg-amber-100 text-amber-600" },
@@ -178,6 +184,7 @@ const AccordionSection = ({ category, items }) => {
   const [showAll, setShowAll] = useState(false);
 
   const rows = showAll ? items : items.slice(0, PREVIEW_COUNT);
+  const countTone = COUNT_TONES[items.length > 0 && category.countTone ? category.countTone : "neutral"];
 
   return (
     <div className="border-b border-gray-100 last:border-b-0">
@@ -191,7 +198,7 @@ const AccordionSection = ({ category, items }) => {
             <category.icon className="w-4 h-4" />
           </span>
           <span className="font-semibold text-gray-900">{category.label}</span>
-          <span className="px-2 py-0.5 text-xs font-semibold text-gray-500 bg-gray-100 rounded-full">{items.length}</span>
+          <span className={`px-2 py-0.5 text-xs font-bold rounded-full ${countTone}`}>{items.length}</span>
         </span>
         {isOpen ? <ChevronUp className="flex-shrink-0 w-4 h-4 text-gray-400" /> : <ChevronDown className="flex-shrink-0 w-4 h-4 text-gray-400" />}
       </button>
