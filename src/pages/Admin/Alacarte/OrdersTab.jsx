@@ -59,9 +59,13 @@ const OrderCard = ({ order, onStatus, onClearAttention, onCheckPayment, onViewIt
   return (
     <div className={`p-4 space-y-3 bg-white rounded-2xl border shadow-sm ${order.needsAttention ? "border-amber-300" : "border-gray-100"}`}>
       <div className="flex flex-wrap gap-2 justify-between items-start">
-        <div>
-          <p className="font-bold text-gray-900">{order.orderNumber}</p>
-          <p className="text-xs text-gray-500">Placed {formatDateTime(order.createdAt)}</p>
+        <div className="flex-1 min-w-0">
+          <p className="font-bold text-gray-900">
+            {order.items.map((item) => (item.quantity > 1 ? `${item.name} × ${item.quantity}` : item.name)).join(", ")}
+          </p>
+          <p className="text-xs text-gray-500">
+            {order.orderNumber} · Placed {formatDateTime(order.createdAt)}
+          </p>
         </div>
         <span className={`px-2.5 py-1 text-xs font-semibold rounded-full ${status.style}`}>{status.label}</span>
       </div>

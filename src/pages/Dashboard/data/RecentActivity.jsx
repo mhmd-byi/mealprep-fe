@@ -142,7 +142,9 @@ const ActivityTable = ({ rows }) => (
           return (
             <tr key={item._id}>
               <td className="px-4 py-3 text-gray-500 whitespace-nowrap">{formatRelativeTime(item.createdAt)}</td>
-              <td className="px-4 py-3 max-w-xs text-gray-600 truncate"><ActivityDetails item={item} /></td>
+              <td className={`px-4 py-3 max-w-xs text-gray-600 ${item.category === "alacarte" ? "min-w-[14rem]" : "truncate"}`}>
+                <ActivityDetails item={item} />
+              </td>
               <td className="px-4 py-3 whitespace-nowrap">
                 <p className="font-medium text-gray-900">{item.name}</p>
                 {item.mobile && <p className="text-xs text-gray-400">{item.mobile}</p>}
