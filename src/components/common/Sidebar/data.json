@@ -235,7 +235,8 @@
     "icon": "ShoppingBag",
     "path": "/dashboard/alacarte",
     "requiresSubscription": false,
-    "adminOnly": true
+    "adminOnly": true,
+    "badge": "alacarteOrders"
   },
   {
     "name": "Manage Plans",

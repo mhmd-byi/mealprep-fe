@@ -45,7 +45,22 @@ const Sidebar = ({ closeSidebar }) => {
     enabled: userRole === "admin",
     refetchInterval: 60 * 1000,
   });
-  const badgeCounts = { contactMessages: contactSummary?.newCount || 0 };
+  const { data: placedOrders } = useQuery({
+    queryKey: ["alacarte", "orders", "placed-count"],
+    queryFn: async () =>
+      (
+        await axios.get(`${process.env.REACT_APP_API_URL}admin/alacarte/orders`, {
+          headers: { Authorization: `Bearer ${sessionStorage.getItem("token")}` },
+          params: { status: "placed", limit: 1 },
+        })
+      ).data,
+    enabled: userRole === "admin",
+    refetchInterval: 30 * 1000,
+  });
+  const badgeCounts = {
+    contactMessages: contactSummary?.newCount || 0,
+    alacarteOrders: placedOrders?.total || 0,
+  };
 
   const navigate = useNavigate();
   const location = useLocation();
