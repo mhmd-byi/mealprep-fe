@@ -8,6 +8,7 @@ import { StackedBarChart } from "./StackedBarChart";
 import { PieChart } from "./PieChart";
 import { RecentTransactions } from "./RecentTransactions";
 import { DailySalesTable } from "./DailySalesTable";
+import { RevenueChanges } from "./RevenueChanges";
 import { formatINR, formatCompactINR, formatPercent, formatCount } from "./format";
 import { buildFinanceReportCSV, downloadCSV } from "./exportCsv";
 import { useCarbLookup } from "../../../carbTypes";
@@ -364,6 +365,10 @@ export const FinanceDashboardContent = () => {
 
             <div className="mb-4">
               <DailySalesTable />
+            </div>
+
+            <div className="mb-4">
+              <RevenueChanges />
             </div>
 
             <div className="flex flex-col gap-4 p-4 mb-4 bg-white border border-gray-100 shadow-sm rounded-2xl sm:flex-row sm:items-center">
