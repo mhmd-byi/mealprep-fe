@@ -349,10 +349,10 @@ const PlansContent = ({ plans, carbTypes }) => {
                     )}
 
                     <div>
-                      <label className="block mb-1 text-xs font-medium text-gray-500">Allergy</label>
+                      <label className="block mb-1 text-xs font-medium text-gray-500">Allergies / Note</label>
                       <input
                         type="text"
-                        placeholder="Any allergies?"
+                        placeholder="Any allergies, or a note for our kitchen?"
                         className={selectClass}
                         value={currentPlanDetails.allergy}
                         onChange={(e) => handleDetailChange(plan.name, "allergy", e.target.value)}

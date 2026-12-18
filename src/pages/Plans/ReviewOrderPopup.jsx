@@ -55,7 +55,7 @@ export const ReviewOrderPopup = ({ planName, price, meals, details, carbLabel, s
               <Detail label="Meal type">{MEAL_TYPE_LABELS[details.mealType] || details.mealType}</Detail>
               <Detail label="Carb type">{carbLabel}</Detail>
               <Detail label="Starts">{startsAfterCurrent ? "After your current plan ends" : details.mealStartDate ? startLabel(details.mealStartDate) : "—"}</Detail>
-              <Detail label="Allergy">{details.allergy?.trim() || "None"}</Detail>
+              <Detail label="Allergies / Note">{details.allergy?.trim() || "None"}</Detail>
               <Detail label="Taste">{taste || "Not specified"}</Detail>
             </dl>
           </div>

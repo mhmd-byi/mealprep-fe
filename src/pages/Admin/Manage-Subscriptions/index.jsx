@@ -315,7 +315,7 @@ export const ManageSubscriptions = () => {
     ["Diet", dietLabel],
     ["Carb type", carbLabel],
     ["Start", createWouldOverlap ? "Automatic (will queue)" : formatDate(createForm.subscriptionStartDate)],
-    ["Allergy", createForm.allergy || "None"],
+    ["Allergies / Note", createForm.allergy || "None"],
     ["Taste", formatTastePreference(createForm) || "Not specified"],
     ["Payment", createForm.paymentMethod || "No charge"],
   ];
@@ -898,7 +898,7 @@ export const ManageSubscriptions = () => {
                       />
                     </div>
                     <div>
-                      <FieldLabel label="Allergy (optional)" help="Any allergy the customer has told us about. Leave blank if there is none. It shows in the Meal Delivery List." />
+                      <FieldLabel label="Allergies / Note (optional)" help="Any allergy or note the customer has told us about. Leave blank if there is none. It shows in the Meal Delivery List." />
                       <Input
                         type="text"
                         value={createForm.allergy}
@@ -1195,7 +1195,7 @@ export const ManageSubscriptions = () => {
                         />
                       </div>
                       <div>
-                        <FieldLabel label="Allergy" help="Any allergy the customer has told us about. Leave blank if there is none. It shows in the Meal Delivery List." />
+                        <FieldLabel label="Allergies / Note" help="Any allergy or note the customer has told us about. Leave blank if there is none. It shows in the Meal Delivery List." />
                         <Input
                           type="text"
                           value={editFieldUpdates.allergy || ""}

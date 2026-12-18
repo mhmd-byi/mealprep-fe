@@ -90,7 +90,7 @@ export const useAllRegisteredUsers = () => {
   };
 
   const convertToCSV = (data) => {
-    const headers = ['Name', 'Email', 'Mobile', 'Address', 'Current Plan', 'Meal Counts Left', 'Allergy', 'Taste Preference', 'Gender', 'Profession', 'Meal Start Date', 'Est. End Date', 'Registered Date'];
+    const headers = ['Name', 'Email', 'Mobile', 'Address', 'Current Plan', 'Meal Counts Left', 'Allergies / Note', 'Taste Preference', 'Gender', 'Profession', 'Meal Start Date', 'Est. End Date', 'Registered Date'];
     const rows = data.map(user => [
       `${user.firstName} ${user.lastName}`, 
       user.email, 

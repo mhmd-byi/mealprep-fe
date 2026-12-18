@@ -194,7 +194,7 @@ export const useSubscription = () => {
 --- CUSTOMER DETAILS ---
 Name: ${userName}\nEmail: ${userEmail}\nUser ID: ${userId}\n
 --- QUEUED SUBSCRIPTION DETAILS ---
-Plan: ${planName}\nMeals Total: ${mealCount}\nMeal Type: ${mealType}\nCarb Type: ${carbType}\nPreference: ${lunchDinner}\nStart Date: ${mealStartDate}\nAllergy Info: ${allergy || "None"}\nTaste Preference: ${formatTastePreference(taste) || "Not specified"}\n
+Plan: ${planName}\nMeals Total: ${mealCount}\nMeal Type: ${mealType}\nCarb Type: ${carbType}\nPreference: ${lunchDinner}\nStart Date: ${mealStartDate}\nAllergies / Note: ${allergy || "None"}\nTaste Preference: ${formatTastePreference(taste) || "Not specified"}\n
 This plan is QUEUED and will activate when the user's current plan runs out.`);
 
                 setHasQueuedPlan(true);
@@ -218,7 +218,7 @@ This plan is QUEUED and will activate when the user's current plan runs out.`);
 --- CUSTOMER DETAILS ---
 Name: ${userName}\nEmail: ${userEmail}\nUser ID: ${userId}\n
 --- SUBSCRIPTION DETAILS ---
-Plan: ${planName}\nMeals Total: ${mealCount}\nMeal Type: ${mealType}\nCarb Type: ${carbType}\nPreference: ${lunchDinner}\nStart Date: ${mealStartDate}\nAllergy Info: ${allergy || "None"}\nTaste Preference: ${formatTastePreference(taste) || "Not specified"}\n
+Plan: ${planName}\nMeals Total: ${mealCount}\nMeal Type: ${mealType}\nCarb Type: ${carbType}\nPreference: ${lunchDinner}\nStart Date: ${mealStartDate}\nAllergies / Note: ${allergy || "None"}\nTaste Preference: ${formatTastePreference(taste) || "Not specified"}\n
 Please update the system accordingly.`);
 
                 setIsSubscribed(true);

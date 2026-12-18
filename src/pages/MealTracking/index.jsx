@@ -537,7 +537,7 @@ export const MealTracking = () => {
                             {latestSub?.subscriptionStartDate ? formatDisplayDate(latestSub.subscriptionStartDate) : "N/A"}
                           </SubscriptionField>
                           <SubscriptionField icon={Wheat} label="Carb Type">{carbs.label(latestSub?.carbType)}</SubscriptionField>
-                          <SubscriptionField icon={AlertTriangle} label="Allergy">{latestSub?.allergy || "None"}</SubscriptionField>
+                          <SubscriptionField icon={AlertTriangle} label="Allergies / Note">{latestSub?.allergy || "None"}</SubscriptionField>
                         </div>
 
                         <div>
@@ -558,7 +558,7 @@ export const MealTracking = () => {
                                     <div><span className="text-gray-500">End Date:</span> {getSubscriptionEndLabel(sub)}</div>
                                     <div><span className="text-gray-500">Carbs:</span> {carbs.label(sub.carbType)}</div>
                                     {sub.allergy && (
-                                      <div className="col-span-2"><span className="text-gray-500">Allergy:</span> <span className="font-bold text-red-500">{sub.allergy}</span></div>
+                                      <div className="col-span-2"><span className="text-gray-500">Allergies / Note:</span> <span className="font-bold text-red-500">{sub.allergy}</span></div>
                                     )}
                                     <div><span className="text-gray-500">Remaining L:</span> {sub.lunchMeals} (Today) + {sub.nextDayLunchMeals} (Next)</div>
                                     <div><span className="text-gray-500">Remaining D:</span> {sub.dinnerMeals} (Today) + {sub.nextDayDinnerMeals} (Next)</div>

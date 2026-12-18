@@ -137,7 +137,7 @@ export const QueuedPlanCard = ({ plan }) => (
       <Stat label="Carb type">
         <CarbValue carbType={plan.carbType} />
       </Stat>
-      <Stat label="Allergy">{plan.allergy || "None"}</Stat>
+      <Stat label="Allergies / Note">{plan.allergy || "None"}</Stat>
       <Stat label="Taste" className="col-span-2 md:col-span-4">
         {formatTastePreference(plan) || "Not specified"}
       </Stat>

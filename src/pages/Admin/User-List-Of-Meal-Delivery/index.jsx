@@ -318,7 +318,7 @@ const ScheduledMealDeliveryList = () => {
 
   const exportToCSV = () => {
     // Define headers
-    const headers = ["Name", "Email", "Mobile", "Address", "Maps Link", "Meal Type", "Carb Type", "Allergy", "Taste Preference", "Selected Plan", "Meal Counts Left"];
+    const headers = ["Name", "Email", "Mobile", "Address", "Maps Link", "Meal Type", "Carb Type", "Allergies / Note", "Taste Preference", "Selected Plan", "Meal Counts Left"];
 
     // Convert data to CSV format
     const csvData = filteredMeals.map(meal => [
@@ -722,7 +722,7 @@ const ScheduledMealDeliveryList = () => {
                                   <PlanBadge plan={meal?.plan} />
                                 </div>
                                 <div className="flex justify-between pb-2 border-b">
-                                  <span className="font-medium text-gray-500">Allergy:</span>
+                                  <span className="font-medium text-gray-500">Allergies / Note:</span>
                                   <span className="text-gray-900 text-right break-words max-w-[60%]">{meal?.allergy || "None"}</span>
                                 </div>
                                 <div className="flex justify-between pb-2 border-b">
@@ -861,7 +861,7 @@ const ScheduledMealDeliveryList = () => {
                             <div className="flex items-center"><span className="text-gray-500">Meals:</span>&nbsp;{sub.mealType?.charAt(0).toUpperCase() + sub.mealType?.slice(1)}<VegNonVegIcon value={sub.mealType} className="ml-2" /></div>
                             <div className="flex gap-1.5 items-center col-span-2"><span className="text-gray-500">Carbs:</span> <CarbTypeBadge carbType={sub.carbType} /></div>
                             {sub.allergy && (
-                              <div className="col-span-2"><span className="text-gray-500">Allergy:</span> <span className="font-bold text-red-500">{sub.allergy}</span></div>
+                              <div className="col-span-2"><span className="text-gray-500">Allergies / Note:</span> <span className="font-bold text-red-500">{sub.allergy}</span></div>
                             )}
                             {formatTastePreference(sub) && (
                               <div className="col-span-2"><span className="text-gray-500">Taste:</span> <span className="font-bold text-gray-800">{formatTastePreference(sub)}</span></div>

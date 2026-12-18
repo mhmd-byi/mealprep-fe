@@ -9,13 +9,28 @@ import { useTasteOptions } from "../../useTasteOptions";
 import { TastePreferenceFields } from "../../components/common/TastePreferenceFields/TastePreferenceFields";
 import { Flame, Info } from "lucide-react";
 
+const MAX_ALLERGY_LENGTH = 500;
+
 const PlanTastePreference = ({ plan, statusLabel }) => {
-  const initial = { spiceLevel: plan.spiceLevel || "", flavourPreferences: plan.flavourPreferences || [] };
+  const initial = {
+    spiceLevel: plan.spiceLevel || "",
+    flavourPreferences: plan.flavourPreferences || [],
+    allergy: plan.allergy || "",
+  };
   const [saved, setSaved] = useState(initial);
   const [draft, setDraft] = useState(initial);
   const [isSaving, setIsSaving] = useState(false);
 
-  const isChanged = draft.spiceLevel !== saved.spiceLevel || !sameFlavours(draft.flavourPreferences, saved.flavourPreferences);
+  const isChanged =
+    draft.spiceLevel !== saved.spiceLevel ||
+    !sameFlavours(draft.flavourPreferences, saved.flavourPreferences) ||
+    draft.allergy.trim() !== saved.allergy.trim();
+  const savedSummary = [
+    formatTastePreference(saved),
+    saved.allergy.trim() && `Allergies / Note: ${saved.allergy.trim()}`,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
   const handleSave = async () => {
     try {
@@ -23,12 +38,13 @@ const PlanTastePreference = ({ plan, statusLabel }) => {
       const response = await axios.put(`${process.env.REACT_APP_API_URL}subscription/${plan._id}/taste-preference`, draft, {
         headers: { Authorization: `Bearer ${sessionStorage.getItem("token")}` },
       });
-      setSaved(response.data);
-      setDraft(response.data);
-      toast.success("Taste preference saved.");
+      const next = { allergy: "", ...response.data };
+      setSaved(next);
+      setDraft(next);
+      toast.success("Your preferences are saved.");
     } catch (err) {
       console.error("Error saving taste preference:", err);
-      toast.error(err.response?.data?.message || "Failed to save taste preference.");
+      toast.error(err.response?.data?.message || "Failed to save your preferences.");
     } finally {
       setIsSaving(false);
     }
@@ -40,10 +56,22 @@ const PlanTastePreference = ({ plan, statusLabel }) => {
         <p className="font-semibold text-gray-900">{plan.plan}</p>
         <span className="px-2.5 py-1 text-xs font-semibold text-gray-600 bg-gray-100 rounded-full">{statusLabel}</span>
       </div>
+      <div>
+        <label className="block mb-1 text-xs font-medium text-gray-500">Allergies / Note</label>
+        <textarea
+          rows={2}
+          maxLength={MAX_ALLERGY_LENGTH}
+          placeholder="Any allergies, or a note for our kitchen (for example: no onion, less oil)"
+          className="w-full px-3 py-2 text-sm text-gray-700 bg-white rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-theme-color-1"
+          value={draft.allergy}
+          disabled={isSaving}
+          onChange={(e) => setDraft((prev) => ({ ...prev, allergy: e.target.value }))}
+        />
+      </div>
       <TastePreferenceFields
         spiceLevel={draft.spiceLevel}
         flavourPreferences={draft.flavourPreferences}
-        onChange={setDraft}
+        onChange={(next) => setDraft((prev) => ({ ...prev, ...next }))}
         disabled={isSaving}
       />
       <div className="flex gap-3 items-center">
@@ -55,7 +83,7 @@ const PlanTastePreference = ({ plan, statusLabel }) => {
         >
           {isSaving ? "Saving..." : "Save"}
         </button>
-        {!isChanged && formatTastePreference(saved) && <p className="text-xs text-gray-400">Saved: {formatTastePreference(saved)}</p>}
+        {!isChanged && savedSummary && <p className="text-xs text-gray-400">Saved: {savedSummary}</p>}
       </div>
     </div>
   );
@@ -70,7 +98,7 @@ const Notice = ({ children }) => (
 
 export const MyTastePreferences = () => {
   const { currentPlans, nextPlan, hasQueuedPlan, isLoading: isPlanLoading } = useSubscription();
-  const { spiceOptions, flavourOptions, isLoading: isOptionsLoading } = useTasteOptions();
+  const { isLoading: isOptionsLoading } = useTasteOptions();
 
   const plans = [
     ...currentPlans.map((plan) => ({ plan, statusLabel: "Active" })),
@@ -87,13 +115,9 @@ export const MyTastePreferences = () => {
           <Link to="/dashboard/plans" className="font-semibold underline">
             Plans page
           </Link>{" "}
-          and you can set your taste preferences here.
+          and you can set your allergies / note and taste preferences here.
         </Notice>
       );
-    }
-
-    if (spiceOptions.length === 0 && flavourOptions.length === 0) {
-      return <Notice>Taste preferences are not available right now. Please check back soon.</Notice>;
     }
 
     return (
@@ -102,7 +126,9 @@ export const MyTastePreferences = () => {
           <Flame className="w-5 h-5 text-theme-color-1" />
           Your taste
         </p>
-        <p className="mb-4 text-sm text-gray-500">Tell our kitchen how you like your food. Changes apply to meals we prepare from now on.</p>
+        <p className="mb-4 text-sm text-gray-500">
+          Tell our kitchen about any allergies and how you like your food. Changes apply to meals we prepare from now on.
+        </p>
         <div className="space-y-4">
           {plans.map(({ plan, statusLabel }) => (
             <PlanTastePreference key={plan._id} plan={plan} statusLabel={statusLabel} />
@@ -119,7 +145,7 @@ export const MyTastePreferences = () => {
           <div>
             <p className="text-sm text-gray-500">Dashboard &rsaquo; Taste Preferences</p>
             <h2 className="text-2xl font-bold text-gray-900">Taste Preferences</h2>
-            <p className="text-sm text-gray-500">Spice level and flavours for each of your plans.</p>
+            <p className="text-sm text-gray-500">Allergies / note, spice level and flavours for each of your plans.</p>
           </div>
           {renderBody()}
         </div>

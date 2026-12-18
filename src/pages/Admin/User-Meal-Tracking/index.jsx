@@ -665,7 +665,7 @@ export const UserMealTracking = () => {
                             {latestSub?.subscriptionStartDate ? formatDisplayDate(latestSub.subscriptionStartDate) : "N/A"}
                           </SubscriptionField>
                           <SubscriptionField icon={Wheat} label="Carb Type"><CarbTypeBadge carbType={latestSub?.carbType} /></SubscriptionField>
-                          <SubscriptionField icon={AlertTriangle} label="Allergy">{latestSub?.allergy || "None"}</SubscriptionField>
+                          <SubscriptionField icon={AlertTriangle} label="Allergies / Note">{latestSub?.allergy || "None"}</SubscriptionField>
                           <SubscriptionField icon={Flame} label="Taste Preference">{formatTastePreference(latestSub) || "Not specified"}</SubscriptionField>
                         </div>
 
@@ -698,7 +698,7 @@ export const UserMealTracking = () => {
                                     <div><span className="text-gray-500">End Date:</span> {getSubscriptionEndLabel(sub)}</div>
                                     <div className="flex gap-1.5 items-center"><span className="text-gray-500">Carbs:</span> <CarbTypeBadge carbType={sub.carbType} /></div>
                                     {sub.allergy && (
-                                      <div className="col-span-2"><span className="text-gray-500">Allergy:</span> <span className="font-bold text-red-500">{sub.allergy}</span></div>
+                                      <div className="col-span-2"><span className="text-gray-500">Allergies / Note:</span> <span className="font-bold text-red-500">{sub.allergy}</span></div>
                                     )}
                                     {formatTastePreference(sub) && (
                                       <div className="col-span-2"><span className="text-gray-500">Taste:</span> <span className="font-bold text-gray-800">{formatTastePreference(sub)}</span></div>
