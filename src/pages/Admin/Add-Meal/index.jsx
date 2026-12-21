@@ -232,8 +232,8 @@ const AddMeal = () => {
             {step === 1 && (
               <div className="space-y-4">
                 <p className="text-sm text-gray-500">
-                  Upload a photo of today's menu. This is what customers actually see on the Food Menu page — the item
-                  details you add in later steps are for your own records only.
+                  Upload a photo of today's menu. Customers see it on the Food Menu page, together with the item names,
+                  serving sizes and descriptions you add in later steps.
                 </p>
                 <FileUpload
                   onFileChange={(files) => setReferenceImages(Array.isArray(files) ? files : files ? [files] : [])}
@@ -499,8 +499,9 @@ const AddMeal = () => {
                     </div>
                   </div>
                   <p className="p-3 text-xs text-amber-700 bg-amber-50 rounded-lg border border-amber-100">
-                    Publishing uploads your reference photo(s) — that's what customers actually see — and saves this
-                    item list to your own records. Customers don't see item-level prices, nutrition or customization.
+                    Publishing uploads your reference photo(s) and shows this item list to customers on the Food Menu
+                    page: name, veg or non-veg, serving size and description. Item-level prices, nutrition and
+                    customization stay private.
                   </p>
                   <div className="flex justify-between">
                     <button

@@ -1,92 +1,116 @@
-import { useState, useEffect } from "react";
-import axios from "axios";
+import { useState } from "react";
+import Lightbox from "yet-another-react-lightbox";
+import "yet-another-react-lightbox/styles.css";
 import DashboardLayoutComponent from "../../components/common/Dashboard/Dashboard";
-import { ImageMenuForUser } from "../../components/common/ImageMenu";
-import { CalendarDays, Image as ImageIcon } from "lucide-react";
+import { todayKey } from "../../coupons";
+import { MenuHero, STRIP_DAYS } from "./MenuHero";
+import {
+  DishCard,
+  EmptyDay,
+  ErrorState,
+  FilterChips,
+  LoadingState,
+  PhotoSection,
+  SlotTabs,
+  SoftNotice,
+} from "./MenuSections";
+import { addDaysToKey, isNonVeg, parseDateKey, useDayMenu, useMenuImages } from "./useFoodMenu";
+
+const formatDate = (dateKey) =>
+  parseDateKey(dateKey).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
 
 const FoodMenu = () => {
-  const getTodayDate = () => {
-    const today = new Date();
-    return today.toISOString().split("T")[0];
+  const [selectedDate, setSelectedDate] = useState(todayKey);
+  const [weekStart, setWeekStart] = useState(todayKey);
+  const [slotChoice, setSlotChoice] = useState(null);
+  const [diet, setDiet] = useState("all");
+  const [viewerIndex, setViewerIndex] = useState(-1);
+
+  const images = useMenuImages(selectedDate);
+  const menu = useDayMenu(selectedDate);
+
+  const pickDate = (dateKey) => {
+    setSelectedDate(dateKey);
+    if (dateKey < weekStart || dateKey > addDaysToKey(weekStart, STRIP_DAYS - 1)) setWeekStart(dateKey);
   };
 
-  const [selectedDate, setSelectedDate] = useState(getTodayDate());
-  const [menuImages, setMenuImages] = useState([]);
-  const [imagesLoading, setImagesLoading] = useState(false);
+  const photos = images.data || [];
+  const lunch = menu.data?.lunch || [];
+  const dinner = menu.data?.dinner || [];
+  const hasItems = lunch.length + dinner.length > 0;
 
-  const token = sessionStorage.getItem("token");
-  useEffect(() => {
-    getMenuImages(selectedDate);
-  }, [selectedDate]);
+  const slot = slotChoice || (lunch.length === 0 && dinner.length > 0 ? "dinner" : "lunch");
+  const items = slot === "lunch" ? lunch : dinner;
+  const vegCount = items.filter((item) => !isNonVeg(item)).length;
+  const nonVegCount = items.length - vegCount;
+  const showChips = vegCount > 0 && nonVegCount > 0;
+  const activeDiet = showChips ? diet : "all";
+  const shown = items.filter((item) => activeDiet === "all" || isNonVeg(item) === (activeDiet === "non-veg"));
 
-  const getMenuImages = async (particularDate) => {
-    try {
-      setImagesLoading(true);
-      const response = await axios.get(
-        `${process.env.REACT_APP_API_URL}meal/fetch-menu-images?date=${particularDate}`,
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-      setMenuImages(response.data.imageUrls);
-    } catch (error) {
-      console.error("Error getting menu images:", error);
-    } finally {
-      setImagesLoading(false);
+  const loading = images.isLoading || menu.isLoading;
+  const failed = images.isError && menu.isError;
+  const retry = () => {
+    images.refetch();
+    menu.refetch();
+  };
+
+  const renderBody = () => {
+    if (loading) return <LoadingState />;
+    if (failed) return <ErrorState onRetry={retry} />;
+    if (!hasItems && photos.length === 0) {
+      return <EmptyDay dateLabel={formatDate(selectedDate)} selected={selectedDate} onPickDate={pickDate} />;
     }
-  };
-
-  const formatDateLabel = (isoDate) => {
-    const [year, month, day] = isoDate.split("-").map(Number);
-    return new Date(year, month - 1, day).toLocaleDateString(undefined, {
-      weekday: "long",
-      day: "numeric",
-      month: "long",
-      year: "numeric",
-    });
+    if (!hasItems) {
+      return (
+        <>
+          <PhotoSection photos={photos} layout="grid" onOpen={setViewerIndex} />
+          <SoftNotice title="Item details aren't added for this day yet">
+            The photos above are all we have so far. Names and serving sizes will show here once they're added.
+          </SoftNotice>
+        </>
+      );
+    }
+    return (
+      <>
+        <SlotTabs value={slot} counts={{ lunch: lunch.length, dinner: dinner.length }} onChange={setSlotChoice} />
+        {photos.length > 0 ? <PhotoSection photos={photos} layout="row" onOpen={setViewerIndex} /> : null}
+        <h2 className="text-[15px] font-semibold text-gray-900">On the menu · {formatDate(selectedDate)}</h2>
+        {showChips ? (
+          <FilterChips
+            value={activeDiet}
+            counts={{ all: items.length, veg: vegCount, "non-veg": nonVegCount }}
+            onChange={setDiet}
+          />
+        ) : null}
+        {items.length === 0 ? (
+          <SoftNotice title={`${slot === "lunch" ? "Lunch" : "Dinner"} isn't added for this day yet`}>
+            Check the other meal, or come back a little later.
+          </SoftNotice>
+        ) : (
+          <div className="space-y-2.5">
+            {shown.map((item) => (
+              <DishCard key={item._id || item.name} item={item} />
+            ))}
+          </div>
+        )}
+      </>
+    );
   };
 
   return (
     <DashboardLayoutComponent>
-      <div className="p-4 w-full text-left sm:p-6 md:p-8">
-        <div className="mx-auto space-y-6 max-w-5xl">
-          <div>
-            <p className="text-sm text-gray-500">Dashboard &rsaquo; Food Menu</p>
-            <h2 className="text-2xl font-bold text-gray-900">Food Menu</h2>
-            <p className="text-sm text-gray-500">Pick a date to see what's on the menu. Tap any photo for a closer look.</p>
-          </div>
-
-          <div className="p-5 bg-white rounded-2xl border border-gray-100 shadow-sm">
-            <label className="flex gap-1.5 items-center mb-1 text-sm font-medium text-gray-700">
-              <CalendarDays className="w-4 h-4 text-gray-400" />
-              Menu Date
-            </label>
-            <input
-              type="date"
-              value={selectedDate}
-              onChange={(e) => setSelectedDate(e.target.value)}
-              className="px-3 py-2 w-full max-w-xs text-sm text-gray-700 bg-white rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-theme-color-1"
-            />
-          </div>
-
-          <div className="p-5 bg-white rounded-2xl border border-gray-100 shadow-sm">
-            <p className="mb-4 text-sm font-semibold text-gray-700">{formatDateLabel(selectedDate)}</p>
-            {imagesLoading ? (
-              <div className="flex flex-col justify-center items-center py-16">
-                <div className="w-10 h-10 rounded-full border-b-2 animate-spin border-theme-color-1"></div>
-                <p className="mt-3 text-sm text-gray-500">Loading menu...</p>
-              </div>
-            ) : menuImages.length > 0 ? (
-              <ImageMenuForUser images={menuImages} />
-            ) : (
-              <div className="flex flex-col justify-center items-center py-16 text-center">
-                <div className="flex justify-center items-center mb-3 w-12 h-12 text-gray-400 bg-gray-50 rounded-full">
-                  <ImageIcon className="w-6 h-6" />
-                </div>
-                <p className="font-medium text-gray-500">No menu has been uploaded for this date yet.</p>
-              </div>
-            )}
-          </div>
+      <div className="text-left">
+        <MenuHero selected={selectedDate} weekStart={weekStart} onSelect={setSelectedDate} onPickDate={pickDate} />
+        <div className="relative px-5 pt-6 pb-8 -mt-7 bg-white rounded-t-[28px] shadow-[0_-8px_30px_rgba(0,0,0,0.14)] min-h-[55vh]">
+          <div className="mx-auto space-y-[18px] max-w-3xl">{renderBody()}</div>
         </div>
       </div>
+      <Lightbox
+        slides={photos.map(({ src }) => ({ src }))}
+        open={viewerIndex >= 0}
+        index={viewerIndex}
+        close={() => setViewerIndex(-1)}
+      />
     </DashboardLayoutComponent>
   );
 };
