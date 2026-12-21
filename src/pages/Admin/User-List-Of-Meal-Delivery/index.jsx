@@ -11,6 +11,7 @@ import { MealSlotIcon } from "../../../components/common/MealSlotIcon/MealSlotIc
 import { DeliveredMealLog } from "./DeliveredMealLog";
 import { ChangeBadge, percentChange } from "../../../components/common/ChangeBadge/ChangeBadge";
 import { PlanBadge } from "../../../components/common/PlanBadge/PlanBadge";
+import { InitialsAvatar } from "../../../components/common/InitialsAvatar/InitialsAvatar";
 import { usePlans } from "../../../plans";
 import { subscriptionEndLabel } from "../../../subscriptionUtils";
 import { CarbTypeBadge } from "../../../components/common/CarbTypeBadge/CarbTypeBadge";
@@ -46,21 +47,6 @@ const inputClass =
 // field (the one that should grow) can claim the leftover space.
 const compactSelectClass =
   "px-3 py-2 text-sm text-gray-700 bg-white rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-theme-color-1";
-
-const getInitials = (name) =>
-  (name || "")
-    .split(" ")
-    .filter(Boolean)
-    .map((w) => w[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
-
-const InitialsAvatar = ({ name, className = "w-9 h-9" }) => (
-  <div className={`flex flex-shrink-0 justify-center items-center text-xs font-bold text-green-800 bg-green-100 rounded-full ${className}`}>
-    {getInitials(name)}
-  </div>
-);
 
 const StatTile = ({ icon: Icon, tone, label, value, highlight, change }) => (
   <div className={`flex gap-3 items-center p-4 rounded-xl border ${highlight ? "bg-red-50 border-red-100" : "bg-gray-50 border-gray-100"}`}>

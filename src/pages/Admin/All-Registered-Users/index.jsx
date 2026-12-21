@@ -13,6 +13,7 @@ import {
   percentChange,
 } from "../../../components/common/ChangeBadge/ChangeBadge";
 import { PlanBadge } from "../../../components/common/PlanBadge/PlanBadge";
+import { InitialsAvatar } from "../../../components/common/InitialsAvatar/InitialsAvatar";
 import { SubscriptionField } from "../../../components/common/SubscriptionField/SubscriptionField";
 import { usePlans } from "../../../plans";
 import { CarbTypeBadge } from "../../../components/common/CarbTypeBadge/CarbTypeBadge";
@@ -839,8 +840,6 @@ export const AllRegisteredUsers = () => {
                             user,
                             holidayDateKeys,
                           );
-                          const initials =
-                            `${user.firstName?.[0] || ""}${user.lastName?.[0] || ""}`.toUpperCase();
 
                           return (
                             <tr
@@ -849,14 +848,12 @@ export const AllRegisteredUsers = () => {
                             >
                               <td className="px-4 py-4">
                                 <div className="flex gap-3 items-center">
-                                  <div className="flex flex-shrink-0 justify-center items-center w-9 h-9 text-xs font-bold text-green-800 bg-green-100 rounded-full">
-                                    {initials}
-                                  </div>
+                                  <InitialsAvatar name={`${user.firstName || ""} ${user.lastName || ""}`} />
                                   <div className="min-w-0">
                                     <button
                                       type="button"
                                       onClick={() => setSelectedUser(user)}
-                                      className="font-semibold text-left text-gray-900 hover:text-theme-color-1 hover:underline"
+                                      className="font-bold text-left whitespace-nowrap text-theme-color-1 hover:underline"
                                     >
                                       {user.firstName} {user.lastName}
                                     </button>
@@ -980,10 +977,11 @@ export const AllRegisteredUsers = () => {
                                 Name:
                               </span>
                               <span
-                                className="text-theme-color-1 cursor-pointer hover:underline text-right break-words max-w-[60%]"
+                                className="flex gap-2 items-center font-bold text-right break-words cursor-pointer text-theme-color-1 hover:underline max-w-[60%]"
                                 onClick={() => setSelectedUser(user)}
                               >
                                 {user.firstName} {user.lastName}
+                                <InitialsAvatar name={`${user.firstName || ""} ${user.lastName || ""}`} className="w-7 h-7" />
                               </span>
                             </div>
                             <div className="flex justify-between pb-2 border-b">
