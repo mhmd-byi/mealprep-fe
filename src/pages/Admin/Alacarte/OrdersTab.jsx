@@ -1,6 +1,18 @@
 import { useState } from "react";
 import { toast } from "sonner";
-import { AlertTriangle, Check, ChevronRight, Info } from "lucide-react";
+import {
+  AlertTriangle,
+  BadgeIndianRupee,
+  Bike,
+  Check,
+  ChevronRight,
+  CircleCheck,
+  CreditCard,
+  Info,
+  ListTodo,
+  PackageCheck,
+  PackagePlus,
+} from "lucide-react";
 import Pagination from "../../../components/common/Pagination/Pagination";
 import {
   FILTER_HINTS,
@@ -20,6 +32,21 @@ import { OrderItemPopup } from "./OrderItemPopup";
 import { errorText, useAdminOrders, useAlacarteActions } from "./useAlacarteAdmin";
 
 const UNPAID = ["pending_payment", "expired"];
+
+const FILTER_ICONS = {
+  open: ListTodo,
+  placed: PackagePlus,
+  confirmed: CircleCheck,
+  out_for_delivery: Bike,
+  delivered: PackageCheck,
+  unpaid: CreditCard,
+  all: BadgeIndianRupee,
+};
+
+const countClass = (isActive, isUrgent) => {
+  if (isActive) return "bg-white/25 text-white";
+  return isUrgent ? "bg-red-500 text-white" : "bg-gray-100 text-gray-600";
+};
 
 const STEP_CIRCLE = {
   done: "bg-theme-color-1 text-white",
@@ -231,18 +258,29 @@ export const OrdersTab = () => {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap gap-1.5">
-        {STATUS_FILTERS.map((item) => (
-          <button
-            key={item.value}
-            type="button"
-            onClick={() => resetPage(setStatus)(item.value)}
-            className={`px-3.5 py-1.5 text-sm font-semibold rounded-full border ${
-              status === item.value ? "bg-theme-color-1 text-white border-theme-color-1" : "bg-white text-gray-700 border-gray-200 hover:border-theme-color-1"
-            }`}
-          >
-            {item.label}
-          </button>
-        ))}
+        {STATUS_FILTERS.map((item) => {
+          const Icon = FILTER_ICONS[item.value];
+          const count = data?.counts?.[item.value];
+          const isActive = status === item.value;
+          return (
+            <button
+              key={item.value}
+              type="button"
+              onClick={() => resetPage(setStatus)(item.value)}
+              className={`flex gap-1.5 items-center px-3.5 py-1.5 text-sm font-semibold rounded-full border ${
+                isActive ? "bg-theme-color-1 text-white border-theme-color-1" : "bg-white text-gray-700 border-gray-200 hover:border-theme-color-1"
+              }`}
+            >
+              <Icon className="flex-shrink-0 w-4 h-4" />
+              {item.label}
+              {count !== undefined && (
+                <span className={`px-1.5 min-w-[1.25rem] text-xs font-bold text-center rounded-full ${countClass(isActive, item.value === "placed" && count > 0)}`}>
+                  {count}
+                </span>
+              )}
+            </button>
+          );
+        })}
       </div>
       <p className="text-sm text-gray-500">{FILTER_HINTS[status]}</p>
 
