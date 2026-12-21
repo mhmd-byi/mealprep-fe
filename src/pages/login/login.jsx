@@ -1,15 +1,31 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useLogin } from "./useLogin";
-import { Button, Input, MealprepLogo } from "../../components";
+import { Input } from "../../components";
 import { AuthLayout } from "../../components/common/AuthLayout/AuthLayout";
-import { ShieldCheck } from "lucide-react";
+import {
+  AUTH_INPUT_CLASSES,
+  AuthButton,
+  AuthError,
+  AuthField,
+  AuthFooter,
+  AuthTextLink,
+  OtpBoxes,
+  OtpHint,
+  OtpResend,
+  PhoneField,
+  SegmentedTabs,
+} from "../../components/common/AuthForm/AuthForm";
+
+const TABS = ["Mobile OTP", "Email & password"];
+
+const isDesktop = () => window.matchMedia("(min-width: 1024px)").matches;
 
 const Login = () => {
   const navigate = useNavigate();
   const navigateToSignup = () => navigate("/signup");
   const navigateToForgotPassword = () => navigate("/forgot-password");
-  const [tabValue, setTabValue] = useState(0);
+  const [tabValue, setTabValue] = useState(() => (isDesktop() ? 1 : 0));
 
   const {
     handleChange,
@@ -17,153 +33,111 @@ const Login = () => {
     formData,
     loaderState,
     errMsg,
-    // OTP login handlers
     handleOtpLogin,
     otpSent,
-    otpVerified,
     otp,
     handleOtpChange,
+    resetOtp,
     sendOtp,
-    verifyOtp,
   } = useLogin();
+
+  const handleOtpForm = (e) => {
+    if (otpSent) {
+      handleOtpLogin(e);
+      return;
+    }
+    e.preventDefault();
+    sendOtp();
+  };
 
   return (
     <AuthLayout
       heading="Healthy Meals Made Easy"
       subheading="Log in to manage your subscription, track meals and stay on top of your healthy-eating journey."
+      mobileTitle="Welcome back"
+      mobileSubtitle="Your next meal is a tap away."
     >
-      <div className="flex flex-col items-center mb-8 lg:hidden">
-        <MealprepLogo classes="max-w-40" />
-      </div>
-      <h2 className="text-2xl font-bold text-center text-gray-900">Welcome back</h2>
-      <p className="mt-1 text-sm text-center text-gray-500">Log in to your Mealprep account to continue.</p>
+      <h2 className="hidden text-2xl font-bold text-center text-gray-900 lg:block">Welcome back</h2>
+      <p className="hidden mt-1 text-sm text-center text-gray-500 lg:block">Log in to your Mealprep account to continue.</p>
 
-      <div className="flex p-1 mt-8 bg-gray-100 rounded-lg">
-        <button
-          type="button"
-          onClick={() => setTabValue(0)}
-          className={`flex-1 py-2 text-sm font-semibold rounded-md transition-colors ${
-            tabValue === 0 ? "bg-white text-theme-color-1 shadow-sm" : "text-gray-500"
-          }`}
-        >
-          Email &amp; Password
-        </button>
-        <button
-          type="button"
-          onClick={() => setTabValue(1)}
-          className={`flex-1 py-2 text-sm font-semibold rounded-md transition-colors ${
-            tabValue === 1 ? "bg-white text-theme-color-1 shadow-sm" : "text-gray-500"
-          }`}
-        >
-          Login with OTP
-        </button>
+      <div className="lg:mt-8">
+        <SegmentedTabs tabs={TABS} value={tabValue} onChange={setTabValue} />
       </div>
 
       {tabValue === 0 && (
-        <form className="mt-6 space-y-5" onSubmit={handleSubmit}>
-          <Input
-            id="email"
-            name="email"
-            type="email"
-            placeholder="Email Address"
-            value={formData.email}
-            onChange={handleChange}
-          />
-          <Input
-            id="password"
-            name="password"
-            type="password"
-            placeholder="Enter password"
-            value={formData.password}
-            onChange={handleChange}
-          />
-          <div className="text-right">
-            <a
-              onClick={navigateToForgotPassword}
-              className="text-sm font-semibold text-gray-500 cursor-pointer hover:text-theme-color-1 hover:underline"
-            >
-              Forgot password?
-            </a>
-          </div>
+        <form className="flex flex-col gap-4 mt-5" onSubmit={handleOtpForm}>
+          <AuthField label="Mobile number" htmlFor="mobile">
+            <PhoneField
+              id="mobile"
+              value={formData.mobile}
+              onChange={handleChange}
+              disabled={otpSent}
+              withIcon
+              onChangeNumber={otpSent ? resetOtp : undefined}
+            />
+          </AuthField>
 
-          {errMsg.length > 1 && (
-            <div className="px-4 py-3 text-sm text-red-700 bg-red-50 rounded-lg border border-red-200">{errMsg}</div>
+          {otpSent && (
+            <AuthField label="Enter the code" htmlFor="otp">
+              <OtpBoxes id="otp" value={otp} onChange={handleOtpChange} />
+              <OtpResend onResend={sendOtp} />
+            </AuthField>
           )}
 
-          <Button type="submit" id="login" classes="w-full justify-center">
-            {loaderState ? "Logging in..." : "Login"}
-          </Button>
+          <AuthError message={errMsg} />
+
+          {otpSent ? (
+            <AuthButton id="login" type="submit">
+              {loaderState ? "Logging in..." : "Verify & log in"}
+            </AuthButton>
+          ) : (
+            <>
+              <AuthButton type="submit">{loaderState ? "Sending..." : "Send OTP"}</AuthButton>
+              <OtpHint />
+            </>
+          )}
         </form>
       )}
 
       {tabValue === 1 && (
-        <form className="mt-6 space-y-5" onSubmit={handleOtpLogin}>
-          <div className="flex gap-2">
-            <div className="flex-1">
-              <Input
-                id="mobile"
-                name="mobile"
-                type="tel"
-                placeholder="Phone Number"
-                value={formData.mobile}
-                onChange={handleChange}
-                disabled={otpVerified}
-                maxLength={10}
-              />
-            </div>
-            {!otpVerified && (
-              <Button type="button" onClick={sendOtp} disabled={otpSent}>
-                {otpSent ? "OTP Sent" : "Send OTP"}
-              </Button>
-            )}
-          </div>
+        <form className="flex flex-col gap-4 mt-5" onSubmit={handleSubmit}>
+          <AuthField label="Email address" htmlFor="email">
+            <Input
+              id="email"
+              name="email"
+              type="email"
+              placeholder="name@email.com"
+              value={formData.email}
+              onChange={handleChange}
+              classes={AUTH_INPUT_CLASSES}
+            />
+          </AuthField>
 
-          {otpSent && !otpVerified && (
-            <div className="flex gap-2">
-              <div className="flex-1">
-                <Input
-                  id="otp"
-                  name="otp"
-                  type="text"
-                  placeholder="Enter OTP"
-                  value={otp}
-                  onChange={handleOtpChange}
-                  maxLength={6}
-                />
-              </div>
-              <Button type="button" onClick={verifyOtp}>
-                Verify OTP
-              </Button>
-            </div>
-          )}
+          <AuthField
+            label="Password"
+            htmlFor="password"
+            action={<AuthTextLink onClick={navigateToForgotPassword}>Forgot password?</AuthTextLink>}
+          >
+            <Input
+              id="password"
+              name="password"
+              type="password"
+              placeholder="Enter password"
+              value={formData.password}
+              onChange={handleChange}
+              classes={`${AUTH_INPUT_CLASSES} pr-12`}
+            />
+          </AuthField>
 
-          {otpVerified && (
-            <div className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-green-700 border border-green-200 rounded-lg bg-green-50">
-              <ShieldCheck className="flex-shrink-0 w-4 h-4" />
-              Phone number verified
-            </div>
-          )}
+          <AuthError message={errMsg} />
 
-          {errMsg.length > 1 && (
-            <div className="px-4 py-3 text-sm text-red-700 bg-red-50 rounded-lg border border-red-200">{errMsg}</div>
-          )}
-
-          <Button type="submit" id="login" disabled={!otpVerified} classes="w-full justify-center">
-            {loaderState ? "Logging in..." : "Login with OTP"}
-          </Button>
+          <AuthButton id="login" type="submit">
+            {loaderState ? "Logging in..." : "Log in"}
+          </AuthButton>
         </form>
       )}
 
-      <div className="pt-6 mt-8 text-center border-t border-gray-100">
-        <p className="mb-3 text-sm text-gray-500">New to Mealprep?</p>
-        <Button
-          type="button"
-          onClick={navigateToSignup}
-          classes="w-full justify-center !bg-white border-2 border-theme-color-1 !text-theme-color-1 hover:!bg-theme-color-1 hover:!text-white transition-colors"
-        >
-          Create an Account
-        </Button>
-      </div>
+      <AuthFooter label="New to Mealprep?" action="Create an account" onClick={navigateToSignup} />
     </AuthLayout>
   );
 };

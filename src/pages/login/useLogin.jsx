@@ -8,7 +8,6 @@ export const useLogin = () => {
   const [loaderState, setLoaderState] = useState(false);
   const [errMsg, setErrMsg] = useState("");
   const [otpSent, setOtpSent] = useState(false);
-  const [otpVerified, setOtpVerified] = useState(false);
   const [otp, setOtp] = useState("");
   const [formData, setFormData] = useState({
     email: "",
@@ -25,8 +24,14 @@ export const useLogin = () => {
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleOtpChange = (e) => {
-    setOtp(e.target.value);
+  const handleOtpChange = (value) => {
+    setOtp(value);
+  };
+
+  const resetOtp = () => {
+    setOtpSent(false);
+    setOtp("");
+    setErrMsg("");
   };
 
   const sendOtp = async () => {
@@ -47,30 +52,6 @@ export const useLogin = () => {
       setErrMsg("");
     } catch (err) {
       setErrMsg(err.response?.data?.message || "Failed to send OTP");
-    } finally {
-      setLoaderState(false);
-    }
-  };
-
-  const verifyOtp = async () => {
-    if (!otp) {
-      setErrMsg("Please enter the OTP");
-      return;
-    }
-    setLoaderState(true);
-    try {
-      await axios({
-        method: "POST",
-        url: `${process.env.REACT_APP_API_URL}activity/verify-otp`,
-        data: {
-          mobile: formData.mobile,
-          otp: otp,
-        },
-      });
-      setOtpVerified(true);
-      setErrMsg("");
-    } catch (err) {
-      setErrMsg(err.response?.data?.message || "Invalid OTP");
     } finally {
       setLoaderState(false);
     }
@@ -111,12 +92,22 @@ export const useLogin = () => {
 
   const handleOtpLogin = async (e) => {
     e.preventDefault();
-    if (!otpVerified) {
-      setErrMsg("Please verify your mobile number with OTP first");
+    if (!otp) {
+      setErrMsg("Please enter the OTP");
       return;
     }
     setLoaderState(true);
+    let verified = false;
     try {
+      await axios({
+        method: "POST",
+        url: `${process.env.REACT_APP_API_URL}activity/verify-otp`,
+        data: {
+          mobile: formData.mobile,
+          otp: otp,
+        },
+      });
+      verified = true;
       const res = await axios({
         method: "POST",
         url: `${process.env.REACT_APP_API_URL}user/login-with-otp`,
@@ -138,7 +129,10 @@ export const useLogin = () => {
       navigate("/dashboard");
     } catch (err) {
       setLoaderState(false);
-      setErrMsg(err.response?.data?.message || "Failed to login with OTP");
+      setErrMsg(
+        err.response?.data?.message ||
+          (verified ? "Failed to login with OTP" : "Invalid OTP")
+      );
     }
   };
 
@@ -151,10 +145,9 @@ export const useLogin = () => {
     // OTP login handlers
     handleOtpLogin,
     otpSent,
-    otpVerified,
     otp,
     handleOtpChange,
+    resetOtp,
     sendOtp,
-    verifyOtp,
   };
 };

@@ -12,6 +12,9 @@ export const ProfileDetailsFields = ({
   onChange,
   showLabels = false,
   disabled = false,
+  inputClasses,
+  selectClasses,
+  labelClasses = LABEL_CLASS,
 }) => {
   const { professionOptions } = useProfessionOptions();
 
@@ -28,7 +31,7 @@ export const ProfileDetailsFields = ({
     <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
       <div className="space-y-2">
         <div>
-          {showLabels && <label className={LABEL_CLASS}>Gender</label>}
+          {showLabels && <label htmlFor="gender" className={labelClasses}>Gender</label>}
           <Input
             type="select"
             id="gender"
@@ -37,6 +40,7 @@ export const ProfileDetailsFields = ({
             disabled={disabled}
             placeholder={showLabels ? "Select gender" : "Gender"}
             options={GENDER_OPTIONS}
+            classes={selectClasses}
             onChange={(e) =>
               onChange({ gender: e.target.value, genderOther: e.target.value === "other" ? genderOther : "" })
             }
@@ -52,6 +56,7 @@ export const ProfileDetailsFields = ({
             value={genderOther}
             disabled={disabled}
             placeholder="Please type your gender"
+            classes={inputClasses}
             onChange={(e) => onChange({ genderOther: e.target.value })}
           />
         )}
@@ -59,7 +64,7 @@ export const ProfileDetailsFields = ({
 
       <div className="space-y-2">
         <div>
-          {showLabels && <label className={LABEL_CLASS}>Profession</label>}
+          {showLabels && <label htmlFor="profession" className={labelClasses}>Profession</label>}
           <Input
             type="select"
             id="profession"
@@ -68,6 +73,7 @@ export const ProfileDetailsFields = ({
             disabled={disabled}
             placeholder={showLabels ? "Select profession" : "Profession"}
             options={professionChoices}
+            classes={selectClasses}
             onChange={(e) =>
               onChange({
                 profession: e.target.value,
@@ -86,6 +92,7 @@ export const ProfileDetailsFields = ({
             value={professionOther}
             disabled={disabled}
             placeholder="Please type your profession"
+            classes={inputClasses}
             onChange={(e) => onChange({ professionOther: e.target.value })}
           />
         )}

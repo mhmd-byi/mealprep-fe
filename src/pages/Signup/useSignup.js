@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { sendEmail, isValidEmail, isValidMobile, sanitizeMobileInput } from "../../utils";
 import { normalizeMapsLink } from "../../mapsLink";
+import { OTHER_PROFESSION } from "../../profileFields";
 
 export const useSignup = () => {
   const navigate = useNavigate();
@@ -20,7 +21,7 @@ export const useSignup = () => {
     confirmPassword: "",
     postalAddress: "",
     mapsUrl: "",
-    pincode: undefined,
+    pincode: "",
     gender: "",
     genderOther: "",
     profession: "",
@@ -43,8 +44,14 @@ export const useSignup = () => {
 
   const updateFormData = (patch) => setFormData((prev) => ({ ...prev, ...patch }));
 
-  const handleOtpChange = (e) => {
-    setOtp(e.target.value);
+  const handleOtpChange = (value) => {
+    setOtp(value);
+  };
+
+  const resetOtp = () => {
+    setOtpSent(false);
+    setOtp("");
+    setErrMsg("");
   };
 
   const sendOtp = async () => {
@@ -88,11 +95,33 @@ export const useSignup = () => {
       });
       setOtpVerified(true);
       setErrMsg("");
+      return true;
     } catch (err) {
       setErrMsg(err.response?.data?.message || "Invalid OTP");
+      return false;
     } finally {
       setLoaderState(false);
     }
+  };
+
+  const findProblem = (upTo) => {
+    if (!otpVerified) return { step: 0, message: "Please verify your mobile number with OTP first" };
+    if (upTo < 1) return null;
+    if (!formData.firstName.trim() || !formData.lastName.trim()) {
+      return { step: 1, message: "Please enter your first and last name" };
+    }
+    if (!isValidEmail(formData.email)) return { step: 1, message: "Please enter a valid email address" };
+    if (!formData.password) return { step: 1, message: "Please enter a password" };
+    if (formData.password !== formData.confirmPassword) return { step: 1, message: "Passwords do not match" };
+    if (formData.gender === "other" && !formData.genderOther.trim()) {
+      return { step: 1, message: "Please type your gender" };
+    }
+    if (formData.profession === OTHER_PROFESSION && !formData.professionOther.trim()) {
+      return { step: 1, message: "Please type your profession" };
+    }
+    if (upTo < 2) return null;
+    if (!formData.postalAddress.trim()) return { step: 2, message: "Please enter your address" };
+    return null;
   };
 
   const activityEntry = async (userId) => {
@@ -177,12 +206,15 @@ export const useSignup = () => {
     updateFormData,
     handleSubmit,
     errMsg,
+    setErrMsg,
     loaderState,
     otpSent,
     otpVerified,
     otp,
     handleOtpChange,
+    resetOtp,
     sendOtp,
     verifyOtp,
+    findProblem,
   };
 };
