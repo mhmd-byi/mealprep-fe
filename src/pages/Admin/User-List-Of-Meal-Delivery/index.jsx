@@ -18,6 +18,7 @@ import { CarbTypeBadge } from "../../../components/common/CarbTypeBadge/CarbType
 import { useCarbLookup } from "../../../carbTypes";
 import { buildMealLabel, getCoverageCodeFromMealCounts, printMealDeliveryLabels } from "../../../mealDeliveryLabel";
 import { formatTastePreference } from "../../../tastePreferences";
+import { hasAllergy } from "../../../allergyNote";
 import { MapsLinkActions } from "../../../components/common/MapsLink/MapsLinkActions";
 import {
   ChevronUp,
@@ -574,6 +575,9 @@ const ScheduledMealDeliveryList = () => {
                               <th className="px-4 py-3 text-xs font-semibold tracking-wider text-left text-gray-500 uppercase min-w-[150px] print:min-w-0">
                                 Taste
                               </th>
+                              <th className="px-4 py-3 text-xs font-semibold tracking-wider text-left text-gray-500 uppercase min-w-[150px] print:min-w-0">
+                                Allergies / Note
+                              </th>
                               <th
                                 className="px-4 py-3 text-xs font-semibold tracking-wider text-left text-gray-500 uppercase cursor-pointer min-w-[150px] print:min-w-0 hover:bg-gray-100"
                                 onClick={() => handleSort('plan')}
@@ -629,6 +633,13 @@ const ScheduledMealDeliveryList = () => {
                                   </td>
                                   <td className="px-4 py-4 text-sm text-gray-700 max-w-[200px]">
                                     <div className="break-words">{formatTastePreference(meal) || "—"}</div>
+                                  </td>
+                                  <td className="px-4 py-4 text-sm max-w-[200px]">
+                                    {hasAllergy(meal.allergy) ? (
+                                      <div className="font-semibold text-red-600 break-words">{meal.allergy}</div>
+                                    ) : (
+                                      <div className="text-gray-400">—</div>
+                                    )}
                                   </td>
                                   <td className="px-4 py-4 text-sm text-gray-700">
                                     <PlanBadge plan={meal?.plan} />

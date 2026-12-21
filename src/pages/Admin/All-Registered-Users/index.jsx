@@ -40,34 +40,10 @@ import {
 } from "lucide-react";
 import { calculateSubEndDate, statusCountsAsOf, subscriptionEndLabel } from "../../../subscriptionUtils";
 import { formatTastePreference } from "../../../tastePreferences";
+import { hasAllergy } from "../../../allergyNote";
 import { formatGender, formatProfession } from "../../../profileFields";
 import { MapsLinkActions } from "../../../components/common/MapsLink/MapsLinkActions";
 import { MapsLinkEditor } from "../../../components/common/MapsLink/MapsLinkEditor";
-
-// A blank field is the obvious "no allergy" case, but customers often type
-// "No" / "None" / "N/A" / "Nil" into the field instead of leaving it empty —
-// those should count as no allergy too, not get lumped in with real ones.
-const NO_ALLERGY_TEXT = new Set([
-  "no",
-  "none",
-  "na",
-  "nil",
-  "nill",
-  "nothing",
-  "noallergy",
-  "noallergies",
-  "noknownallergy",
-  "noknownallergies",
-  "noneknown",
-  "notapplicable",
-]);
-const hasAllergy = (value) => {
-  const normalized = (value || "")
-    .trim()
-    .toLowerCase()
-    .replace(/[^a-z]/g, "");
-  return normalized.length > 0 && !NO_ALLERGY_TEXT.has(normalized);
-};
 
 const STATUS_STYLES = {
   Active: "bg-green-100 text-green-700",
