@@ -6,9 +6,10 @@ import { PUSH_LABELS, PUSH_STYLES, STATUS_STYLES, capitalize, formatDateTime } f
 import { errorText, useNotificationActions, useNotificationDetail, useSentNotifications } from "./useNotifications";
 
 const DetailPopupContent = ({ notificationId, onClose }) => {
-  const { data, isLoading } = useNotificationDetail(notificationId);
+  const { data, isLoading, isError, error } = useNotificationDetail(notificationId);
   const { cancel } = useNotificationActions();
 
+  if (isError) return <p className="py-10 text-center text-red-600">{errorText(error, "Could not load the details.")}</p>;
   if (isLoading || !data) return <p className="py-10 text-center text-gray-500">Loading details...</p>;
 
   const handleCancel = async () => {
