@@ -137,7 +137,7 @@ const Login = () => {
         </form>
       )}
 
-      <AuthFooter label="New to Mealprep?" action="Create an account" onClick={navigateToSignup} />
+      <AuthFooter label="New to Mealprep?" action="Create an account" onClick={navigateToSignup} boxed />
     </AuthLayout>
   );
 };

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Phone, ShieldCheck } from "lucide-react";
+import { ArrowRight, Phone, ShieldCheck } from "lucide-react";
 
 const OTP_LENGTH = 6;
 const RESEND_SECONDS = 30;
@@ -185,13 +185,29 @@ export const TakenNotice = ({ message, onLogin }) => (
   </div>
 );
 
-export const AuthFooter = ({ label, action, onClick }) => (
+export const AuthFooter = ({ label, action, onClick, boxed = false }) => (
   <>
     <div className="flex-shrink-0 h-7" />
-    <div className="flex gap-1.5 justify-center pt-4 mt-auto text-[14px] text-gray-500 border-t border-[#eaf0ec]">
-      {label}
-      <AuthTextLink onClick={onClick}>{action}</AuthTextLink>
-    </div>
+    {boxed ? (
+      <button
+        type="button"
+        onClick={onClick}
+        className="flex gap-3 justify-between items-center px-4 py-3.5 mt-auto w-full text-left rounded-2xl border-[1.5px] border-[#b7dcc5] bg-[#eef7f1] hover:bg-[#e3f1e8]"
+      >
+        <span className="flex flex-col">
+          <span className="text-[13px] leading-[18px] text-gray-600">{label}</span>
+          <span className="text-[16px] leading-[22px] font-bold text-[#2c7a4b]">{action}</span>
+        </span>
+        <span className="flex flex-none justify-center items-center w-9 h-9 text-white rounded-full bg-[#2c7a4b]">
+          <ArrowRight className="w-[18px] h-[18px]" aria-hidden="true" />
+        </span>
+      </button>
+    ) : (
+      <div className="flex gap-1.5 justify-center pt-4 mt-auto text-[14px] text-gray-500 border-t border-[#eaf0ec]">
+        {label}
+        <AuthTextLink onClick={onClick}>{action}</AuthTextLink>
+      </div>
+    )}
   </>
 );
 
