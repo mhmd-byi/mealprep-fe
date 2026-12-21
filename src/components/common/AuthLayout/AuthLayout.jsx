@@ -9,7 +9,12 @@ const FEATURES = [
 ];
 
 export const AuthLayout = ({ heading, subheading, maxWidthClass = "max-w-sm", children }) => (
-  <div className="flex min-h-screen bg-green-50">
+  <div className="flex relative min-h-screen bg-green-50 isolate">
+    <div
+      aria-hidden="true"
+      className="absolute inset-0 bg-center bg-cover -z-10 lg:hidden"
+      style={{ backgroundImage: `url(${authBg})` }}
+    />
     <div
       className="hidden relative flex-1 justify-center items-center bg-center bg-cover lg:flex bg-theme-color-1"
       style={{ backgroundImage: `url(${authBg})` }}
