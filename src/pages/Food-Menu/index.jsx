@@ -101,7 +101,7 @@ const FoodMenu = () => {
     <DashboardLayoutComponent>
       <div className="text-left">
         <MenuHero selected={selectedDate} weekStart={weekStart} onSelect={setSelectedDate} onPickDate={pickDate} />
-        <div className="relative px-5 pt-6 pb-8 -mt-7 bg-white rounded-t-[28px] shadow-[0_-8px_30px_rgba(0,0,0,0.14)] min-h-[55vh]">
+        <div className="relative px-5 pt-6 pb-36 lg:pb-8 -mt-7 -mb-28 lg:mb-0 bg-white rounded-t-[28px] shadow-[0_-8px_30px_rgba(0,0,0,0.14)] min-h-[55vh]">
           <div className="mx-auto space-y-[18px] max-w-3xl">{renderBody()}</div>
         </div>
       </div>

@@ -144,7 +144,7 @@ export const AlacarteShop = () => {
               )}
 
               {itemCount > 0 && (
-                <div className="sticky bottom-4 z-10 flex gap-3 justify-between items-center p-4 bg-white rounded-2xl border border-gray-200 shadow-lg">
+                <div className="sticky bottom-24 lg:bottom-4 z-10 flex gap-3 justify-between items-center p-4 bg-white rounded-2xl border border-gray-200 shadow-lg">
                   <div className="flex gap-3 items-center">
                     <ShoppingBag className="w-6 h-6 text-theme-color-1" />
                     <div>

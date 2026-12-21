@@ -33,7 +33,7 @@ const DashboardLayoutComponent = ({ children, showSidebar = true }) => {
             </div>
           )}
           <main
-            className={`flex-1 overflow-auto print:overflow-visible ml-0 ${
+            className={`flex-1 overflow-auto print:overflow-visible ml-0 pb-28 lg:pb-0 print:pb-0 ${
               isSidebarOpen
                 ? "filter blur-sm lg:blur-0 pointer-events-none md:pointer-events-auto"
                 : ""
