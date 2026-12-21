@@ -59,7 +59,7 @@ const SettingsForm = ({ initialSlots }) => {
   };
 
   return (
-    <div className="p-5 space-y-5 max-w-3xl bg-white rounded-2xl border border-gray-100 shadow-sm">
+    <div className="p-5 space-y-5 bg-white rounded-2xl border border-gray-100 shadow-sm">
       <div>
         <h3 className="font-bold text-gray-900">Delivery slots</h3>
         <p className="text-sm text-gray-500">
