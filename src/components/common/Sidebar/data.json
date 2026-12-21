@@ -266,5 +266,12 @@
     "requiresSubscription": false,
     "adminOnly": true,
     "badge": "contactMessages"
+  },
+  {
+    "name": "Admin Guide",
+    "icon": "GraduationCap",
+    "path": "/dashboard/admin-guide",
+    "requiresSubscription": false,
+    "adminOnly": true
   }
 ]

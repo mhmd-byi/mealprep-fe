@@ -383,7 +383,7 @@ const ScheduledMealDeliveryList = () => {
                 </p>
               </div>
               {mealDeliveryList.length > 0 && (
-                <div className="flex flex-wrap gap-2">
+                <div data-tour="mdl-exports" className="flex flex-wrap gap-2">
                   <button
                     type="button"
                     onClick={exportToCSV}
@@ -412,7 +412,7 @@ const ScheduledMealDeliveryList = () => {
               )}
             </div>
 
-            <div className="p-5 bg-white rounded-2xl border border-gray-100 shadow-sm print:hidden">
+            <div data-tour="mdl-filters" className="p-5 bg-white rounded-2xl border border-gray-100 shadow-sm print:hidden">
               <form onSubmit={handleFormSubmit} className="flex flex-col gap-4 items-end sm:flex-row">
                 <div className="flex-1 w-full">
                   <label className="flex gap-1.5 items-center mb-1 text-sm font-medium text-gray-700">
@@ -472,7 +472,7 @@ const ScheduledMealDeliveryList = () => {
 
             {!isLoading && mealDeliveryList.length > 0 && (
               <>
-                <div className="grid grid-cols-2 gap-4 lg:grid-cols-4 print:hidden">
+                <div data-tour="mdl-summary" className="grid grid-cols-2 gap-4 lg:grid-cols-4 print:hidden">
                   <StatTile
                     icon={Users}
                     tone="bg-blue-50 text-blue-600"
@@ -548,7 +548,7 @@ const ScheduledMealDeliveryList = () => {
                   {sortedMeals.length > 0 ? (
                     <div className="w-full">
                       {/* Desktop View */}
-                      <div className="hidden overflow-x-auto md:block print:block print:overflow-visible print:[zoom:0.8]">
+                      <div data-tour="mdl-table" className="hidden overflow-x-auto md:block print:block print:overflow-visible print:[zoom:0.8]">
                         <table className="w-full text-left divide-y divide-gray-200">
                           <thead className="bg-gray-50 print:static">
                             <tr>
@@ -904,7 +904,7 @@ export const UserListOfMealDelivery = () => {
   return (
     <DashboardLayoutComponent>
       <div className="px-4 pt-4 w-full text-left sm:px-6 md:px-8 print:hidden">
-        <div className="flex gap-1.5">
+        <div data-tour="mdl-tabs" className="flex gap-1.5">
           {DELIVERY_TABS.map((tab) => (
             <button
               key={tab.key}

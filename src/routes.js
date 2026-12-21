@@ -43,6 +43,7 @@ import CatalogLog from "./pages/Admin/CatalogLog";
 import ManageCoupons from "./pages/Admin/Coupons";
 import CouponForm from "./pages/Admin/Coupons/CouponForm";
 import CouponDetail from "./pages/Admin/Coupons/CouponDetail";
+import AdminGuide from "./pages/Admin/AdminGuide";
 export const routes = [
   {
     path: "/",
@@ -282,6 +283,11 @@ export const routes = [
   {
     path: "/dashboard/catalog-log",
     component: CatalogLog,
+    exact: true,
+  },
+  {
+    path: "/dashboard/admin-guide",
+    component: AdminGuide,
     exact: true,
   }
 ];

@@ -13,6 +13,7 @@ export const NAV_TONES = {
   "/dashboard/macro-calculator": "bg-emerald-50 text-emerald-600",
   [WHATSAPP_URL]: "bg-green-50 text-green-600",
   "/dashboard/help": "bg-indigo-50 text-indigo-600",
+  "/dashboard/admin-guide": "bg-indigo-50 text-indigo-600",
 };
 
 export const DEFAULT_NAV_TONE = "bg-green-50 text-green-900";

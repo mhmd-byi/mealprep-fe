@@ -532,7 +532,7 @@ export const ManageSubscriptions = () => {
               </div>
 
               {/* User search */}
-              <div className="mb-4">
+              <div data-tour="ms-search" className="mb-4">
                 <div className="flex flex-col sm:flex-row gap-3">
                   <div className="flex-1">
                     <Input
@@ -576,7 +576,7 @@ export const ManageSubscriptions = () => {
 
               {selectedUser && !isLoadingUserDetail && (
                 <>
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between bg-gray-50 rounded-lg p-4 mb-6 gap-3">
+                  <div data-tour="ms-user" className="flex flex-col sm:flex-row sm:items-center justify-between bg-gray-50 rounded-lg p-4 mb-6 gap-3">
                     <div>
                       <p className="font-bold text-lg">{selectedUser.firstName} {selectedUser.lastName}</p>
                       <p className="text-sm text-gray-500">{selectedUser.email} · {selectedUser.mobile}</p>

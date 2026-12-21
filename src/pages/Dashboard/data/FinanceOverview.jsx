@@ -109,7 +109,7 @@ export const FinanceOverview = () => {
   const newUsersInWindow = series.reduce((sum, row) => sum + (row.newUsers || 0), 0);
 
   return (
-    <section className="px-4 mb-8 space-y-4">
+    <section data-tour="dash-business" className="px-4 mb-8 space-y-4">
       <div className="flex justify-between items-center">
         <p className="text-lg font-bold text-gray-900">Business Overview</p>
         <button

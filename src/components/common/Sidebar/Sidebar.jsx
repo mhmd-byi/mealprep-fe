@@ -13,6 +13,7 @@ import { useHeader } from "../Header/useHeader";
 import useSubscription from "../../../pages/Plans/useSubscription";
 import userProfileImg from "../../../assets/images/user/user-placeholder.png";
 import { navTone } from "../../../navTones";
+import { AdminHelpLauncher } from "../Tour/AdminHelpLauncher";
 
 const shortPlanName = (name) => name.trim().replace(/\s+(meal\s+)?(plan|pack)$/i, "");
 
@@ -148,7 +149,11 @@ const Sidebar = ({ closeSidebar }) => {
   const planName = isSubscribed && currentPlan?.plan ? shortPlanName(currentPlan.plan) : "No plan";
 
   return (
-    <div className="flex flex-col w-[82vw] max-w-[20rem] h-full overflow-y-auto text-gray-900 bg-[#fbfcf9] border-r border-gray-100 md:w-80 md:max-w-none lg:w-72">
+    <div
+      data-tour="sidebar"
+      className="flex flex-col w-[82vw] max-w-[20rem] h-full overflow-y-auto text-gray-900 bg-[#fbfcf9] border-r border-gray-100 md:w-80 md:max-w-none lg:w-72"
+    >
+      {userRole === "admin" && <AdminHelpLauncher />}
       <div className="flex flex-shrink-0 justify-between items-center px-4 pt-6 pb-3">
         <img src={mealprepLogo} alt="Mealprep Logo" className="w-32" />
         <button
@@ -189,6 +194,7 @@ const Sidebar = ({ closeSidebar }) => {
                   <p className="px-2 pt-4 pb-1.5 text-xs font-semibold tracking-wider text-gray-400 uppercase">Admin</p>
                 )}
                 <motion.button
+                  data-nav-path={item.path}
                   initial={{ opacity: 0, x: -8 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: index * 0.025, duration: 0.2 }}

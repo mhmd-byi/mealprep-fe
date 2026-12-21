@@ -241,7 +241,7 @@ export const RecentActivity = () => {
   const { activities, isLoading } = useRecentActivity(24);
 
   return (
-    <section className="mb-8">
+    <section data-tour="dash-activity" className="mb-8">
       <div className="overflow-hidden bg-white rounded-2xl border border-gray-100 shadow-sm">
         <div className="flex gap-3 items-center p-4 border-b border-gray-100">
           <div className="flex justify-center items-center w-9 h-9 bg-green-50 rounded-full text-theme-color-1">

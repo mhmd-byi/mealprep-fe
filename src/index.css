@@ -33,3 +33,101 @@ code {
     size: landscape;
   }
 }
+
+.driver-popover.mealprep-tour {
+  max-width: 340px;
+  padding: 18px;
+  border-radius: 16px;
+  background-color: #ffffff;
+  color: #111827;
+  font-family: 'Rubik', sans-serif;
+  box-shadow: 0 20px 40px rgba(17, 24, 39, 0.25);
+}
+
+.mealprep-tour .driver-popover-title {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: #111827;
+}
+
+.mealprep-tour .driver-popover-description {
+  margin-top: 8px;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: #4b5563;
+}
+
+.mealprep-tour .driver-popover-description p {
+  margin: 0;
+}
+
+.mealprep-tour .driver-popover-description ul {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  list-style: disc;
+}
+
+.mealprep-tour .driver-popover-description li + li {
+  margin-top: 4px;
+}
+
+.mealprep-tour .driver-popover-progress-text {
+  font-size: 0.8125rem;
+  color: #9ca3af;
+}
+
+.mealprep-tour .driver-popover-close-btn {
+  color: #9ca3af;
+}
+
+.mealprep-tour .driver-popover-close-btn:hover,
+.mealprep-tour .driver-popover-close-btn:focus-visible {
+  color: #111827;
+}
+
+.mealprep-tour .driver-popover-footer-btn {
+  padding: 6px 14px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background-color: #ffffff;
+  color: #4b5563;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-shadow: none;
+}
+
+.mealprep-tour .driver-popover-footer-btn:hover {
+  background-color: #f9fafb;
+}
+
+.mealprep-tour .driver-popover-next-btn,
+.mealprep-tour .driver-popover-done-btn,
+.mealprep-tour .driver-popover-next-btn:focus-visible,
+.mealprep-tour .driver-popover-done-btn:focus-visible {
+  border-color: #3c9b62;
+  background-color: #3c9b62;
+  color: #ffffff;
+}
+
+.mealprep-tour .driver-popover-next-btn:hover,
+.mealprep-tour .driver-popover-done-btn:hover {
+  border-color: #000000;
+  background-color: #000000;
+}
+
+.mealprep-tour .driver-popover-arrow-side-left {
+  border-left-color: #ffffff;
+}
+
+.mealprep-tour .driver-popover-arrow-side-right {
+  border-right-color: #ffffff;
+}
+
+.mealprep-tour .driver-popover-arrow-side-top {
+  border-top-color: #ffffff;
+}
+
+.mealprep-tour .driver-popover-arrow-side-bottom {
+  border-bottom-color: #ffffff;
+}

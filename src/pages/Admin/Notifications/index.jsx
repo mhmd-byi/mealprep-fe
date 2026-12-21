@@ -34,7 +34,7 @@ export const Notifications = () => {
             </p>
           </div>
 
-          <div className="flex flex-wrap gap-1.5">
+          <div data-tour="notif-tabs" className="flex flex-wrap gap-1.5">
             {TABS.map((item) => (
               <button
                 key={item.key}

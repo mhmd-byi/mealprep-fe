@@ -257,7 +257,7 @@ export const OrdersTab = () => {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap gap-1.5">
+      <div data-tour="alacarte-status" className="flex flex-wrap gap-1.5">
         {STATUS_FILTERS.map((item) => {
           const Icon = FILTER_ICONS[item.value];
           const count = data?.counts?.[item.value];

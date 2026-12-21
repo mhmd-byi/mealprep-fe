@@ -25,10 +25,11 @@ const MiniTrend = ({ change, goodWhenUp = true }) => {
   );
 };
 
-const StatCell = ({ icon: Icon, tone, label, value, loading, onClick, highlight, valueClassName = "text-gray-900", change, goodWhenUp = true, changeSuffix = "vs last week" }) => {
+const StatCell = ({ icon: Icon, tone, label, value, loading, onClick, highlight, valueClassName = "text-gray-900", change, goodWhenUp = true, changeSuffix = "vs last week", tourId }) => {
   const Wrapper = onClick ? "button" : "div";
   return (
     <Wrapper
+      data-tour={tourId}
       type={onClick ? "button" : undefined}
       onClick={onClick}
       className={`flex items-start gap-3 p-4 text-left w-full ${highlight ? "bg-red-50" : ""} ${onClick ? "hover:bg-gray-50" : ""}`}
@@ -99,7 +100,7 @@ export const Data = () => {
         </button>
       </div>
 
-      <div className="grid overflow-hidden grid-cols-2 mb-1 bg-white rounded-2xl border divide-x divide-y divide-gray-100 shadow-sm border-gray-100 sm:grid-cols-3 lg:grid-cols-6 lg:divide-y-0">
+      <div data-tour="dash-stats" className="grid overflow-hidden grid-cols-2 mb-1 bg-white rounded-2xl border divide-x divide-y divide-gray-100 shadow-sm border-gray-100 sm:grid-cols-3 lg:grid-cols-6 lg:divide-y-0">
         <StatCell
           icon={Users}
           tone="bg-green-50 text-theme-color-1"
@@ -197,6 +198,7 @@ export const Data = () => {
         <StatCell
           icon={Clock}
           tone="bg-red-100 text-red-600"
+          tourId="dash-ending-soon"
           label="Ending Soon (3 Days)"
           value={endingSoonCount}
           loading={loadingStates.users}

@@ -230,7 +230,7 @@ export const FinanceDashboardContent = () => {
               Track your revenue, expenses, subscriptions and business growth all in one place.
             </p>
           </div>
-          <div className="relative">
+          <div data-tour="fin-export" className="relative">
             <button
               type="button"
               onClick={() => setIsExportOpen((v) => !v)}
@@ -266,7 +266,7 @@ export const FinanceDashboardContent = () => {
         <h2 className="hidden mb-2 text-xl font-bold print:block">Monetary Dashboard</h2>
 
         <div className="flex flex-col justify-between gap-3 mb-5 sm:flex-row sm:items-center print:hidden">
-          <div className="flex flex-wrap gap-1.5">
+          <div data-tour="fin-range" className="flex flex-wrap gap-1.5">
             {PRESET_OPTIONS.map((opt) => (
               <button
                 key={opt.key}

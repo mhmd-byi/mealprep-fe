@@ -527,6 +527,7 @@ export const AllRegisteredUsers = () => {
                 </p>
               </div>
               <button
+                data-tour="aru-add"
                 type="button"
                 onClick={() =>
                   navigate("/dashboard/manage-subscriptions", {
@@ -539,7 +540,7 @@ export const AllRegisteredUsers = () => {
               </button>
             </div>
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5 print:hidden">
+            <div data-tour="aru-cards" className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5 print:hidden">
               {statCards.map((card) => (
                 <button
                   key={card.label}
@@ -574,7 +575,7 @@ export const AllRegisteredUsers = () => {
               ))}
             </div>
 
-            <div className="p-5 space-y-4 bg-white rounded-2xl border border-gray-100 shadow-sm print:hidden">
+            <div data-tour="aru-controls" className="p-5 space-y-4 bg-white rounded-2xl border border-gray-100 shadow-sm print:hidden">
               <div className="flex flex-col gap-3 justify-between lg:flex-row lg:items-center">
                 <div className="flex flex-wrap gap-2">
                   {STATUS_TABS.map((tab) => (
@@ -735,7 +736,7 @@ export const AllRegisteredUsers = () => {
               </p>
             </div>
 
-            <div className="overflow-hidden bg-white rounded-2xl border border-gray-100 shadow-sm">
+            <div data-tour="aru-table" className="overflow-hidden bg-white rounded-2xl border border-gray-100 shadow-sm">
               {isLoading ? (
                 <div className="flex flex-col justify-center items-center py-20">
                   <div

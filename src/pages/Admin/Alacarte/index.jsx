@@ -30,7 +30,7 @@ export const Alacarte = () => {
             <p className="text-sm text-gray-500">Manage the products customers can order on their own, and the orders they place.</p>
           </div>
 
-          <div className="flex flex-wrap gap-1.5">
+          <div data-tour="alacarte-tabs" className="flex flex-wrap gap-1.5">
             {TABS.map(({ key, label, icon: Icon }) => (
               <button
                 key={key}
