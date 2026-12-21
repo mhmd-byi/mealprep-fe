@@ -1,9 +1,20 @@
 import axios from "axios";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { sendEmail, isValidEmail, isValidMobile, sanitizeMobileInput } from "../../utils";
 import { normalizeMapsLink } from "../../mapsLink";
 import { OTHER_PROFESSION } from "../../profileFields";
+
+const EMAIL_TAKEN_MESSAGE = "This email is already registered. Please log in or use a different email.";
+
+const lookupAvailability = async (payload) => {
+  try {
+    const { data } = await axios.post(`${process.env.REACT_APP_API_URL}user/availability`, payload);
+    return data;
+  } catch {
+    return null;
+  }
+};
 
 export const useSignup = () => {
   const navigate = useNavigate();
@@ -33,6 +44,38 @@ export const useSignup = () => {
   };
   const currentDate = getCurrentDate();
 
+  const [takenValues, setTakenValues] = useState({ email: "", mobile: "" });
+  const emailValue = formData.email.trim();
+  const emailTaken = emailValue !== "" && takenValues.email === emailValue;
+  const mobileTaken = formData.mobile !== "" && takenValues.mobile === formData.mobile;
+
+  useEffect(() => {
+    if (!isValidEmail(emailValue)) return undefined;
+    const timer = setTimeout(async () => {
+      const result = await lookupAvailability({ email: emailValue });
+      if (result?.emailTaken) setTakenValues((prev) => ({ ...prev, email: emailValue }));
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [emailValue]);
+
+  useEffect(() => {
+    if (!isValidMobile(formData.mobile)) return;
+    const mobile = formData.mobile;
+    lookupAvailability({ mobile }).then((result) => {
+      if (result?.mobileTaken) setTakenValues((prev) => ({ ...prev, mobile }));
+    });
+  }, [formData.mobile]);
+
+  const confirmEmailFree = async () => {
+    if (emailTaken) return false;
+    setLoaderState(true);
+    const result = await lookupAvailability({ email: emailValue });
+    setLoaderState(false);
+    if (!result?.emailTaken) return true;
+    setTakenValues((prev) => ({ ...prev, email: emailValue }));
+    return false;
+  };
+
   const handleChange = (e) => {
     const { name, value } = e.target;
     if (name === "mobile") {
@@ -61,6 +104,12 @@ export const useSignup = () => {
     }
     setLoaderState(true);
     try {
+      const availability = await lookupAvailability({ mobile: formData.mobile });
+      if (availability?.mobileTaken) {
+        setTakenValues((prev) => ({ ...prev, mobile: formData.mobile }));
+        setErrMsg("");
+        return;
+      }
       await axios({
         method: "POST",
         url: `${process.env.REACT_APP_API_URL}activity/send-otp`,
@@ -111,6 +160,7 @@ export const useSignup = () => {
       return { step: 1, message: "Please enter your first and last name" };
     }
     if (!isValidEmail(formData.email)) return { step: 1, message: "Please enter a valid email address" };
+    if (emailTaken) return { step: 1, message: EMAIL_TAKEN_MESSAGE };
     if (!formData.password) return { step: 1, message: "Please enter a password" };
     if (formData.password !== formData.confirmPassword) return { step: 1, message: "Passwords do not match" };
     if (formData.gender === "other" && !formData.genderOther.trim()) {
@@ -216,5 +266,8 @@ export const useSignup = () => {
     sendOtp,
     verifyOtp,
     findProblem,
+    emailTaken,
+    mobileTaken,
+    confirmEmailFree,
   };
 };

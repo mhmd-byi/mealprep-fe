@@ -173,6 +173,18 @@ export const AuthError = ({ message }) =>
     <div className="px-4 py-3 text-sm text-red-700 bg-red-50 rounded-lg border border-red-200">{message}</div>
   ) : null;
 
+export const TakenNotice = ({ message, onLogin }) => (
+  <div
+    role="alert"
+    className="flex flex-wrap gap-x-2 gap-y-1 items-center px-4 py-3 mt-2 text-[14px] text-red-700 bg-red-50 rounded-lg border border-red-200"
+  >
+    <span>{message}</span>
+    <button type="button" onClick={onLogin} className="font-semibold text-red-700 underline">
+      Log in instead
+    </button>
+  </div>
+);
+
 export const AuthFooter = ({ label, action, onClick }) => (
   <>
     <div className="flex-shrink-0 h-7" />

@@ -17,6 +17,7 @@ import {
   OtpResend,
   PhoneField,
   StepProgress,
+  TakenNotice,
 } from "../../components/common/AuthForm/AuthForm";
 import { useSignup } from "./useSignup";
 import { checkPincode } from "./usePincodeValidation";
@@ -50,6 +51,9 @@ const Signup = () => {
     sendOtp,
     verifyOtp,
     findProblem,
+    emailTaken,
+    mobileTaken,
+    confirmEmailFree,
   } = useSignup();
 
   const { valid: pincodeValid, message: pincodeMessage } = checkPincode(formData.pincode);
@@ -77,12 +81,13 @@ const Signup = () => {
     navigateToSignin();
   };
 
-  const handleContinue = () => {
+  const handleContinue = async () => {
     const problem = findProblem(step);
     if (problem) {
       showProblem(problem);
       return;
     }
+    if (step === 1 && !(await confirmEmailFree())) return;
     goToStep(step + 1);
   };
 
@@ -150,6 +155,9 @@ const Signup = () => {
                 disabled={otpSent || otpVerified}
                 onChangeNumber={otpSent && !otpVerified ? resetOtp : undefined}
               />
+              {mobileTaken && (
+                <TakenNotice message="This mobile number is already registered." onLogin={navigateToSignin} />
+              )}
             </AuthField>
 
             {otpSent && !otpVerified && (
@@ -173,7 +181,9 @@ const Signup = () => {
             ) : otpSent ? (
               <AuthButton type="submit">{loaderState ? "Verifying..." : "Verify & continue"}</AuthButton>
             ) : (
-              <AuthButton type="submit">{loaderState ? "Sending..." : "Send OTP"}</AuthButton>
+              <AuthButton type="submit" disabled={mobileTaken || loaderState}>
+                {loaderState ? "Sending..." : "Send OTP"}
+              </AuthButton>
             )}
 
             {!otpVerified && (
@@ -221,6 +231,9 @@ const Signup = () => {
                 onChange={handleChange}
                 classes={AUTH_INPUT_CLASSES}
               />
+              {emailTaken && (
+                <TakenNotice message="This email is already registered." onLogin={navigateToSignin} />
+              )}
             </AuthField>
 
             <ProfileDetailsFields
@@ -262,7 +275,9 @@ const Signup = () => {
 
             <AuthError message={errMsg} />
 
-            <AuthButton type="submit">Continue</AuthButton>
+            <AuthButton type="submit" disabled={emailTaken || loaderState}>
+              {loaderState ? "Checking..." : "Continue"}
+            </AuthButton>
           </>
         )}
 
