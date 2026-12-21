@@ -20,6 +20,7 @@ import { buildMealLabel, getCoverageCodeFromMealCounts, printMealDeliveryLabels 
 import { formatTastePreference } from "../../../tastePreferences";
 import { hasAllergy } from "../../../allergyNote";
 import { MapsLinkActions } from "../../../components/common/MapsLink/MapsLinkActions";
+import { PhoneActions } from "../../../components/common/PhoneActions/PhoneActions";
 import {
   ChevronUp,
   ChevronDown,
@@ -616,7 +617,7 @@ const ScheduledMealDeliveryList = () => {
                                     </div>
                                   </td>
                                   <td className="px-4 py-4 text-sm text-gray-700">
-                                    <div className="break-words">{meal.mobile}</div>
+                                    <PhoneActions phone={meal.mobile} name={meal.name} />
                                   </td>
                                   <td className="px-4 py-4 text-sm text-gray-700">
                                     <div className="break-words">{meal.address}</div>
@@ -694,7 +695,9 @@ const ScheduledMealDeliveryList = () => {
                                 </div>
                                 <div className="flex justify-between pb-2 border-b">
                                   <span className="font-medium text-gray-500">Mobile:</span>
-                                  <span className="text-right text-gray-900">{meal.mobile}</span>
+                                  <span className="text-right text-gray-900">
+                                    <PhoneActions phone={meal.mobile} name={meal.name} className="items-end" />
+                                  </span>
                                 </div>
                                 <div className="flex justify-between pb-2 border-b">
                                   <span className="font-medium text-gray-500">Address:</span>
@@ -803,7 +806,10 @@ const ScheduledMealDeliveryList = () => {
                   </div>
                   <div>
                     <p className="flex gap-1.5 items-center text-gray-500"><Phone className="w-3.5 h-3.5" />Mobile</p>
-                    <p className="font-semibold">{selectedUser.mobile}</p>
+                    <PhoneActions
+                      phone={selectedUser.mobile}
+                      name={`${selectedUser.firstName || ""} ${selectedUser.lastName || ""}`}
+                    />
                   </div>
                   <div>
                     <p className="flex gap-1.5 items-center text-gray-500"><CalendarDays className="w-3.5 h-3.5" />Registered On</p>

@@ -46,7 +46,7 @@ export const PhoneActions = ({ phone, name = "", className = "", numberClassName
       >
         {value}
       </a>
-      <div className="flex flex-wrap gap-x-3 gap-y-1 items-center">
+      <div className="flex flex-wrap gap-x-3 gap-y-1 items-center print:hidden">
         <a
           href={whatsappLink(value)}
           target="_blank"
