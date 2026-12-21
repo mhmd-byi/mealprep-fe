@@ -43,6 +43,7 @@ import { formatTastePreference } from "../../../tastePreferences";
 import { hasAllergy } from "../../../allergyNote";
 import { formatGender, formatProfession } from "../../../profileFields";
 import { MapsLinkActions } from "../../../components/common/MapsLink/MapsLinkActions";
+import { PhoneActions } from "../../../components/common/PhoneActions/PhoneActions";
 import { MapsLinkEditor } from "../../../components/common/MapsLink/MapsLinkEditor";
 
 const STATUS_STYLES = {
@@ -840,7 +841,7 @@ export const AllRegisteredUsers = () => {
                                 </div>
                               </td>
                               <td className="px-4 py-4 text-sm text-gray-700 whitespace-nowrap">
-                                {user.mobile}
+                                <PhoneActions phone={user.mobile} name={`${user.firstName || ""} ${user.lastName || ""}`} />
                               </td>
                               <td className="px-4 py-4 text-sm text-gray-700 max-w-[220px] break-words">
                                 {user.postalAddress}
@@ -973,7 +974,11 @@ export const AllRegisteredUsers = () => {
                                 Mobile:
                               </span>
                               <span className="text-gray-900 text-right break-words max-w-[60%]">
-                                {user.mobile}
+                                <PhoneActions
+                                  phone={user.mobile}
+                                  name={`${user.firstName || ""} ${user.lastName || ""}`}
+                                  className="items-end"
+                                />
                               </span>
                             </div>
                             <div className="flex justify-between pb-2 border-b">
@@ -1137,7 +1142,12 @@ export const AllRegisteredUsers = () => {
                 </div>
                 <div className="grid grid-cols-1 gap-y-3 gap-x-6 mt-4 sm:grid-cols-2">
                   <DetailRow label="Email">{selectedUser.email}</DetailRow>
-                  <DetailRow label="Mobile">{selectedUser.mobile}</DetailRow>
+                  <DetailRow label="Mobile">
+                    <PhoneActions
+                      phone={selectedUser.mobile}
+                      name={`${selectedUser.firstName || ""} ${selectedUser.lastName || ""}`}
+                    />
+                  </DetailRow>
                   <DetailRow label="Gender">
                     {formatGender(selectedUser) || "—"}
                   </DetailRow>

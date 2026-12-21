@@ -6,6 +6,7 @@ import Popup from "../../../components/common/Popup/Popup";
 import { RecentActivity } from "./RecentActivity";
 import { MealSlotIcon } from "../../../components/common/MealSlotIcon/MealSlotIcon";
 import { ChangeBadge } from "../../../components/common/ChangeBadge/ChangeBadge";
+import { PhoneActions } from "../../../components/common/PhoneActions/PhoneActions";
 import { usePlanColor } from "../../../plans";
 
 const Spinner = () => <div className="w-4 h-4 rounded-full border-2 animate-spin border-theme-color-1 border-t-transparent" />;
@@ -250,7 +251,7 @@ export const Data = () => {
                               {user.firstName} {user.lastName}
                             </td>
                             <td className="px-4 py-3 text-sm text-gray-500 whitespace-nowrap">
-                              {user.mobile}
+                              <PhoneActions phone={user.mobile} name={`${user.firstName || ""} ${user.lastName || ""}`} />
                             </td>
                             <td className="px-4 py-3 text-sm font-semibold whitespace-nowrap text-theme-color-1">
                               <span className="inline-flex items-center gap-1"><MealSlotIcon slot="lunch" />Lunch: {(user.mealCounts?.lunchMeals || 0) + (user.mealCounts?.nextDayLunchMeals || 0)}</span>,{" "}

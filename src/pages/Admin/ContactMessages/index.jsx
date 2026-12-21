@@ -4,6 +4,7 @@ import { CheckCircle2, Mail, MessageCircle, Phone, RotateCcw, Trash2 } from "luc
 import DashboardLayoutComponent from "../../../components/common/Dashboard/Dashboard";
 import Pagination from "../../../components/common/Pagination/Pagination";
 import { formatDateTime } from "../../../alacarteDisplay";
+import { whatsappLink } from "../../../phoneLinks";
 import { errorText, useContactMessageActions, useContactMessages } from "./useContactMessages";
 
 const inputClass =
@@ -16,11 +17,6 @@ const FILTERS = [
   { value: "handled", label: "Handled" },
   { value: "all", label: "All" },
 ];
-
-const whatsappLink = (phone) => {
-  const digits = phone.replace(/\D/g, "");
-  return `https://wa.me/${digits.length === 10 ? `91${digits}` : digits}`;
-};
 
 const MessageCard = ({ item, onUpdate, onDelete }) => {
   const [noteDraft, setNoteDraft] = useState(item.note);

@@ -1,27 +1,11 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { Check, Copy, Share2 } from "lucide-react";
+import { copyText } from "../../../clipboard";
 import { MapsLink } from "./MapsLink";
 
 const actionClass = "inline-flex gap-1 items-center text-xs font-semibold";
 const idleClass = "text-gray-600 hover:text-gray-900";
-
-const copyText = async (text) => {
-  if (navigator.clipboard && window.isSecureContext) {
-    await navigator.clipboard.writeText(text);
-    return;
-  }
-  const area = document.createElement("textarea");
-  area.value = text;
-  area.setAttribute("readonly", "");
-  area.style.position = "fixed";
-  area.style.opacity = "0";
-  document.body.appendChild(area);
-  area.select();
-  const copied = document.execCommand("copy");
-  document.body.removeChild(area);
-  if (!copied) throw new Error("Copy failed");
-};
 
 const canShare = () => typeof navigator !== "undefined" && typeof navigator.share === "function";
 
