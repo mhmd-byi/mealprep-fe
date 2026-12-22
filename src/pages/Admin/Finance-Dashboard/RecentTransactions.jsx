@@ -88,7 +88,7 @@ export const RecentTransactions = () => {
                   <td className={`px-4 py-3 font-semibold whitespace-nowrap ${TYPE_STYLES[t.type] || "text-gray-700"}`}>
                     {t.type}
                   </td>
-                  <td className="px-4 py-3 text-gray-900 whitespace-nowrap">{t.customerName || "—"}</td>
+                  <td className="px-4 py-3 text-gray-900 whitespace-nowrap">{t.customerName || t.customerContact || "—"}</td>
                   <td className="px-4 py-3 text-gray-900">{t.description}</td>
                   <td className="px-4 py-3 text-gray-700 whitespace-nowrap">{t.method || "—"}</td>
                   <td className="px-4 py-3 font-semibold text-gray-900 whitespace-nowrap">{formatINR(t.amount)}</td>
