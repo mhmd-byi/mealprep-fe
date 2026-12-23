@@ -10,9 +10,11 @@ import {
   EMPTY_MACRO_FORM,
   fitNote,
   GOALS,
+  ketoNote,
   MEALS_PER_DAY,
   parseMacroForm,
   suggestCarbType,
+  suggestionSummary,
 } from "../../macroCalculator";
 
 const inputClass =
@@ -95,8 +97,9 @@ const MacroCalculator = () => {
   };
 
   const result = calculated?.result;
-  const suggestion = result ? suggestCarbType(carbTypes, result.perMeal.calories, calculated.input.followsKeto) : null;
-  const note = result && suggestion ? fitNote(result.perMeal.calories, suggestion) : "";
+  const followsKeto = Boolean(calculated?.input.followsKeto);
+  const suggestion = result ? suggestCarbType(carbTypes, result.perMeal.calories, followsKeto, calculated.input.goal.value) : null;
+  const notes = result && suggestion ? [ketoNote(suggestion), fitNote(result.perMeal.calories, suggestion)].filter(Boolean) : [];
   const imperial = form.units === "imperial";
 
   return (
@@ -258,11 +261,12 @@ const MacroCalculator = () => {
                   {carbs.nutritionLine(suggestion.carbType.slug) && (
                     <p className="mt-1 text-xs text-gray-500">{carbs.nutritionLine(suggestion.carbType.slug)} (per meal)</p>
                   )}
-                  <p className="mt-3 text-sm text-gray-700">
-                    Your meals should be about {result.perMeal.calories} kcal. This meal box is about {suggestion.kcal} kcal, the
-                    closest match{calculated.input.followsKeto ? " among our low-carb meals" : ""}.
-                  </p>
-                  {note && <p className="mt-2 text-sm text-amber-800">{note}</p>}
+                  <p className="mt-3 text-sm text-gray-700">{suggestionSummary(result.perMeal.calories, suggestion, followsKeto)}</p>
+                  {notes.map((note) => (
+                    <p key={note} className="mt-2 text-sm text-amber-800">
+                      {note}
+                    </p>
+                  ))}
                   <Link
                     to="/dashboard/plans"
                     className="inline-flex gap-2 items-center px-4 py-2.5 mt-4 text-sm font-semibold text-white rounded-lg bg-theme-color-1 hover:bg-black"

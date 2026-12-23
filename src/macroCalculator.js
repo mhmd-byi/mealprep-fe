@@ -1,14 +1,14 @@
 export const ACTIVITY_LEVELS = [
-  { value: "sedentary", label: "Sedentary", description: "Desk job, little or no exercise", factor: 1.2 },
-  { value: "light", label: "Lightly active", description: "Exercise 1–3 days a week", factor: 1.375 },
-  { value: "moderate", label: "Moderately active", description: "Exercise 3–5 days a week", factor: 1.55 },
-  { value: "high", label: "Very active", description: "Hard exercise 6–7 days a week", factor: 1.725 },
+  { value: "sedentary", label: "Sedentary", description: "Desk job, little or no exercise", factor: 1.2, proteinPerKg: 1.2 },
+  { value: "light", label: "Lightly active", description: "Exercise 1–3 days a week", factor: 1.375, proteinPerKg: 1.4 },
+  { value: "moderate", label: "Moderately active", description: "Exercise 3–5 days a week", factor: 1.55, proteinPerKg: 1.6 },
+  { value: "high", label: "Very active", description: "Hard exercise 6–7 days a week", factor: 1.725, proteinPerKg: 1.8 },
 ];
 
 export const GOALS = [
-  { value: "lose", label: "Lose weight", calorieFactor: 0.8, proteinPerKg: 2.0 },
-  { value: "maintain", label: "Maintain weight", calorieFactor: 1, proteinPerKg: 1.8 },
-  { value: "gain", label: "Gain muscle", calorieFactor: 1.1, proteinPerKg: 1.8 },
+  { value: "lose", label: "Lose weight", calorieFactor: 0.8, proteinBonus: 0.2 },
+  { value: "maintain", label: "Maintain weight", calorieFactor: 1, proteinBonus: 0 },
+  { value: "gain", label: "Gain muscle", calorieFactor: 1.1, proteinBonus: 0.2 },
 ];
 
 export const MEALS_PER_DAY = 3;
@@ -18,6 +18,9 @@ const KETO_CARB_SHARE = 0.08;
 const MAX_PROTEIN_SHARE = 0.4;
 const LOW_CARB_SHARE = 0.15;
 const MIN_CALORIES = { female: 1200, male: 1500 };
+const OBESE_BMI = 30;
+const REFERENCE_BMI = 25;
+const EXTRA_WEIGHT_SHARE = 0.4;
 const KG_PER_LB = 0.45359237;
 const CM_PER_INCH = 2.54;
 
@@ -66,11 +69,21 @@ export const parseMacroForm = (form) => {
   return { value: { gender: form.gender, age, weightKg, heightCm, activity, goal, followsKeto: Boolean(form.followsKeto) } };
 };
 
+export const proteinWeightKg = (weightKg, heightCm) => {
+  const heightSquared = (heightCm / 100) ** 2;
+  if (weightKg / heightSquared <= OBESE_BMI) return weightKg;
+  const referenceKg = REFERENCE_BMI * heightSquared;
+  return referenceKg + EXTRA_WEIGHT_SHARE * (weightKg - referenceKg);
+};
+
 export const calculateMacros = ({ gender, age, weightKg, heightCm, activity, goal, followsKeto }) => {
   const bmr = 10 * weightKg + 6.25 * heightCm - 5 * age + (gender === "male" ? 5 : -161);
   const target = Math.round((bmr * activity.factor * goal.calorieFactor) / 10) * 10;
   const calories = Math.max(MIN_CALORIES[gender] || MIN_CALORIES.female, target);
-  const protein = Math.min(Math.round(weightKg * goal.proteinPerKg), Math.round((calories * MAX_PROTEIN_SHARE) / 4));
+  const protein = Math.min(
+    Math.round(proteinWeightKg(weightKg, heightCm) * (activity.proteinPerKg + goal.proteinBonus)),
+    Math.round((calories * MAX_PROTEIN_SHARE) / 4)
+  );
 
   let carbs;
   let fat;
@@ -101,21 +114,67 @@ const midpoint = (macro) => {
   return Number.isFinite(macro.max) ? (macro.min + macro.max) / 2 : macro.min;
 };
 
-export const suggestCarbType = (carbTypes, perMealCalories, followsKeto) => {
+const suitsGoal = (candidate, goal) => !Array.isArray(candidate.carbType.goals) || candidate.carbType.goals.includes(goal);
+
+const closestByCalories = (pool, perMealCalories) =>
+  pool.reduce((best, candidate) =>
+    Math.abs(candidate.kcal - perMealCalories) < Math.abs(best.kcal - perMealCalories) ? candidate : best
+  );
+
+const lowestCarbShare = (pool) =>
+  pool.reduce((best, candidate) => (candidate.carbs / candidate.kcal < best.carbs / best.kcal ? candidate : best));
+
+const firstNonEmpty = (...pools) => pools.find((pool) => pool.length > 0) || [];
+
+export const suggestCarbType = (carbTypes, perMealCalories, followsKeto, goal) => {
   const candidates = (carbTypes || [])
     .map((carbType) => {
       const kcal = midpoint(carbType.nutrition?.kcal);
       if (!kcal) return null;
       const carbs = midpoint(carbType.nutrition?.carbs);
-      return { carbType, kcal: Math.round(kcal), lowCarb: carbs !== null && (carbs * 4) / kcal < LOW_CARB_SHARE };
+      return {
+        carbType,
+        kcal: Math.round(kcal),
+        carbs: carbs === null ? null : Math.round(carbs),
+        lowCarb: carbs !== null && (carbs * 4) / kcal < LOW_CARB_SHARE,
+      };
     })
     .filter(Boolean);
-  const matching = candidates.filter((candidate) => candidate.lowCarb === Boolean(followsKeto));
-  const pool = matching.length > 0 ? matching : candidates;
-  if (pool.length === 0) return null;
-  return pool.reduce((best, candidate) =>
-    Math.abs(candidate.kcal - perMealCalories) < Math.abs(best.kcal - perMealCalories) ? candidate : best
+  if (candidates.length === 0) return null;
+
+  const forGoal = candidates.filter((candidate) => suitsGoal(candidate, goal));
+  const pool = forGoal.length > 0 ? forGoal : candidates;
+  const finish = (chosen, noLowCarbBox) => ({ ...chosen, noLowCarbBox, matchesGoal: suitsGoal(chosen, goal) });
+
+  if (followsKeto) {
+    const lowCarb = firstNonEmpty(
+      pool.filter((candidate) => candidate.lowCarb),
+      candidates.filter((candidate) => candidate.lowCarb)
+    );
+    if (lowCarb.length > 0) return finish(closestByCalories(lowCarb, perMealCalories), false);
+    const withCarbs = pool.filter((candidate) => candidate.carbs !== null);
+    return finish(withCarbs.length > 0 ? lowestCarbShare(withCarbs) : closestByCalories(pool, perMealCalories), true);
+  }
+
+  const regular = firstNonEmpty(
+    pool.filter((candidate) => !candidate.lowCarb),
+    candidates.filter((candidate) => !candidate.lowCarb),
+    pool
   );
+  return finish(closestByCalories(regular, perMealCalories), false);
+};
+
+export const suggestionSummary = (perMealCalories, suggestion, followsKeto) => {
+  const base = `Your meals should be about ${perMealCalories} kcal. This meal box is about ${suggestion.kcal} kcal`;
+  if (followsKeto && !suggestion.noLowCarbBox) return `${base}, the closest match among our low-carb meals.`;
+  if (!followsKeto && suggestion.matchesGoal) return `${base}, the closest match for your goal.`;
+  return `${base}.`;
+};
+
+export const ketoNote = (suggestion) => {
+  if (!suggestion.noLowCarbBox) return "";
+  if (suggestion.carbs === null) return "We don't have a keto meal box right now, so this is the closest match by calories.";
+  return `We don't have a keto meal box right now. This is our lowest-carb option, with about ${suggestion.carbs} g carbs per meal, which is more than a keto diet usually allows.`;
 };
 
 export const fitNote = (perMealCalories, suggestion) => {

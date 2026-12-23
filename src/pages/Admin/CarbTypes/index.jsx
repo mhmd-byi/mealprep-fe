@@ -3,9 +3,16 @@ import { toast } from "sonner";
 import { Archive, ArchiveRestore, Pencil, Plus, Trash2 } from "lucide-react";
 import DashboardLayoutComponent from "../../../components/common/Dashboard/Dashboard";
 import { buildCarbLookup } from "../../../carbTypes";
+import { GOALS } from "../../../macroCalculator";
 import { planBadgeStyle } from "../../../plans";
 import { CarbTypeFormPopup } from "./CarbTypeFormPopup";
 import { errorText, useAdminCarbTypes, useCarbTypeActions } from "./useCarbTypesAdmin";
+
+const goalsText = (goals) => {
+  if (!Array.isArray(goals)) return "Macro Calculator suggests it for every goal";
+  const labels = GOALS.filter((goal) => goals.includes(goal.value)).map((goal) => goal.label);
+  return labels.length > 0 ? `Macro Calculator suggests it for: ${labels.join(", ")}` : "Macro Calculator never suggests it";
+};
 
 const primaryButton = "px-4 py-2 text-sm font-semibold text-white rounded-lg bg-theme-color-1 hover:bg-black disabled:opacity-50 whitespace-nowrap";
 const outlineButton =
@@ -107,6 +114,7 @@ export const ManageCarbTypes = () => {
                   <p className="text-xs text-gray-400">
                     Label code {carbType.shortCode} · {carbType.subscriberCount} subscription{carbType.subscriberCount === 1 ? "" : "s"} · {carbType.activeCount} active now
                   </p>
+                  <p className="text-xs text-gray-500">{goalsText(carbType.goals)}</p>
 
                   {!needsSetup && (
                     <div className="flex flex-wrap gap-2 pt-1">

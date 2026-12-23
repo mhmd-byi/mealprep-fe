@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import Popup from "../../../components/common/Popup/Popup";
+import { GOALS } from "../../../macroCalculator";
 import { PLAN_COLOR_CHOICES } from "../../../plans";
 import { errorText } from "./useCarbTypesAdmin";
 
@@ -35,6 +36,7 @@ export const CarbTypeFormPopup = ({ carbType, onClose, onSave }) => {
   const [nutrition, setNutrition] = useState(() =>
     Object.fromEntries(MACROS.map(({ key }) => [key, macroText(carbType?.nutrition?.[key])]))
   );
+  const [goals, setGoals] = useState(() => (Array.isArray(carbType?.goals) ? carbType.goals : GOALS.map((goal) => goal.value)));
   const [sortOrder, setSortOrder] = useState(carbType ? String(carbType.sortOrder || 0) : "0");
   const [websiteName, setWebsiteName] = useState(carbType?.websiteName || "");
   const [websiteBlurb, setWebsiteBlurb] = useState(carbType?.websiteBlurb || "");
@@ -47,6 +49,11 @@ export const CarbTypeFormPopup = ({ carbType, onClose, onSave }) => {
   const updateMacro = (key, part, value) =>
     setNutrition((current) => ({ ...current, [key]: { ...current[key], [part]: value } }));
 
+  const toggleGoal = (value) =>
+    setGoals((current) =>
+      GOALS.map((goal) => goal.value).filter((key) => (key === value ? !current.includes(key) : current.includes(key)))
+    );
+
   const handleSave = async () => {
     if (isSaving) return;
     if (!name.trim()) return toast.error("A name is required.");
@@ -58,6 +65,7 @@ export const CarbTypeFormPopup = ({ carbType, onClose, onSave }) => {
         shortCode: shortCode.trim(),
         color,
         nutrition,
+        goals,
         sortOrder: Number(sortOrder) || 0,
         websiteName: websiteName.trim(),
         websiteBlurb: websiteBlurb.trim(),
@@ -142,6 +150,23 @@ export const CarbTypeFormPopup = ({ carbType, onClose, onSave }) => {
                     placeholder="Highest (optional)"
                   />
                 </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="p-4 space-y-3 bg-gray-50 rounded-xl border border-gray-100">
+            <div>
+              <p className="text-sm font-semibold text-gray-800">Macro Calculator goals</p>
+              <p className="text-xs text-gray-500">
+                Tick the goals this meal box suits. The Macro Calculator only suggests it to customers with those goals. Untick all to never suggest it.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-x-5 gap-y-2">
+              {GOALS.map((goal) => (
+                <label key={goal.value} className="flex gap-2 items-center text-sm text-gray-700 cursor-pointer">
+                  <input type="checkbox" checked={goals.includes(goal.value)} onChange={() => toggleGoal(goal.value)} className="w-4 h-4 accent-green-600" />
+                  {goal.label}
+                </label>
               ))}
             </div>
           </div>
