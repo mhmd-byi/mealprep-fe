@@ -89,6 +89,14 @@ export const useAllRegisteredUsers = () => {
     }
   };
 
+  const deleteUserAccount = async (userId) => {
+    await axios.delete(`${process.env.REACT_APP_API_URL}user/${userId}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    queryClient.invalidateQueries({ queryKey: ['users'] });
+    notifyUsersChanged();
+  };
+
   const convertToCSV = (data) => {
     const headers = ['Name', 'Email', 'Mobile', 'Address', 'Current Plan', 'Meal Counts Left', 'Allergies / Note', 'Taste Preference', 'Gender', 'Profession', 'Meal Start Date', 'Est. End Date', 'Registered Date'];
     const rows = data.map(user => [
@@ -134,6 +142,7 @@ export const useAllRegisteredUsers = () => {
     planFilter,
     downloadCSV,
     cancelQueuedPlan,
+    deleteUserAccount,
     holidayDateKeys,
     refreshUsers: () => queryClient.invalidateQueries({ queryKey: ['users'] })
   };

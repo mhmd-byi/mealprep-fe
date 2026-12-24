@@ -1,3 +1,7 @@
+import { useState } from "react";
+import axios from "axios";
+import { useNavigate } from "react-router-dom";
+import { toast } from "sonner";
 import DashboardLayoutComponent from "../../components/common/Dashboard/Dashboard";
 import { Button, Input } from "../../components";
 import Popup from "../../components/common/Popup/Popup";
@@ -6,14 +10,37 @@ import { PasswordMatchMessage } from "../../components/common/PasswordMatchMessa
 import { useDashboard } from "../../components/common/Dashboard/useDashboard";
 import { Helmet } from "react-helmet";
 import { Loader } from "../../components";
-import { Camera, Mail, Phone, MapPin, Lock, Navigation } from "lucide-react";
+import { Camera, Mail, Phone, MapPin, Lock, Navigation, Trash2 } from "lucide-react";
 import { ProfileDetailsFields } from "../../components/common/ProfileDetailsFields/ProfileDetailsFields";
 import { MapsLink } from "../../components/common/MapsLink/MapsLink";
 import { pickProfileFields } from "../../profileFields";
 import { MAPS_LINK_HELP } from "../../mapsLink";
 
+const SESSION_KEYS = ["token", "refreshToken", "tokenExpireDate", "userId"];
+
 const Profile = () => {
+  const navigate = useNavigate();
   const { userDetails, getInitials, setUserDetails } = useDashboard();
+  const [showDelete, setShowDelete] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  const handleDeleteAccount = async () => {
+    if (isDeleting) return;
+    const userId = userDetails._id || sessionStorage.getItem("userId");
+    if (!userId) return;
+    setIsDeleting(true);
+    try {
+      await axios.delete(`${process.env.REACT_APP_API_URL}user/${userId}`, {
+        headers: { Authorization: `Bearer ${sessionStorage.getItem("token")}` },
+      });
+      SESSION_KEYS.forEach((key) => sessionStorage.removeItem(key));
+      toast.success("Your account and all its data have been deleted.");
+      navigate("/");
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Could not delete your account. Please try again.");
+      setIsDeleting(false);
+    }
+  };
 
   const {
     showPopup,
@@ -71,6 +98,35 @@ const Profile = () => {
               label: "Update Profile Photo",
               onClick: handlePopupSubmit,
               className: "bg-theme-color-1 text-white hover:bg-black",
+            },
+          ]}
+        />
+        <Popup
+          isOpen={showDelete}
+          onClose={() => {
+            if (!isDeleting) setShowDelete(false);
+          }}
+          title="Delete your account?"
+          content={
+            <div className="space-y-3 text-sm">
+              <p className="text-gray-700">
+                This permanently deletes your profile, subscriptions, meal history, orders, taste preferences and notifications.
+              </p>
+              <p className="font-semibold text-red-700">Any meals left in your plan will be lost, and this account cannot be recovered.</p>
+            </div>
+          }
+          buttons={[
+            {
+              label: "Cancel",
+              onClick: () => {
+                if (!isDeleting) setShowDelete(false);
+              },
+              className: "bg-gray-100 text-gray-700 hover:bg-gray-200",
+            },
+            {
+              label: isDeleting ? "Deleting..." : "Delete my account",
+              onClick: handleDeleteAccount,
+              className: "bg-red-600 text-white hover:bg-red-700",
             },
           ]}
         />
@@ -252,6 +308,25 @@ const Profile = () => {
                 </form>
               </div>
             </div>
+
+            {userDetails.role !== "admin" && (
+              <div className="p-6 space-y-3 bg-white rounded-2xl border border-red-100 shadow-sm">
+                <div className="flex gap-2 items-center">
+                  <Trash2 className="w-4 h-4 text-red-600" />
+                  <h3 className="text-base font-bold text-gray-900">Delete account</h3>
+                </div>
+                <p className="text-sm text-gray-600">
+                  Permanently delete your Mealprep account and everything linked to it. This cannot be undone.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setShowDelete(true)}
+                  className="px-4 py-2 text-sm font-semibold text-red-600 bg-red-50 rounded-lg border border-red-200 hover:bg-red-100"
+                >
+                  Delete my account
+                </button>
+              </div>
+            )}
           </div>
         </div>
       </DashboardLayoutComponent>

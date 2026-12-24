@@ -37,7 +37,9 @@ import {
   History,
   CalendarDays,
   Utensils,
+  Trash2,
 } from "lucide-react";
+import { toast } from "sonner";
 import { calculateSubEndDate, statusCountsAsOf, subscriptionEndLabel } from "../../../subscriptionUtils";
 import { formatTastePreference } from "../../../tastePreferences";
 import { hasAllergy } from "../../../allergyNote";
@@ -164,9 +166,11 @@ export const AllRegisteredUsers = () => {
     planFilter,
     downloadCSV,
     cancelQueuedPlan,
+    deleteUserAccount,
     holidayDateKeys,
     refreshUsers,
   } = useAllRegisteredUsers();
+  const [isDeletingUser, setIsDeletingUser] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedUser, setSelectedUser] = useState(null);
   const [showFilterPopup, setShowFilterPopup] = useState(false);
@@ -228,6 +232,25 @@ export const AllRegisteredUsers = () => {
             (err.response?.data?.message || err.message),
         );
       }
+    }
+  };
+
+  const handleDeleteUser = async (user) => {
+    if (isDeletingUser) return;
+    const name = `${user.firstName || ""} ${user.lastName || ""}`.trim() || "this customer";
+    const confirmed = window.confirm(
+      `Delete ${name}'s account?\n\nThis permanently deletes their profile, subscriptions, meal history, à la carte orders, coupon use, notes and notifications. Any meals left will be lost. This cannot be undone.`,
+    );
+    if (!confirmed) return;
+    setIsDeletingUser(true);
+    try {
+      await deleteUserAccount(user._id);
+      toast.success(`${name}'s account has been deleted.`);
+      setSelectedUser(null);
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Could not delete this account.");
+    } finally {
+      setIsDeletingUser(false);
     }
   };
 
@@ -1455,6 +1478,17 @@ export const AllRegisteredUsers = () => {
                 <History className="w-4 h-4" />
                 View Meal History
               </button>
+              {selectedUser.role !== "admin" && (
+                <button
+                  type="button"
+                  disabled={isDeletingUser}
+                  onClick={() => handleDeleteUser(selectedUser)}
+                  className="flex gap-2 items-center px-4 py-2 text-sm font-semibold text-red-600 bg-white rounded-lg border border-red-200 hover:bg-red-50 disabled:opacity-50"
+                >
+                  <Trash2 className="w-4 h-4" />
+                  {isDeletingUser ? "Deleting..." : "Delete Account"}
+                </button>
+              )}
             </>
           )
         }
