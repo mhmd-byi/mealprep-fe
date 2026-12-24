@@ -244,7 +244,7 @@ Please update the system accordingly.`);
           email: userEmail,
         },
         theme: {
-          color: "#3C9B62",
+          color: "#2C7A4B",
         },
         modal: {
           ondismiss: function () {

@@ -28,7 +28,7 @@ module.exports = {
         'theme-bg-4': "url('/src/assets/images/theme-bg1.png')",
       },
       colors: {
-        'theme-color-1' : '#3C9B62',
+        'theme-color-1' : '#2C7A4B',
         'sidebar-color-1' : '#242424'
       },
       borderRadius: {

@@ -69,7 +69,7 @@ export const startPayment = async (payload, customer) => {
         }
       },
       prefill: customer,
-      theme: { color: "#3C9B62" },
+      theme: { color: "#2C7A4B" },
       modal: {
         ondismiss: () => {
           if (!verifying) resolve({ outcome: "dismissed" });

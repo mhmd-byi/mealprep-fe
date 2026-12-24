@@ -764,7 +764,7 @@ export const AllRegisteredUsers = () => {
                 <div className="flex flex-col justify-center items-center py-20">
                   <div
                     className="w-12 h-12 rounded-full border-b-2 animate-spin"
-                    style={{ borderColor: "#3c9b62" }}
+                    style={{ borderColor: "#2c7a4b" }}
                   ></div>
                   <p className="mt-4 font-medium text-gray-500">
                     Loading user data...

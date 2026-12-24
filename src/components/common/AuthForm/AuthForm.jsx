@@ -5,7 +5,7 @@ const OTP_LENGTH = 6;
 const RESEND_SECONDS = 30;
 
 export const AUTH_INPUT_CLASSES =
-  "block w-full h-[54px] rounded-[14px] border-0 bg-white px-4 text-[16px] text-gray-900 ring-[1.5px] ring-inset ring-[#cfd9d3] placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-theme-color-1 focus:shadow-[0_0_0_4px_rgba(60,155,98,0.15)] disabled:bg-[#f4f7f5]";
+  "block w-full h-[54px] rounded-[14px] border-0 bg-white px-4 text-[16px] text-gray-900 ring-[1.5px] ring-inset ring-[#cfd9d3] placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-theme-color-1 focus:shadow-[0_0_0_4px_rgba(44,122,75,0.15)] disabled:bg-[#f4f7f5]";
 
 export const AUTH_SELECT_CLASSES = `${AUTH_INPUT_CLASSES} pl-4 pr-10`;
 
@@ -35,7 +35,7 @@ export const AuthField = ({ label, htmlFor, action, children }) => (
 
 export const PhoneField = ({ id = "mobile", value, onChange, disabled = false, withIcon = false, onChangeNumber }) => (
   <div
-    className={`flex gap-3 items-center h-[54px] px-4 rounded-[14px] ring-[1.5px] ring-inset ring-[#cfd9d3] focus-within:ring-2 focus-within:ring-theme-color-1 focus-within:shadow-[0_0_0_4px_rgba(60,155,98,0.15)] ${
+    className={`flex gap-3 items-center h-[54px] px-4 rounded-[14px] ring-[1.5px] ring-inset ring-[#cfd9d3] focus-within:ring-2 focus-within:ring-theme-color-1 focus-within:shadow-[0_0_0_4px_rgba(44,122,75,0.15)] ${
       disabled ? "bg-[#f4f7f5]" : "bg-white"
     }`}
   >
@@ -74,7 +74,7 @@ export const OtpBoxes = ({ id = "otp", value, onChange }) => {
           key={index}
           className={`flex flex-1 justify-center items-center h-14 text-[22px] font-semibold text-gray-900 bg-white rounded-xl ${
             focused && index === activeIndex
-              ? "ring-2 ring-theme-color-1 shadow-[0_0_0_4px_rgba(60,155,98,0.15)]"
+              ? "ring-2 ring-theme-color-1 shadow-[0_0_0_4px_rgba(44,122,75,0.15)]"
               : "ring-[1.5px] ring-[#cfd9d3]"
           }`}
         >
@@ -131,7 +131,7 @@ export const AuthButton = ({ id, type = "button", onClick, disabled = false, chi
     type={type}
     onClick={onClick}
     disabled={disabled}
-    className="flex justify-center items-center w-full h-[54px] rounded-[14px] bg-theme-color-1 text-[16px] font-semibold text-white shadow-[0_8px_18px_rgba(60,155,98,0.35)] transition-colors hover:bg-black disabled:bg-[#295f3f] disabled:shadow-none disabled:cursor-not-allowed disabled:hover:bg-[#295f3f]"
+    className="flex justify-center items-center w-full h-[54px] rounded-[14px] bg-theme-color-1 text-[16px] font-semibold text-white shadow-[0_8px_18px_rgba(44,122,75,0.35)] transition-colors hover:bg-black disabled:bg-[#295f3f] disabled:shadow-none disabled:cursor-not-allowed disabled:hover:bg-[#295f3f]"
   >
     {children}
   </button>
