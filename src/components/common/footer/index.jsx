@@ -8,6 +8,7 @@ const TABS = [
   { name: "Menu", path: "/dashboard/food-menu", icon: "menu" },
   { name: "Tracking", path: "/dashboard/meal-tracking", icon: "tracking" },
   { name: "Plans", path: "/dashboard/plans", icon: "plans" },
+  { name: "Profile", path: "/dashboard/profile", icon: "profile" },
 ];
 
 const GLASS = {
