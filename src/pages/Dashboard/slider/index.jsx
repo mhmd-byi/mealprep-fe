@@ -62,7 +62,7 @@ export const HeroSlider = () => {
         {slides.map((slide, index) => (
           <div
             key={slide.id}
-            className={`relative w-full mt-10 ${
+            className={`relative w-full mt-4 lg:mt-10 ${
               index !== currentSlide ? "hidden" : ""
             }`}
           >
@@ -76,7 +76,7 @@ export const HeroSlider = () => {
                 />
               </div>
 
-              <div className="p-4 md:p-6 lg:p-8 text-white">
+              <div className="px-4 py-3 md:p-6 lg:p-8 text-white">
                 <button onClick={() => navigate(slide.buttonLink)} className="bg-white text-black py-px md:py-2 px-1 md:px-4 rounded hover:bg-opacity-90 transition-colors">
                   {slide.buttonText}
                 </button>

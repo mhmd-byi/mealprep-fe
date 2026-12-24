@@ -66,19 +66,19 @@ export const Services = () => {
 
   return (
     <div className="px-4 pt-4 pb-8 text-left">
-      <p className="mb-3 text-base font-bold text-gray-900">Quick Actions</p>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <p className="mb-2.5 text-base font-bold text-gray-900 lg:mb-3">Quick Actions</p>
+      <div className="grid grid-cols-4 gap-2 lg:gap-3">
         {visibleServices.map((service) => (
           <button
             key={service.name}
             type="button"
             onClick={() => handleClick(service.path)}
-            className="flex flex-col items-center p-4 text-center bg-white rounded-2xl border border-gray-100 shadow-sm transition-colors hover:border-theme-color-1"
+            className="flex flex-col justify-center items-center p-1 text-center bg-white rounded-xl border border-gray-100 shadow-sm transition-colors aspect-square lg:aspect-auto lg:p-4 lg:rounded-2xl hover:border-theme-color-1"
           >
-            <div className={`flex justify-center items-center mb-2 w-12 h-12 rounded-xl ${navTone(service.path)}`}>
-              <service.icon className="w-6 h-6" />
+            <div className={`flex justify-center items-center mb-1 w-9 h-9 rounded-lg lg:mb-2 lg:w-12 lg:h-12 lg:rounded-xl ${navTone(service.path)}`}>
+              <service.icon className="w-5 h-5 lg:w-6 lg:h-6" />
             </div>
-            <p className="text-sm font-semibold text-gray-800">{service.name}</p>
+            <p className="text-[11px] font-semibold leading-[14px] text-gray-800 line-clamp-2 lg:text-sm">{service.name}</p>
           </button>
         ))}
       </div>
