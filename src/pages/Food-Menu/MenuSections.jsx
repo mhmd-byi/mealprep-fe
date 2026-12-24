@@ -43,7 +43,7 @@ export const DatePicker = ({ value, onChange, ariaLabel, className, children }) 
 };
 
 export const SlotTabs = ({ value, counts, onChange }) => (
-  <div role="tablist" className="flex gap-1 p-1 h-[50px] rounded-[14px] bg-[#eef3ef]">
+  <div role="tablist" className="flex gap-1 p-[3px] h-[40px] rounded-[12px] lg:p-1 lg:h-[50px] lg:rounded-[14px] bg-[#eef3ef]">
     {SLOTS.map(({ key, label, Icon }) => {
       const active = key === value;
       return (
@@ -53,13 +53,13 @@ export const SlotTabs = ({ value, counts, onChange }) => (
           role="tab"
           aria-selected={active}
           onClick={() => onChange(key)}
-          className={`flex flex-1 gap-2 justify-center items-center rounded-[11px] text-[14px] ${
+          className={`flex flex-1 gap-1.5 justify-center items-center rounded-[9px] text-[14px] lg:gap-2 lg:rounded-[11px] ${
             active
               ? "bg-white font-semibold text-[#2c7a4b] shadow-[0_1px_3px_rgba(0,0,0,0.12)]"
               : "font-medium text-gray-600"
           }`}
         >
-          <Icon className="w-[18px] h-[18px]" aria-hidden="true" />
+          <Icon className="w-4 h-4 lg:w-[18px] lg:h-[18px]" aria-hidden="true" />
           {label}
           <span className="text-[12px] font-semibold">{counts[key]}</span>
         </button>
@@ -70,11 +70,11 @@ export const SlotTabs = ({ value, counts, onChange }) => (
 
 export const PhotoSection = ({ photos, layout, onOpen }) => (
   <div>
-    <div className="flex justify-between items-baseline mb-2.5">
+    <div className="flex justify-between items-baseline mb-2 lg:mb-2.5">
       <h2 className="text-[15px] font-semibold text-gray-900">Photos</h2>
       <span className="text-[13px] text-gray-600">Tap a photo to enlarge</span>
     </div>
-    <div className={layout === "row" ? "flex overflow-x-auto gap-2.5 -mx-5 px-5 pb-1" : "grid grid-cols-2 gap-2.5"}>
+    <div className={layout === "row" ? "flex overflow-x-auto gap-2.5 -mx-4 px-4 pb-1 lg:-mx-5 lg:px-5" : "grid grid-cols-2 gap-2.5"}>
       {photos.map((photo, index) => (
         <button
           key={`${photo.src}-${index}`}
@@ -102,7 +102,7 @@ export const FilterChips = ({ value, counts, onChange }) => (
           type="button"
           aria-pressed={active}
           onClick={() => onChange(key)}
-          className={`h-11 px-4 rounded-full text-[14px] font-semibold ${
+          className={`h-[34px] px-3.5 rounded-full text-[14px] font-semibold lg:h-11 lg:px-4 ${
             active ? "bg-[#2c7a4b] text-white" : "bg-[#eef3ef] text-gray-700"
           }`}
         >
@@ -113,12 +113,23 @@ export const FilterChips = ({ value, counts, onChange }) => (
   </div>
 );
 
-export const DishCard = ({ item }) => {
+export const DishCard = ({ item, onOpenImage }) => {
   const description = item.description?.trim();
   const weight = item.weight?.trim();
+  const imageUrl = item.imageUrl?.trim();
 
   return (
-    <div className="flex gap-3 items-start p-3.5 bg-white rounded-2xl border border-[#e3eae6]">
+    <div className="flex gap-2.5 items-start p-3 bg-white rounded-2xl border border-[#e3eae6] lg:gap-3 lg:p-3.5">
+      {imageUrl ? (
+        <button
+          type="button"
+          onClick={() => onOpenImage?.(imageUrl)}
+          aria-label={`Photo of ${item.name}, tap to enlarge`}
+          className="overflow-hidden flex-none w-16 h-16 rounded-xl bg-[#eef3ef]"
+        >
+          <img src={imageUrl} alt="" loading="lazy" className="object-cover w-full h-full" />
+        </button>
+      ) : null}
       <VegNonVegIcon value={isNonVeg(item) ? "non-veg" : "veg"} className="pt-[3px]" />
       <div className="flex-1 min-w-0">
         <p className="text-[15px] font-semibold text-gray-900">{item.name}</p>

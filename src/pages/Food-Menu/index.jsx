@@ -25,6 +25,7 @@ const FoodMenu = () => {
   const [slotChoice, setSlotChoice] = useState(null);
   const [diet, setDiet] = useState("all");
   const [viewerIndex, setViewerIndex] = useState(-1);
+  const [dishPhoto, setDishPhoto] = useState(null);
 
   const images = useMenuImages(selectedDate);
   const menu = useDayMenu(selectedDate);
@@ -89,7 +90,7 @@ const FoodMenu = () => {
         ) : (
           <div className="space-y-2.5">
             {shown.map((item) => (
-              <DishCard key={item._id || item.name} item={item} />
+              <DishCard key={item._id || item.name} item={item} onOpenImage={setDishPhoto} />
             ))}
           </div>
         )}
@@ -101,8 +102,8 @@ const FoodMenu = () => {
     <DashboardLayoutComponent>
       <div className="text-left">
         <MenuHero selected={selectedDate} weekStart={weekStart} onSelect={setSelectedDate} onPickDate={pickDate} />
-        <div className="relative px-5 pt-6 pb-36 lg:pb-8 -mt-7 -mb-28 lg:mb-0 bg-white rounded-t-[28px] shadow-[0_-8px_30px_rgba(0,0,0,0.14)] min-h-[55vh]">
-          <div className="mx-auto space-y-[18px] max-w-3xl">{renderBody()}</div>
+        <div className="relative px-4 pt-3.5 pb-36 lg:px-5 lg:pt-6 lg:pb-8 -mt-7 -mb-28 lg:mb-0 bg-white rounded-t-[28px] shadow-[0_-8px_30px_rgba(0,0,0,0.14)] min-h-[55vh]">
+          <div className="mx-auto space-y-3 max-w-3xl lg:space-y-[18px]">{renderBody()}</div>
         </div>
       </div>
       <Lightbox
@@ -111,6 +112,7 @@ const FoodMenu = () => {
         index={viewerIndex}
         close={() => setViewerIndex(-1)}
       />
+      <Lightbox slides={dishPhoto ? [{ src: dishPhoto }] : []} open={Boolean(dishPhoto)} close={() => setDishPhoto(null)} />
     </DashboardLayoutComponent>
   );
 };

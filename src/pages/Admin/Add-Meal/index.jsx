@@ -155,12 +155,15 @@ const AddMeal = () => {
 
   const handlePublish = async () => {
     try {
-      const items = dayItems.map((d) => ({
-        name: d.form.name,
-        weight: d.form.servingSize || "1 serving",
-        type: d.form.dietType,
-        description: d.form.description || "",
-      }));
+      const items = await Promise.all(
+        dayItems.map(async (d) => ({
+          name: d.form.name,
+          weight: d.form.servingSize || "1 serving",
+          type: d.form.dietType,
+          description: d.form.description || "",
+          imageUrl: d.imageFile ? await uploadAdminImage(d.imageFile, "meal") : d.form.imageUrl || "",
+        }))
+      );
       await publishMenu({ date, mealType, items, referenceImages });
       toast.success("Menu published for customers.");
       setPublished(true);

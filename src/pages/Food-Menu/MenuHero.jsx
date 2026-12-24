@@ -15,27 +15,27 @@ export const MenuHero = ({ selected, weekStart, onSelect, onPickDate }) => {
 
   return (
     <div
-      className="overflow-hidden relative px-5 pt-5 pb-12 text-left bg-center bg-cover bg-theme-color-1"
+      className="overflow-hidden relative px-4 pt-3 pb-10 text-left bg-center bg-cover lg:px-5 lg:pt-5 lg:pb-12 bg-theme-color-1"
       style={{ backgroundImage: `url(${authBg})` }}
     >
       <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-[#0e4626]/55 to-[#0e4626]/20" />
       <div className="relative mx-auto max-w-3xl">
-        <div className="flex gap-3 justify-between items-start">
+        <div className="flex gap-3 justify-between items-center lg:items-start">
           <div>
-            <h1 className="text-[28px] leading-[34px] font-bold text-white">Food menu</h1>
-            <p className="text-[14px] leading-5 text-white">See what's cooking, day by day.</p>
+            <h1 className="text-[20px] leading-[28px] lg:text-[28px] lg:leading-[34px] font-bold text-white">Food menu</h1>
+            <p className="text-[12px] leading-4 lg:text-[14px] lg:leading-5 text-white">See what's cooking, day by day.</p>
           </div>
           <DatePicker
             value={selected}
             onChange={onPickDate}
             ariaLabel="Pick a date"
-            className="flex justify-center items-center w-11 h-11 text-white rounded-full bg-white/20"
+            className="flex justify-center items-center w-9 h-9 text-white rounded-full lg:w-11 lg:h-11 bg-white/20"
           >
-            <CalendarDays className="w-5 h-5" aria-hidden="true" />
+            <CalendarDays className="w-[18px] h-[18px] lg:w-5 lg:h-5" aria-hidden="true" />
           </DatePicker>
         </div>
 
-        <div className="grid grid-cols-7 gap-1.5 mt-5">
+        <div className="grid grid-cols-7 gap-1.5 mt-3 lg:mt-5">
           {days.map((dateKey) => {
             const active = dateKey === selected;
             return (
@@ -45,12 +45,12 @@ export const MenuHero = ({ selected, weekStart, onSelect, onPickDate }) => {
                 aria-pressed={active}
                 aria-label={fullLabel(dateKey)}
                 onClick={() => onSelect(dateKey)}
-                className={`flex flex-col gap-0.5 justify-center items-center h-[60px] rounded-[14px] ${
+                className={`flex flex-col justify-center items-center h-[44px] rounded-[12px] lg:gap-0.5 lg:h-[60px] lg:rounded-[14px] ${
                   active ? "bg-white text-[#2c7a4b]" : "bg-white/20 text-white"
                 }`}
               >
-                <span className="text-[12px] font-medium leading-4">{weekdayShort(dateKey)}</span>
-                <span className={`text-[17px] leading-[22px] ${active ? "font-bold" : "font-semibold"}`}>
+                <span className="text-[11px] font-medium leading-[13px] lg:text-[12px] lg:leading-4">{weekdayShort(dateKey)}</span>
+                <span className={`text-[14px] leading-5 lg:text-[17px] lg:leading-[22px] ${active ? "font-bold" : "font-semibold"}`}>
                   {parseDateKey(dateKey).getDate()}
                 </span>
               </button>
