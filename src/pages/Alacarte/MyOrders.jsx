@@ -44,7 +44,7 @@ export const MyOrders = () => {
       {orders.map((order) => {
         const status = ORDER_STATUS[order.status] || { label: order.status, style: "bg-gray-100 text-gray-700" };
         return (
-          <div key={order._id} className="p-5 space-y-4 bg-white rounded-2xl border border-gray-100 shadow-sm">
+          <div key={order._id} className="p-3.5 sm:p-5 space-y-4 bg-white rounded-2xl border border-gray-100 shadow-sm">
             <div className="flex flex-wrap gap-2 justify-between items-start">
               <div>
                 <p className="font-bold text-gray-900">{order.orderNumber}</p>

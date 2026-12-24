@@ -214,11 +214,11 @@ const PlansContent = ({ plans, carbTypes }) => {
 
   return (
     <DashboardLayoutComponent>
-      <div className="p-4 w-full text-left sm:p-6 md:p-8">
-        <div className="mx-auto space-y-6 max-w-6xl">
+      <div className="px-4 pt-3 pb-4 w-full text-left sm:p-6 md:p-8">
+        <div className="mx-auto space-y-3 sm:space-y-6 max-w-6xl">
           <div>
-            <p className="text-sm text-gray-500">Dashboard &rsaquo; Plans</p>
-            <h2 className="text-2xl font-bold text-gray-900">Subscribe to a Meal Plan</h2>
+            <p className="text-xs text-gray-500 sm:text-sm">Dashboard &rsaquo; Plans</p>
+            <h2 className="text-[22px] leading-7 font-bold text-gray-900 sm:text-2xl">Subscribe to a Meal Plan</h2>
             <p className="text-sm text-gray-500">Pick a plan, customize it to your diet, and we'll take it from there.</p>
           </div>
 
@@ -238,7 +238,7 @@ const PlansContent = ({ plans, carbTypes }) => {
             </div>
           )}
 
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3.5 sm:gap-5 lg:grid-cols-3">
             {plans.map((plan, index) => {
               const { price, duration } = getAdjustedPlanDetails(plan);
               const currentPlanDetails = planDetails[plan.name];
@@ -254,7 +254,7 @@ const PlansContent = ({ plans, carbTypes }) => {
               return (
                 <div
                   key={index}
-                  className={`flex flex-col p-5 bg-white rounded-2xl border shadow-sm ${
+                  className={`flex flex-col p-3.5 sm:p-5 bg-white rounded-2xl border shadow-sm ${
                     isActive ? "border-theme-color-1 ring-1 ring-theme-color-1" : "border-gray-100"
                   }`}
                 >

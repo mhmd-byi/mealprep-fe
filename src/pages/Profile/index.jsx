@@ -131,16 +131,16 @@ const Profile = () => {
           ]}
         />
 
-        <div className="p-4 w-full text-left sm:p-6 md:p-8">
-          <div className="mx-auto space-y-6 max-w-4xl">
+        <div className="px-4 pt-3 pb-4 w-full text-left sm:p-6 md:p-8">
+          <div className="mx-auto space-y-3 sm:space-y-6 max-w-4xl">
             <div>
-              <p className="text-sm text-gray-500">Dashboard &rsaquo; Profile</p>
-              <h2 className="text-2xl font-bold text-gray-900">My Profile</h2>
+              <p className="text-xs text-gray-500 sm:text-sm">Dashboard &rsaquo; Profile</p>
+              <h2 className="text-[22px] leading-7 font-bold text-gray-900 sm:text-2xl">My Profile</h2>
               <p className="text-sm text-gray-500">Manage your personal details and account security.</p>
             </div>
 
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-              <div className="flex flex-col items-center p-6 text-center bg-white rounded-2xl border border-gray-100 shadow-sm">
+            <div className="grid grid-cols-1 gap-3 sm:gap-6 lg:grid-cols-3">
+              <div className="flex flex-col items-center p-4 sm:p-6 text-center bg-white rounded-2xl border border-gray-100 shadow-sm">
                 {userDetails.profileImageUrl ? (
                   <img
                     src={userDetails.profileImageUrl}
@@ -164,9 +164,9 @@ const Profile = () => {
                 </button>
               </div>
 
-              <div className="p-6 bg-white rounded-2xl border border-gray-100 shadow-sm lg:col-span-2">
-                <form className="space-y-5" onSubmit={handleSubmit}>
-                  <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+              <div className="p-4 sm:p-6 bg-white rounded-2xl border border-gray-100 shadow-sm lg:col-span-2">
+                <form className="space-y-3.5 sm:space-y-5" onSubmit={handleSubmit}>
+                  <div className="grid grid-cols-1 gap-3.5 sm:gap-5 sm:grid-cols-2">
                     <div>
                       <label className="block mb-1 text-sm font-medium text-gray-700">First Name</label>
                       <Input
@@ -193,7 +193,7 @@ const Profile = () => {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-3.5 sm:gap-5 sm:grid-cols-2">
                     <div>
                       <label className="flex gap-1.5 items-center mb-1 text-sm font-medium text-gray-700">
                         <Phone className="w-3.5 h-3.5 text-gray-400" />
@@ -226,7 +226,7 @@ const Profile = () => {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-3.5 sm:gap-5 sm:grid-cols-2">
                     <div>
                       <label className="flex gap-1.5 items-center mb-1 text-sm font-medium text-gray-700">
                         <Lock className="w-3.5 h-3.5 text-gray-400" />
@@ -310,7 +310,7 @@ const Profile = () => {
             </div>
 
             {userDetails.role !== "admin" && (
-              <div className="p-6 space-y-3 bg-white rounded-2xl border border-red-100 shadow-sm">
+              <div className="p-4 sm:p-6 space-y-3 bg-white rounded-2xl border border-red-100 shadow-sm">
                 <div className="flex gap-2 items-center">
                   <Trash2 className="w-4 h-4 text-red-600" />
                   <h3 className="text-base font-bold text-gray-900">Delete account</h3>

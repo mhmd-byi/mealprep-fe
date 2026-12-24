@@ -85,11 +85,11 @@ const CancelRequest = () => {
 
   return (
     <DashboardLayoutComponent>
-      <div className="p-4 w-full text-left sm:p-6 md:p-8">
-        <div className="mx-auto space-y-6 max-w-3xl">
+      <div className="px-4 pt-3 pb-4 w-full text-left sm:p-6 md:p-8">
+        <div className="mx-auto space-y-3 sm:space-y-6 max-w-3xl">
           <div>
-            <p className="text-sm text-gray-500">Dashboard &rsaquo; Cancel Meal Request</p>
-            <h2 className="text-2xl font-bold text-gray-900">Cancel Meal Request</h2>
+            <p className="text-xs text-gray-500 sm:text-sm">Dashboard &rsaquo; Cancel Meal Request</p>
+            <h2 className="text-[22px] leading-7 font-bold text-gray-900 sm:text-2xl">Cancel Meal Request</h2>
             <p className="text-sm text-gray-500">Skip a meal for a single day or a whole range.</p>
           </div>
 
@@ -123,7 +123,7 @@ const CancelRequest = () => {
             </div>
           )}
 
-          <div className="p-5 bg-white rounded-2xl border border-gray-100 shadow-sm">
+          <div className="p-3.5 sm:p-5 bg-white rounded-2xl border border-gray-100 shadow-sm">
             <form onSubmit={handleSubmit}>
               <div className="flex flex-col gap-4">
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

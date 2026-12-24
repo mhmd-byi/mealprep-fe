@@ -273,12 +273,12 @@ export const MealTracking = () => {
 
   return (
     <DashboardLayoutComponent>
-      <div className="p-4 w-full text-left sm:p-6 md:p-8">
-        <div className="mx-auto w-full space-y-6">
+      <div className="px-4 pt-3 pb-4 w-full text-left sm:p-6 md:p-8">
+        <div className="mx-auto w-full space-y-3 sm:space-y-6">
           <div className="flex flex-wrap gap-3 justify-between items-start print:hidden">
             <div>
-              <p className="text-sm text-gray-500">Dashboard &rsaquo; Meal Tracking</p>
-              <h2 className="text-2xl font-bold text-gray-900">My Meal Tracking</h2>
+              <p className="text-xs text-gray-500 sm:text-sm">Dashboard &rsaquo; Meal Tracking</p>
+              <h2 className="text-[22px] leading-7 font-bold text-gray-900 sm:text-2xl">My Meal Tracking</h2>
               <p className="text-sm text-gray-500">
                 Your meal history, deliveries, cancellations, holidays and subscription activity, all in one place.
               </p>
@@ -320,7 +320,7 @@ export const MealTracking = () => {
 
           {!isLoading && userDetail && (
             <>
-              <div className="grid grid-cols-1 gap-4 p-5 bg-white rounded-2xl border border-gray-100 shadow-sm lg:grid-cols-3">
+              <div className="grid grid-cols-1 gap-4 p-3.5 sm:p-5 bg-white rounded-2xl border border-gray-100 shadow-sm lg:grid-cols-3">
                 <div className="flex gap-4 items-center">
                   <div className="flex flex-shrink-0 justify-center items-center w-16 h-16 text-xl font-bold text-green-800 bg-green-100 rounded-full">
                     {`${userDetail.firstName?.[0] || ""}${userDetail.lastName?.[0] || ""}`.toUpperCase()}
@@ -360,7 +360,7 @@ export const MealTracking = () => {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+              <div className="grid grid-cols-1 gap-3 sm:gap-6 lg:grid-cols-3">
                 <div className="space-y-4 lg:col-span-2">
                   <div className="flex overflow-x-auto gap-1 p-1 bg-gray-100 rounded-xl print:hidden">
                     {TABS.map((tab) => (
@@ -377,7 +377,7 @@ export const MealTracking = () => {
                     ))}
                   </div>
 
-                  <div className="p-5 bg-white rounded-2xl border border-gray-100 shadow-sm">
+                  <div className="p-3.5 sm:p-5 bg-white rounded-2xl border border-gray-100 shadow-sm">
                     {activeTab === "history" && (
                       <div className="space-y-4">
                         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5 print:hidden">
@@ -514,7 +514,7 @@ export const MealTracking = () => {
                     )}
 
                     {activeTab === "subscription" && (
-                      <div className="space-y-5">
+                      <div className="space-y-3.5 sm:space-y-5">
                         <div className="grid grid-cols-1 gap-x-8 gap-y-4 p-4 bg-gray-50 rounded-xl border border-gray-100 sm:grid-cols-2">
                           <SubscriptionField icon={CreditCard} label="Plan">{latestSub?.plan || "No active plan"}</SubscriptionField>
                           <SubscriptionField icon={CalendarDays} label="Est. End Date">{subEnd?.formattedDate || subEnd?.status}</SubscriptionField>
@@ -616,7 +616,7 @@ export const MealTracking = () => {
                 </div>
 
                 <aside className="space-y-4 print:hidden">
-                  <div className="p-5 bg-white rounded-2xl border border-gray-100 shadow-sm">
+                  <div className="p-3.5 sm:p-5 bg-white rounded-2xl border border-gray-100 shadow-sm">
                     <p className="mb-3 text-base font-bold text-gray-900">Quick Actions</p>
                     <div className="grid grid-cols-1 gap-2">
                       <QuickAction icon={XCircle} label="Cancel a Meal" onClick={() => navigate("/dashboard/cancel-request")} />
@@ -625,7 +625,7 @@ export const MealTracking = () => {
                     </div>
                   </div>
 
-                  <div className="p-5 bg-white rounded-2xl border border-gray-100 shadow-sm">
+                  <div className="p-3.5 sm:p-5 bg-white rounded-2xl border border-gray-100 shadow-sm">
                     <div className="flex justify-between items-center mb-3">
                       <p className="text-base font-bold text-gray-900">Subscription Info</p>
                       <button type="button" onClick={() => setActiveTab("subscription")} className="flex gap-1 items-center text-xs font-semibold text-theme-color-1 hover:underline">
@@ -646,7 +646,7 @@ export const MealTracking = () => {
                     </div>
                   </div>
 
-                  <div className="p-5 bg-white rounded-2xl border border-gray-100 shadow-sm">
+                  <div className="p-3.5 sm:p-5 bg-white rounded-2xl border border-gray-100 shadow-sm">
                     <p className="mb-3 text-base font-bold text-gray-900">Dietary Preferences</p>
                     {latestSub ? (
                       <div className="flex flex-wrap gap-2">
@@ -659,7 +659,7 @@ export const MealTracking = () => {
                     )}
                   </div>
 
-                  <div className="p-5 text-center bg-green-50 rounded-2xl border border-green-100">
+                  <div className="p-3.5 sm:p-5 text-center bg-green-50 rounded-2xl border border-green-100">
                     <p className="text-sm italic text-gray-600">"Good food fuels a better you."</p>
                     <p className="mt-1 text-xs text-gray-400">— MealPrep</p>
                   </div>

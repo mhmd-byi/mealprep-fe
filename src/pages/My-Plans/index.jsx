@@ -5,7 +5,7 @@ import { ActivePlanCard, HistoryCard, QueuedPlanCard } from "./BillingCards";
 import { History, Info } from "lucide-react";
 
 const Message = ({ tone = "text-gray-500", children }) => (
-  <div className="p-6 text-sm text-center bg-white rounded-2xl border border-gray-100 shadow-sm">
+  <div className="p-4 sm:p-6 text-sm text-center bg-white rounded-2xl border border-gray-100 shadow-sm">
     <p className={tone}>{children}</p>
   </div>
 );
@@ -43,8 +43,8 @@ export const MyPlan = () => {
       <div className="p-4 w-full min-w-0 text-left sm:p-6 md:p-8">
         <div className="mx-auto space-y-4 max-w-3xl">
           <div>
-            <p className="text-sm text-gray-500">Dashboard &rsaquo; My Billing</p>
-            <h2 className="text-2xl font-bold text-gray-900">My Billing</h2>
+            <p className="text-xs text-gray-500 sm:text-sm">Dashboard &rsaquo; My Billing</p>
+            <h2 className="text-[22px] leading-7 font-bold text-gray-900 sm:text-2xl">My Billing</h2>
             <p className="text-sm text-gray-500">Your current subscription, everything you have bought before, and your invoices.</p>
           </div>
 

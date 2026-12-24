@@ -94,7 +94,7 @@ export const CheckoutPopup = ({ lines, onQuantity, onClose, onOrdered }) => {
       title="Your order"
       maxWidthClass="max-w-2xl"
       content={
-        <div className="space-y-5">
+        <div className="space-y-3.5 sm:space-y-5">
           <ul className="divide-y divide-gray-100 border-y border-gray-100">
             {lines.map((line) => (
               <li key={line.product._id} className="flex gap-3 items-center py-3">

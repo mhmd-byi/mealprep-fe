@@ -107,18 +107,18 @@ const MacroCalculator = () => {
       <Helmet>
         <title>Macro Calculator | Mealprep</title>
       </Helmet>
-      <div className="p-4 w-full text-left sm:p-6 md:p-8">
-        <div className="mx-auto space-y-6 max-w-4xl">
+      <div className="px-4 pt-3 pb-4 w-full text-left sm:p-6 md:p-8">
+        <div className="mx-auto space-y-3 sm:space-y-6 max-w-4xl">
           <div>
-            <p className="text-sm text-gray-500">Dashboard &rsaquo; Macro Calculator</p>
-            <h2 className="text-2xl font-bold text-gray-900">Macro Calculator</h2>
+            <p className="text-xs text-gray-500 sm:text-sm">Dashboard &rsaquo; Macro Calculator</p>
+            <h2 className="text-[22px] leading-7 font-bold text-gray-900 sm:text-2xl">Macro Calculator</h2>
             <p className="text-sm text-gray-500">
               Find your daily calories and macros, and the carb type that fits you best.
             </p>
           </div>
 
-          <form onSubmit={handleSubmit} className="p-5 space-y-5 bg-white rounded-2xl border border-gray-100 shadow-sm">
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+          <form onSubmit={handleSubmit} className="p-3.5 sm:p-5 space-y-3.5 sm:space-y-5 bg-white rounded-2xl border border-gray-100 shadow-sm">
+            <div className="grid grid-cols-1 gap-3.5 sm:gap-5 sm:grid-cols-2">
               <Field label="Units">
                 <Segmented options={UNIT_OPTIONS} value={form.units} onChange={changeUnits} />
               </Field>
@@ -127,7 +127,7 @@ const MacroCalculator = () => {
               </Field>
             </div>
 
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3.5 sm:gap-5 sm:grid-cols-3">
               <Field label="Age (years)">
                 <input
                   type="number"
@@ -232,7 +232,7 @@ const MacroCalculator = () => {
 
           {result && (
             <div ref={resultRef} className="space-y-4 scroll-mt-4">
-              <div className="p-5 bg-white rounded-2xl border border-gray-100 shadow-sm">
+              <div className="p-3.5 sm:p-5 bg-white rounded-2xl border border-gray-100 shadow-sm">
                 <p className="text-sm font-medium text-gray-500">Your daily target</p>
                 <p className="text-3xl font-bold text-gray-900">
                   {result.calories.toLocaleString("en-IN")} <span className="text-base font-semibold text-gray-500">kcal a day</span>
@@ -249,7 +249,7 @@ const MacroCalculator = () => {
               </div>
 
               {suggestion ? (
-                <div className="p-5 bg-green-50 rounded-2xl border border-green-200">
+                <div className="p-3.5 sm:p-5 bg-green-50 rounded-2xl border border-green-200">
                   <p className="flex gap-1.5 items-center text-xs font-semibold tracking-wide uppercase text-theme-color-1">
                     <Sparkles className="w-4 h-4" />
                     Suggested carb type
@@ -276,7 +276,7 @@ const MacroCalculator = () => {
                   </Link>
                 </div>
               ) : (
-                <div className="p-5 text-sm text-gray-600 bg-white rounded-2xl border border-gray-100">
+                <div className="p-3.5 sm:p-5 text-sm text-gray-600 bg-white rounded-2xl border border-gray-100">
                   We couldn't match a carb type right now. Please check the plans page for the options.
                 </div>
               )}

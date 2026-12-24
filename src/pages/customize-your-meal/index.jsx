@@ -84,11 +84,11 @@ export const CustomizeYourMeal = () => {
       <Helmet>
         <title>Customise Meal Request | Mealprep</title>
       </Helmet>
-      <div className="p-4 w-full text-left sm:p-6 md:p-8">
-        <div className="mx-auto space-y-6 max-w-4xl">
+      <div className="px-4 pt-3 pb-4 w-full text-left sm:p-6 md:p-8">
+        <div className="mx-auto space-y-3 sm:space-y-6 max-w-4xl">
           <div>
-            <p className="text-sm text-gray-500">Dashboard &rsaquo; Customize Your Meal</p>
-            <h2 className="text-2xl font-bold text-gray-900">Customise Meal Request</h2>
+            <p className="text-xs text-gray-500 sm:text-sm">Dashboard &rsaquo; Customize Your Meal</p>
+            <h2 className="text-[22px] leading-7 font-bold text-gray-900 sm:text-2xl">Customise Meal Request</h2>
             <p className="text-sm text-gray-500">Pick a date and meal, then tell us what to leave out or swap.</p>
           </div>
 
@@ -118,7 +118,7 @@ export const CustomizeYourMeal = () => {
             </div>
           )}
 
-          <div className="p-5 bg-white rounded-2xl border border-gray-100 shadow-sm">
+          <div className="p-3.5 sm:p-5 bg-white rounded-2xl border border-gray-100 shadow-sm">
             {items.length > 0 ? (
               <form onSubmit={handleSubmitCustomiseRequest}>
                 <div className="space-y-4">

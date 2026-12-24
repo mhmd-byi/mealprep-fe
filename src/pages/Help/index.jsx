@@ -11,15 +11,15 @@ export const HelpPage = () => {
 
   return (
     <DashboardLayoutComponent>
-      <div className="p-4 w-full text-left sm:p-6 md:p-8">
-        <div className="mx-auto space-y-6 max-w-5xl">
+      <div className="px-4 pt-3 pb-4 w-full text-left sm:p-6 md:p-8">
+        <div className="mx-auto space-y-3 sm:space-y-6 max-w-5xl">
           <div>
-            <p className="text-sm text-gray-500">Dashboard &rsaquo; FAQs</p>
-            <h2 className="text-2xl font-bold text-gray-900">Frequently Asked Questions</h2>
+            <p className="text-xs text-gray-500 sm:text-sm">Dashboard &rsaquo; FAQs</p>
+            <h2 className="text-[22px] leading-7 font-bold text-gray-900 sm:text-2xl">Frequently Asked Questions</h2>
             <p className="text-sm text-gray-500">Find quick answers to common questions. Can't find yours? Reach out on WhatsApp from the sidebar.</p>
           </div>
 
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 sm:gap-6 lg:grid-cols-3">
             <div className="flex gap-3 items-center p-4 bg-white rounded-2xl border border-gray-100 shadow-sm lg:block lg:p-6 lg:col-span-1">
               <div className="flex flex-shrink-0 justify-center items-center w-11 h-11 rounded-xl lg:mb-3 lg:w-12 lg:h-12 bg-green-50 text-theme-color-1">
                 <HelpCircle className="w-[22px] h-[22px] lg:w-6 lg:h-6" />
