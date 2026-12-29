@@ -162,6 +162,12 @@ const AddMeal = () => {
           type: d.form.dietType,
           description: d.form.description || "",
           imageUrl: d.imageFile ? await uploadAdminImage(d.imageFile, "meal") : d.form.imageUrl || "",
+          nutrition: {
+            kcal: Number(d.form.nutrition.kcal) || 0,
+            protein: Number(d.form.nutrition.protein) || 0,
+            carbs: Number(d.form.nutrition.carbs) || 0,
+            fat: Number(d.form.nutrition.fat) || 0,
+          },
         }))
       );
       await publishMenu({ date, mealType, items, referenceImages });
@@ -503,7 +509,7 @@ const AddMeal = () => {
                   </div>
                   <p className="p-3 text-xs text-amber-700 bg-amber-50 rounded-lg border border-amber-100">
                     Publishing uploads your reference photo(s) and shows this item list to customers on the Food Menu
-                    page: name, veg or non-veg, serving size and description. Item-level prices, nutrition and
+                    page: name, veg or non-veg, serving size, description and nutrition. Item-level prices and
                     customization stay private.
                   </p>
                   <div className="flex justify-between">

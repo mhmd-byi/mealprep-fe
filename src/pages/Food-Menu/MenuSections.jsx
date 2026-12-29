@@ -113,6 +113,35 @@ export const FilterChips = ({ value, counts, onChange }) => (
   </div>
 );
 
+const NUTRITION_PARTS = [
+  { key: "kcal", unit: " kcal" },
+  { key: "protein", unit: "g protein" },
+  { key: "carbs", unit: "g carbs" },
+  { key: "fat", unit: "g fat" },
+];
+
+const NutritionPills = ({ nutrition }) => {
+  const parts = NUTRITION_PARTS.flatMap(({ key, unit }) => {
+    const value = Number(nutrition?.[key]);
+    return Number.isFinite(value) && value > 0 ? [{ key, text: `${Math.round(value * 10) / 10}${unit}` }] : [];
+  });
+  if (parts.length === 0) return null;
+  return (
+    <div className="flex flex-wrap gap-1 mt-1.5" aria-label={`Nutrition: ${parts.map((part) => part.text).join(", ")}`}>
+      {parts.map((part) => (
+        <span
+          key={part.key}
+          className={`px-[7px] py-0.5 text-[11px] font-semibold leading-4 rounded-lg ${
+            part.key === "kcal" ? "text-amber-800 bg-amber-50" : "text-gray-700 bg-gray-100"
+          }`}
+        >
+          {part.text}
+        </span>
+      ))}
+    </div>
+  );
+};
+
 export const DishCard = ({ item, onOpenImage }) => {
   const description = item.description?.trim();
   const weight = item.weight?.trim();
@@ -134,6 +163,7 @@ export const DishCard = ({ item, onOpenImage }) => {
       <div className="flex-1 min-w-0">
         <p className="text-[15px] font-semibold text-gray-900">{item.name}</p>
         {description ? <p className="mt-0.5 text-[14px] leading-5 text-gray-600">{description}</p> : null}
+        <NutritionPills nutrition={item.nutrition} />
       </div>
       {weight ? (
         <span className="px-2.5 py-1 text-[12px] font-semibold text-[#2c7a4b] rounded-[10px] bg-[#eef3ef]">{weight}</span>
