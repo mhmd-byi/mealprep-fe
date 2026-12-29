@@ -191,3 +191,23 @@ export const fitNote = (perMealCalories, suggestion) => {
   }
   return "";
 };
+
+const tenth = (value) => Math.round(value * 10) / 10;
+
+export const macroProfilePayload = (form, input, result, carbType) => ({
+  form,
+  age: input.age,
+  weightKg: tenth(input.weightKg),
+  heightCm: tenth(input.heightCm),
+  calories: result.calories,
+  protein: result.protein,
+  carbs: result.carbs,
+  fat: result.fat,
+  mealCalories: result.perMeal.calories,
+  mealProtein: result.perMeal.protein,
+  mealCarbs: result.perMeal.carbs,
+  mealFat: result.perMeal.fat,
+  homeCalories: result.homeCalories,
+  carbTypeSlug: carbType?.slug ?? "",
+  carbTypeName: carbType?.name ?? "",
+});

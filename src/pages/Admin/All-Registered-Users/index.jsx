@@ -47,6 +47,7 @@ import { formatGender, formatProfession } from "../../../profileFields";
 import { MapsLinkActions } from "../../../components/common/MapsLink/MapsLinkActions";
 import { PhoneActions } from "../../../components/common/PhoneActions/PhoneActions";
 import { MapsLinkEditor } from "../../../components/common/MapsLink/MapsLinkEditor";
+import { ACTIVITY_LEVELS, GOALS } from "../../../macroCalculator";
 
 const STATUS_STYLES = {
   Active: "bg-green-100 text-green-700",
@@ -122,6 +123,54 @@ const DetailRow = ({ label, children }) => (
     <div className="font-semibold text-gray-900 break-words">{children}</div>
   </div>
 );
+
+const MacroTargets = ({ profile }) => {
+  const activity = ACTIVITY_LEVELS.find((level) => level.value === profile.form?.activity);
+  const goal = GOALS.find((option) => option.value === profile.form?.goal);
+  const tiles = [
+    { label: "Daily calories", value: `${Number(profile.calories || 0).toLocaleString("en-IN")} kcal` },
+    { label: "Protein", value: `${profile.protein} g` },
+    { label: "Carbs", value: `${profile.carbs} g` },
+    { label: "Fat", value: `${profile.fat} g` },
+  ];
+  const about = [
+    profile.form?.gender === "female" ? "Female" : profile.form?.gender === "male" ? "Male" : "",
+    profile.age ? `${profile.age} yrs` : "",
+    profile.weightKg ? `${profile.weightKg} kg` : "",
+    profile.heightCm ? `${profile.heightCm} cm` : "",
+    activity?.label || "",
+    goal ? `Goal: ${goal.label.toLowerCase()}` : "",
+    profile.form?.followsKeto ? "Keto / low-carb" : "",
+  ].filter(Boolean);
+
+  return (
+    <section>
+      <p className="text-base font-bold text-gray-900">Macro Targets</p>
+      <p className="mb-3 text-xs text-gray-500">
+        From the customer's macro calculator
+        {profile.savedAt ? `, saved on ${new Date(profile.savedAt).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}` : ""}.
+      </p>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {tiles.map((tile) => (
+          <div key={tile.label} className="p-3 bg-green-50 rounded-xl border border-green-100">
+            <p className="text-xs text-gray-500">{tile.label}</p>
+            <p className="text-lg font-bold text-gray-900">{tile.value}</p>
+          </div>
+        ))}
+      </div>
+      <p className="mt-3 text-sm text-gray-700">
+        Per meal (lunch or dinner): <b>{profile.mealCalories} kcal</b> · {profile.mealProtein} g protein · {profile.mealCarbs} g carbs ·{" "}
+        {profile.mealFat} g fat
+      </p>
+      {profile.carbTypeName && (
+        <p className="mt-1 text-sm text-gray-700">
+          Suggested meal box: <b>{profile.carbTypeName}</b>
+        </p>
+      )}
+      {about.length > 0 && <p className="mt-1 text-xs text-gray-500">{about.join(" · ")}</p>}
+    </section>
+  );
+};
 
 const DayBalanceCard = ({ icon: Icon, tone, label, lunch, dinner }) => (
   <div className="flex gap-4 items-center p-4 bg-white rounded-xl border border-gray-200">
@@ -1198,6 +1247,8 @@ export const AllRegisteredUsers = () => {
                   </div>
                 </div>
               </div>
+
+              {selectedUser.macroProfile && <MacroTargets profile={selectedUser.macroProfile} />}
 
               <section>
                 <p className="text-base font-bold text-gray-900">

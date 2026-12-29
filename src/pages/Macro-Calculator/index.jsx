@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
+import axios from "axios";
 import { Link } from "react-router-dom";
+import { toast } from "sonner";
 import { Helmet } from "react-helmet";
 import {
   ArrowDown,
@@ -7,6 +9,7 @@ import {
   BicepsFlexed,
   Calculator,
   Check,
+  CircleAlert,
   CircleCheck,
   Droplet,
   Dumbbell,
@@ -32,6 +35,7 @@ import {
   Wheat,
 } from "lucide-react";
 import DashboardLayoutComponent from "../../components/common/Dashboard/Dashboard";
+import { useDashboard } from "../../components/common/Dashboard/useDashboard";
 import { useActiveCarbTypes, useCarbLookup } from "../../carbTypes";
 import { useActivePlans } from "../../plans";
 import {
@@ -43,6 +47,7 @@ import {
   HOME_SHARE,
   ketoNote,
   MEAL_SHARE,
+  macroProfilePayload,
   parseMacroForm,
   suggestCarbType,
   suggestionSummary,
@@ -64,30 +69,6 @@ const GOAL_ICONS = { lose: ArrowDown, maintain: Scale, gain: BicepsFlexed };
 const INPUT_CLASS =
   "block w-full h-[42px] rounded-lg border-0 pl-10 pr-3 text-base text-gray-900 bg-white shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-theme-color-1 sm:text-sm";
 const PLAIN_INPUT_CLASS = INPUT_CLASS.replace("pl-10", "pl-3.5");
-
-const storageKey = () => {
-  const userId = sessionStorage.getItem("userId");
-  return userId ? `macro-form:${userId}` : null;
-};
-
-const loadSavedForm = () => {
-  try {
-    const key = storageKey();
-    const saved = key ? JSON.parse(localStorage.getItem(key) || "null") : null;
-    return saved && typeof saved === "object" ? { ...EMPTY_MACRO_FORM, ...saved } : null;
-  } catch {
-    return null;
-  }
-};
-
-const saveForm = (form) => {
-  try {
-    const key = storageKey();
-    if (key) localStorage.setItem(key, JSON.stringify(form));
-  } catch {
-    return;
-  }
-};
 
 const calculateFrom = (form) => {
   const parsed = parseMacroForm(form);
@@ -264,17 +245,59 @@ const MealCard = ({ icon: Icon, iconClass, label, meal }) => (
   </div>
 );
 
+const savedFormOf = (saved) => (saved?.form ? { ...EMPTY_MACRO_FORM, ...saved.form } : null);
+
 const MacroCalculator = () => {
+  const { userDetails, setUserDetails, isLoading } = useDashboard();
+
+  return (
+    <DashboardLayoutComponent>
+      <Helmet>
+        <title>Macro Calculator | Mealprep</title>
+      </Helmet>
+      {isLoading ? (
+        <div className="px-4 pt-3 pb-4 w-full text-left sm:p-6 md:p-8">
+          <div className="mx-auto max-w-3xl">
+            <Hero results={false} />
+          </div>
+        </div>
+      ) : (
+        <MacroCalculatorContent
+          saved={userDetails.macroProfile}
+          onSaved={(macroProfile) => setUserDetails((previous) => ({ ...previous, macroProfile }))}
+        />
+      )}
+    </DashboardLayoutComponent>
+  );
+};
+
+const Hero = ({ results }) => (
+  <div className="flex gap-3 items-center p-3.5 bg-gradient-to-br from-green-50 to-green-100 rounded-2xl border border-green-100 sm:p-5">
+    <div className="flex flex-shrink-0 justify-center items-center w-11 h-11 bg-white rounded-xl border border-green-200 text-theme-color-1">
+      <Calculator className="w-[22px] h-[22px]" />
+    </div>
+    <div className="flex-1 min-w-0">
+      <h2 className="text-xl font-bold text-gray-900">Macro Calculator</h2>
+      <p className="text-sm text-gray-600">
+        {results ? "Your personalised nutrition plan, based on your details." : "Find your daily calories and macros based on your goal."}
+      </p>
+    </div>
+    <Gauge />
+  </div>
+);
+
+const MacroCalculatorContent = ({ saved, onSaved }) => {
   const { data: carbTypes = [] } = useActiveCarbTypes();
   const { data: plans = [] } = useActivePlans();
   const carbs = useCarbLookup();
-  const [form, setForm] = useState(() => loadSavedForm() || EMPTY_MACRO_FORM);
+  const [form, setForm] = useState(() => savedFormOf(saved) || EMPTY_MACRO_FORM);
   const [error, setError] = useState("");
   const [calculated, setCalculated] = useState(() => {
-    const saved = loadSavedForm();
-    return saved ? calculateFrom(saved) : null;
+    const savedForm = savedFormOf(saved);
+    return savedForm ? calculateFrom(savedForm) : null;
   });
   const [view, setView] = useState(() => (calculated ? "results" : "form"));
+  const [saveState, setSaveState] = useState("saved");
   const [activityHelp, setActivityHelp] = useState(false);
   const topRef = useRef(null);
   const firstRender = useRef(true);
@@ -286,6 +309,25 @@ const MacroCalculator = () => {
     }
     topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [view]);
+
+  const persist = async (savedForm, next) => {
+    const userId = sessionStorage.getItem("userId");
+    if (!userId) return;
+    const match = suggestCarbType(carbTypes, next.result.perMeal.calories, next.input.followsKeto, next.input.goal.value);
+    setSaveState("saving");
+    try {
+      const response = await axios.put(
+        `${process.env.REACT_APP_API_URL}user/${userId}/macro-profile`,
+        macroProfilePayload(savedForm, next.input, next.result, match ? { slug: match.carbType.slug, name: match.carbType.name } : null),
+        { headers: { Authorization: `Bearer ${sessionStorage.getItem("token")}` } }
+      );
+      onSaved(response.data?.macroProfile || null);
+      setSaveState("saved");
+    } catch (saveError) {
+      setSaveState("failed");
+      toast.error(saveError.response?.data?.message || "Could not save your macro targets. Please try again.");
+    }
+  };
 
   const update = (patch) => {
     setForm((previous) => ({ ...previous, ...patch }));
@@ -303,9 +345,10 @@ const MacroCalculator = () => {
       setError(parsed.error);
       return;
     }
-    setCalculated({ input: parsed.value, result: calculateMacros(parsed.value) });
-    saveForm(form);
+    const next = { input: parsed.value, result: calculateMacros(parsed.value) };
+    setCalculated(next);
     setView("results");
+    persist(form, next);
   };
 
   const result = calculated?.result;
@@ -326,45 +369,54 @@ const MacroCalculator = () => {
     : [];
 
   return (
-    <DashboardLayoutComponent>
-      <Helmet>
-        <title>Macro Calculator | Mealprep</title>
-      </Helmet>
+    <>
       <div className="px-4 pt-3 pb-4 w-full text-left sm:p-6 md:p-8">
         <div ref={topRef} className="mx-auto space-y-3 max-w-3xl scroll-mt-4 sm:space-y-5">
-          <div className="flex gap-3 items-center p-3.5 bg-gradient-to-br from-green-50 to-green-100 rounded-2xl border border-green-100 sm:p-5">
-            <div className="flex flex-shrink-0 justify-center items-center w-11 h-11 bg-white rounded-xl border border-green-200 text-theme-color-1">
-              <Calculator className="w-[22px] h-[22px]" />
-            </div>
-            <div className="flex-1 min-w-0">
-              <h2 className="text-xl font-bold text-gray-900">Macro Calculator</h2>
-              <p className="text-sm text-gray-600">
-                {showResults
-                  ? "Your personalised nutrition plan, based on your details."
-                  : "Find your daily calories and macros based on your goal."}
-              </p>
-            </div>
-            <Gauge />
-          </div>
+          <Hero results={Boolean(showResults)} />
 
           {showResults ? (
             <>
               <div className="flex gap-3 items-center px-3.5 py-3 bg-white rounded-2xl border border-gray-100 shadow-sm">
-                <span className="flex flex-shrink-0 justify-center items-center w-9 h-9 text-white rounded-full border-[3px] border-green-100 bg-theme-color-1">
-                  <CircleCheck className="w-5 h-5" />
-                </span>
+                {saveState === "saving" ? (
+                  <span className="flex flex-shrink-0 justify-center items-center w-9 h-9 bg-white rounded-full border-[3px] border-gray-100">
+                    <span className="w-4 h-4 rounded-full border-2 animate-spin border-theme-color-1 border-t-transparent" />
+                  </span>
+                ) : saveState === "failed" ? (
+                  <span className="flex flex-shrink-0 justify-center items-center w-9 h-9 text-white bg-red-500 rounded-full border-[3px] border-red-100">
+                    <CircleAlert className="w-5 h-5" />
+                  </span>
+                ) : (
+                  <span className="flex flex-shrink-0 justify-center items-center w-9 h-9 text-white rounded-full border-[3px] border-green-100 bg-theme-color-1">
+                    <CircleCheck className="w-5 h-5" />
+                  </span>
+                )}
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-bold text-gray-900">Your details are saved</p>
-                  <p className="text-xs text-gray-500">You can update them anytime</p>
+                  <p className="text-sm font-bold text-gray-900">
+                    {saveState === "saving" ? "Saving your details..." : saveState === "failed" ? "Not saved yet" : "Your details are saved"}
+                  </p>
+                  <p className="text-xs text-gray-500">
+                    {saveState === "failed" ? "Check your internet and try again" : "You can update them anytime"}
+                  </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setView("form")}
-                  className="flex gap-1.5 items-center px-3.5 py-1.5 text-sm font-semibold text-gray-700 bg-white rounded-full border border-gray-300 hover:bg-gray-50"
-                >
-                  <Pencil className="w-3.5 h-3.5" />
-                  Edit
-                </button>
+                {saveState === "failed" ? (
+                  <button
+                    type="button"
+                    onClick={() => persist(form, calculated)}
+                    className="flex gap-1.5 items-center px-3.5 py-1.5 text-sm font-semibold text-gray-700 bg-white rounded-full border border-gray-300 hover:bg-gray-50"
+                  >
+                    <RotateCw className="w-3.5 h-3.5" />
+                    Retry
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setView("form")}
+                    className="flex gap-1.5 items-center px-3.5 py-1.5 text-sm font-semibold text-gray-700 bg-white rounded-full border border-gray-300 hover:bg-gray-50"
+                  >
+                    <Pencil className="w-3.5 h-3.5" />
+                    Edit
+                  </button>
+                )}
               </div>
 
               <div className="flex gap-3 items-center p-3.5 bg-white rounded-2xl border border-gray-100 shadow-sm sm:p-5">
@@ -632,7 +684,7 @@ const MacroCalculator = () => {
           )}
         </div>
       </div>
-    </DashboardLayoutComponent>
+    </>
   );
 };
 

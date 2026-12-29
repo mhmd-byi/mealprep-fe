@@ -46,6 +46,7 @@ export const useDashboard = () => {
           confirmPassword: res.data.confirmPassword,
           role: res.data.role || "user", // Include role, default to "user" if not provided
           ...pickProfileFields(res.data),
+          macroProfile: res.data.macroProfile || null,
         });
       })
       .finally(() => {
