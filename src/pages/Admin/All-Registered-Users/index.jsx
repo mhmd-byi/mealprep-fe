@@ -48,6 +48,7 @@ import { MapsLinkActions } from "../../../components/common/MapsLink/MapsLinkAct
 import { PhoneActions } from "../../../components/common/PhoneActions/PhoneActions";
 import { MapsLinkEditor } from "../../../components/common/MapsLink/MapsLinkEditor";
 import { ACTIVITY_LEVELS, GOALS } from "../../../macroCalculator";
+import { exportCustomerMacros } from "./macroExport";
 
 const STATUS_STYLES = {
   Active: "bg-green-100 text-green-700",
@@ -220,6 +221,21 @@ export const AllRegisteredUsers = () => {
     refreshUsers,
   } = useAllRegisteredUsers();
   const [isDeletingUser, setIsDeletingUser] = useState(false);
+  const [isExportingMacros, setIsExportingMacros] = useState(false);
+
+  const handleExportMacros = async () => {
+    if (isExportingMacros) return;
+    setIsExportingMacros(true);
+    try {
+      const count = await exportCustomerMacros();
+      if (count === 0) toast.info("No customer has saved their macros yet.");
+      else toast.success(`Exported macros for ${count} ${count === 1 ? "customer" : "customers"}.`);
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Could not export macros. Please try again.");
+    } finally {
+      setIsExportingMacros(false);
+    }
+  };
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedUser, setSelectedUser] = useState(null);
   const [showFilterPopup, setShowFilterPopup] = useState(false);
@@ -675,6 +691,14 @@ export const AllRegisteredUsers = () => {
                     className="px-4 py-2 text-sm font-semibold text-white bg-blue-500 rounded-lg hover:bg-blue-600"
                   >
                     Export CSV
+                  </button>
+                  <button
+                    onClick={handleExportMacros}
+                    type="button"
+                    disabled={isExportingMacros}
+                    className="px-4 py-2 text-sm font-semibold text-white rounded-lg bg-theme-color-1 hover:opacity-90 disabled:opacity-60"
+                  >
+                    {isExportingMacros ? "Exporting..." : "Export Macros (Excel)"}
                   </button>
                   <button
                     onClick={() => setIsPrinting(true)}
