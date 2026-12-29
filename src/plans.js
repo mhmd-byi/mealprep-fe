@@ -30,11 +30,26 @@ export const usePlanColor = () => {
 
 export const planBadgeStyle = (color) => ({ backgroundColor: `${color}22`, color });
 
-export const planQuote = (plan, lunchDinner) => {
-  const multiplier = lunchDinner === "lunchAndDinner" ? 2 : 1;
-  const meals = plan.meals * multiplier;
+const positive = (value) => {
+  const number = Number(value);
+  return Number.isFinite(number) && number > 0 ? number : null;
+};
+
+export const planPrices = (plan) => {
+  const base = positive(plan?.price) || 0;
+  const stored = plan?.prices || {};
   return {
-    price: plan.price * multiplier,
+    lunch: positive(stored.lunch) || base,
+    dinner: positive(stored.dinner) || base,
+    lunchAndDinner: positive(stored.lunchAndDinner) || base * 2,
+  };
+};
+
+export const planQuote = (plan, lunchDinner) => {
+  const choice = ["lunch", "dinner", "lunchAndDinner"].includes(lunchDinner) ? lunchDinner : "lunch";
+  const meals = plan.meals * (choice === "lunchAndDinner" ? 2 : 1);
+  return {
+    price: planPrices(plan)[choice],
     meals,
     duration: `${meals} ${meals === 1 ? "Meal" : "Meals"} ${plan.period}`.trim(),
   };

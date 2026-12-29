@@ -7,8 +7,13 @@ const dayText = (value) => new Date(value).toLocaleDateString("en-IN", { day: "n
 const rowsOf = (entries) =>
   entries.flatMap((entry) => {
     if (entry.action === "created") {
-      const price = (entry.snapshot || []).find((item) => item.label === "Price");
-      return price ? [{ key: `${entry._id}-created`, at: entry.createdAt, text: `Added at ${formatINR(price.value)}`, by: entry.adminName }] : [];
+      const snapshot = entry.snapshot || [];
+      const price = snapshot.find((item) => item.label === "Price");
+      if (price) return [{ key: `${entry._id}-created`, at: entry.createdAt, text: `Added at ${formatINR(price.value)}`, by: entry.adminName }];
+      const prices = snapshot.filter((item) => item.kind === "money" && typeof item.value === "number");
+      if (prices.length === 0) return [];
+      const text = `Added at ${prices.map((item) => `${item.label.replace(/ price$/i, "")} ${formatINR(item.value)}`).join(", ")}`;
+      return [{ key: `${entry._id}-created`, at: entry.createdAt, text, by: entry.adminName }];
     }
     return (entry.changes || [])
       .filter((change) => change.kind === "money")

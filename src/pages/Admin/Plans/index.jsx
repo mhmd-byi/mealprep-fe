@@ -3,7 +3,7 @@ import { toast } from "sonner";
 import { Archive, ArchiveRestore, Pencil, Plus, Trash2 } from "lucide-react";
 import DashboardLayoutComponent from "../../../components/common/Dashboard/Dashboard";
 import { formatINR } from "../../../alacarteDisplay";
-import { planBadgeStyle } from "../../../plans";
+import { planBadgeStyle, planPrices } from "../../../plans";
 import { PlanFormPopup } from "./PlanFormPopup";
 import { CatalogLogList } from "../CatalogLog/CatalogLogList";
 import { PLAN_MODULES } from "../CatalogLog/catalogLogDisplay";
@@ -13,7 +13,16 @@ const primaryButton = "px-4 py-2 text-sm font-semibold text-white rounded-lg bg-
 const outlineButton =
   "px-3 py-2 text-sm font-semibold bg-white rounded-lg border-2 text-theme-color-1 border-theme-color-1 hover:bg-theme-color-1 hover:text-white disabled:opacity-50 whitespace-nowrap";
 
-const formatPerMeal = (plan) => formatINR(Math.round((plan.price / plan.meals) * 100) / 100);
+const PRICE_ROWS = [
+  { key: "lunch", label: "Lunch" },
+  { key: "dinner", label: "Dinner" },
+  { key: "lunchAndDinner", label: "Lunch + Dinner" },
+];
+
+const formatPerMeal = (plan, key) => {
+  const count = plan.meals * (key === "lunchAndDinner" ? 2 : 1);
+  return formatINR(Math.round((planPrices(plan)[key] / count) * 100) / 100);
+};
 
 export const ManagePlans = () => {
   const { data, isLoading } = useAdminPlans();
@@ -129,12 +138,18 @@ export const ManagePlans = () => {
                     {!plan.isActive && <span className="px-2 py-0.5 text-xs font-semibold text-gray-600 bg-gray-100 rounded-full">Archived</span>}
                   </div>
 
-                  <div className="flex flex-wrap gap-x-6 gap-y-1 items-baseline">
-                    <p className="text-2xl font-bold text-gray-900">{formatINR(plan.price)}</p>
-                    <p className="text-sm text-gray-500">
-                      {plan.meals} meal{plan.meals === 1 ? "" : "s"} {plan.period} · {formatPerMeal(plan)} per meal
-                    </p>
+                  <div className="grid grid-cols-3 gap-2">
+                    {PRICE_ROWS.map(({ key, label }) => (
+                      <div key={key} className="p-2.5 bg-gray-50 rounded-xl">
+                        <p className="text-xs font-medium text-gray-500">{label}</p>
+                        <p className="text-lg font-bold text-gray-900">{formatINR(planPrices(plan)[key])}</p>
+                        <p className="text-[11px] text-gray-500">
+                          {plan.meals * (key === "lunchAndDinner" ? 2 : 1)} meals · {formatPerMeal(plan, key)}/meal
+                        </p>
+                      </div>
+                    ))}
                   </div>
+                  {plan.period && <p className="text-sm text-gray-500">{plan.period}</p>}
 
                   {plan.description && <p className="text-sm text-gray-600">{plan.description}</p>}
                   {plan.features.length > 0 && (
