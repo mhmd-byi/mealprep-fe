@@ -6,7 +6,7 @@ import Popup from "../Popup/Popup";
 import { VegNonVegIcon } from "../VegNonVegIcon/VegNonVegIcon";
 import { PlanBadge } from "../PlanBadge/PlanBadge";
 import { SubscriptionField } from "../SubscriptionField/SubscriptionField";
-import { CarbTypeBadge } from "../CarbTypeBadge/CarbTypeBadge";
+import { SubscriptionCarbBadges } from "../CarbTypeBadge/CarbTypeBadge";
 import { MealSlotIcon } from "../MealSlotIcon/MealSlotIcon";
 import { MapsLinkEditor } from "../MapsLink/MapsLinkEditor";
 import { formatTastePreference } from "../../../tastePreferences";
@@ -234,7 +234,7 @@ export const UserDetailsPopup = ({ userId, isOpen, onClose }) => {
                       </span>
                     </SubscriptionField>
                     <SubscriptionField icon={Droplets} label="Carb Preference">
-                      <CarbTypeBadge carbType={latestSub?.carbType} />
+                      <SubscriptionCarbBadges subscription={latestSub} />
                     </SubscriptionField>
                   </div>
                 </div>
@@ -293,7 +293,7 @@ export const UserDetailsPopup = ({ userId, isOpen, onClose }) => {
                               <VegNonVegIcon value={sub.mealType} />
                             </span>
                           </div>
-                          <div className="flex gap-1.5 items-center"><span className="text-gray-500">Carbs:</span> <CarbTypeBadge carbType={sub.carbType} /></div>
+                          <div className="flex gap-1.5 items-center"><span className="text-gray-500">Carbs:</span> <SubscriptionCarbBadges subscription={sub} /></div>
                           {sub.allergy && (
                             <div className="col-span-2"><span className="text-gray-500">Allergies / Note:</span> <span className="font-bold text-red-500">{sub.allergy}</span></div>
                           )}

@@ -5,7 +5,7 @@ import DashboardLayoutComponent from "../../../components/common/Dashboard/Dashb
 import Pagination from "../../../components/common/Pagination/Pagination";
 import { VegNonVegIcon } from "../../../components/common/VegNonVegIcon/VegNonVegIcon";
 import { PlanBadge } from "../../../components/common/PlanBadge/PlanBadge";
-import { CarbTypeBadge } from "../../../components/common/CarbTypeBadge/CarbTypeBadge";
+import { SubscriptionCarbBadges } from "../../../components/common/CarbTypeBadge/CarbTypeBadge";
 import { useUserMealTracking } from "./useUserMealTracking";
 import { ACTIVITY_CATEGORY_LABELS } from "../../../activityCategories";
 import { formatTastePreference } from "../../../tastePreferences";
@@ -664,7 +664,7 @@ export const UserMealTracking = () => {
                           <SubscriptionField icon={CalendarDays} label="Start Date">
                             {latestSub?.subscriptionStartDate ? formatDisplayDate(latestSub.subscriptionStartDate) : "N/A"}
                           </SubscriptionField>
-                          <SubscriptionField icon={Wheat} label="Carb Type"><CarbTypeBadge carbType={latestSub?.carbType} /></SubscriptionField>
+                          <SubscriptionField icon={Wheat} label="Carb Type"><SubscriptionCarbBadges subscription={latestSub} /></SubscriptionField>
                           <SubscriptionField icon={AlertTriangle} label="Allergies / Note">{latestSub?.allergy || "None"}</SubscriptionField>
                           <SubscriptionField icon={Flame} label="Taste Preference">{formatTastePreference(latestSub) || "Not specified"}</SubscriptionField>
                         </div>
@@ -696,7 +696,7 @@ export const UserMealTracking = () => {
                                     </div>
                                     <div><span className="text-gray-500">Start Date:</span> {formatDisplayDate(sub.subscriptionStartDate)}</div>
                                     <div><span className="text-gray-500">End Date:</span> {getSubscriptionEndLabel(sub)}</div>
-                                    <div className="flex gap-1.5 items-center"><span className="text-gray-500">Carbs:</span> <CarbTypeBadge carbType={sub.carbType} /></div>
+                                    <div className="flex gap-1.5 items-center"><span className="text-gray-500">Carbs:</span> <SubscriptionCarbBadges subscription={sub} /></div>
                                     {sub.allergy && (
                                       <div className="col-span-2"><span className="text-gray-500">Allergies / Note:</span> <span className="font-bold text-red-500">{sub.allergy}</span></div>
                                     )}
@@ -794,7 +794,7 @@ export const UserMealTracking = () => {
                     {latestSub ? (
                       <div className="flex flex-wrap gap-2">
                         <DietChip icon={latestSub.mealType === "veg" ? Leaf : Beef} label={MEAL_TYPE_LABELS[latestSub.mealType] || latestSub.mealType} tone="bg-green-50 text-green-700" />
-                        <CarbTypeBadge carbType={latestSub.carbType} />
+                        <SubscriptionCarbBadges subscription={latestSub} />
                         {latestSub.allergy && <DietChip icon={AlertTriangle} label={latestSub.allergy} tone="bg-red-50 text-red-700" />}
                         {formatTastePreference(latestSub) && <DietChip icon={Flame} label={formatTastePreference(latestSub)} tone="bg-amber-50 text-amber-700" />}
                       </div>

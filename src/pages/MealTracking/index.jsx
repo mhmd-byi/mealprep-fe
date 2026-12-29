@@ -536,7 +536,7 @@ export const MealTracking = () => {
                           <SubscriptionField icon={CalendarDays} label="Start Date">
                             {latestSub?.subscriptionStartDate ? formatDisplayDate(latestSub.subscriptionStartDate) : "N/A"}
                           </SubscriptionField>
-                          <SubscriptionField icon={Wheat} label="Carb Type">{carbs.label(latestSub?.carbType)}</SubscriptionField>
+                          <SubscriptionField icon={Wheat} label="Carb Type">{carbs.subscriptionLabel(latestSub)}</SubscriptionField>
                           <SubscriptionField icon={AlertTriangle} label="Allergies / Note">{latestSub?.allergy || "None"}</SubscriptionField>
                         </div>
 
@@ -556,7 +556,7 @@ export const MealTracking = () => {
                                     </div>
                                     <div><span className="text-gray-500">Start Date:</span> {formatDisplayDate(sub.subscriptionStartDate)}</div>
                                     <div><span className="text-gray-500">End Date:</span> {getSubscriptionEndLabel(sub)}</div>
-                                    <div><span className="text-gray-500">Carbs:</span> {carbs.label(sub.carbType)}</div>
+                                    <div><span className="text-gray-500">Carbs:</span> {carbs.subscriptionLabel(sub)}</div>
                                     {sub.allergy && (
                                       <div className="col-span-2"><span className="text-gray-500">Allergies / Note:</span> <span className="font-bold text-red-500">{sub.allergy}</span></div>
                                     )}
@@ -651,7 +651,7 @@ export const MealTracking = () => {
                     {latestSub ? (
                       <div className="flex flex-wrap gap-2">
                         <DietChip icon={latestSub.mealType === "veg" ? Leaf : Beef} label={MEAL_TYPE_LABELS[latestSub.mealType] || latestSub.mealType} tone="bg-green-50 text-green-700" />
-                        <DietChip icon={Wheat} label={carbs.label(latestSub.carbType)} tone="bg-amber-50 text-amber-700" />
+                        <DietChip icon={Wheat} label={carbs.subscriptionLabel(latestSub)} tone="bg-amber-50 text-amber-700" />
                         {latestSub.allergy && <DietChip icon={AlertTriangle} label={latestSub.allergy} tone="bg-red-50 text-red-700" />}
                       </div>
                     ) : (

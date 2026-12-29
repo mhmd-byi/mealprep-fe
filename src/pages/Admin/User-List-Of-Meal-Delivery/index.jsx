@@ -14,7 +14,7 @@ import { PlanBadge } from "../../../components/common/PlanBadge/PlanBadge";
 import { InitialsAvatar } from "../../../components/common/InitialsAvatar/InitialsAvatar";
 import { usePlans } from "../../../plans";
 import { subscriptionEndLabel } from "../../../subscriptionUtils";
-import { CarbTypeBadge } from "../../../components/common/CarbTypeBadge/CarbTypeBadge";
+import { CarbTypeBadge, SubscriptionCarbBadges } from "../../../components/common/CarbTypeBadge/CarbTypeBadge";
 import { useCarbLookup } from "../../../carbTypes";
 import { buildMealLabel, getCoverageCodeFromMealCounts, printMealDeliveryLabels } from "../../../mealDeliveryLabel";
 import { formatTastePreference } from "../../../tastePreferences";
@@ -862,7 +862,7 @@ const ScheduledMealDeliveryList = () => {
                             <div><span className="text-gray-500">Start Date:</span> {new Date(sub.subscriptionStartDate).toLocaleDateString()}</div>
                             <div><span className="text-gray-500">End Date:</span> {getSubscriptionEndLabel(sub)}</div>
                             <div className="flex items-center"><span className="text-gray-500">Meals:</span>&nbsp;{sub.mealType?.charAt(0).toUpperCase() + sub.mealType?.slice(1)}<VegNonVegIcon value={sub.mealType} className="ml-2" /></div>
-                            <div className="flex gap-1.5 items-center col-span-2"><span className="text-gray-500">Carbs:</span> <CarbTypeBadge carbType={sub.carbType} /></div>
+                            <div className="flex gap-1.5 items-center col-span-2"><span className="text-gray-500">Carbs:</span> <SubscriptionCarbBadges subscription={sub} /></div>
                             {sub.allergy && (
                               <div className="col-span-2"><span className="text-gray-500">Allergies / Note:</span> <span className="font-bold text-red-500">{sub.allergy}</span></div>
                             )}

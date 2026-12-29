@@ -52,16 +52,27 @@ const StatGrid = ({ children }) => (
   <dl className="grid grid-cols-2 gap-px bg-gray-100 border-t border-gray-100 md:grid-cols-4">{children}</dl>
 );
 
-const CarbValue = ({ carbType }) => {
+const CarbLine = ({ carbType, prefix }) => {
   const carbs = useCarbLookup();
   const nutrition = carbs.nutritionLine(carbType);
   return (
-    <>
+    <span className="block">
+      {prefix ? `${prefix}: ` : ""}
       {carbs.label(carbType)}
       {nutrition && <span className="block text-xs font-normal text-gray-400">{nutrition}</span>}
-    </>
+    </span>
   );
 };
+
+const CarbValue = ({ plan }) =>
+  plan.dinnerCarbType && plan.dinnerCarbType !== plan.carbType ? (
+    <>
+      <CarbLine carbType={plan.carbType} prefix="Lunch" />
+      <CarbLine carbType={plan.dinnerCarbType} prefix="Dinner" />
+    </>
+  ) : (
+    <CarbLine carbType={plan.carbType} />
+  );
 
 export const ActivePlanCard = ({ plan }) => {
   const left = mealsLeft(plan);
@@ -109,7 +120,7 @@ export const ActivePlanCard = ({ plan }) => {
         </Stat>
         <Stat label="Started">{formatDate(plan.subscriptionStartDate)}</Stat>
         <Stat label="Carb type">
-          <CarbValue carbType={plan.carbType} />
+          <CarbValue plan={plan} />
         </Stat>
       </StatGrid>
     </article>
@@ -135,7 +146,7 @@ export const QueuedPlanCard = ({ plan }) => (
       <Stat label="Total meals">{mealsText(Number(plan.totalMeals) || 0)}</Stat>
       <Stat label="Meal type">{mealTypeLabel(plan.mealType)}</Stat>
       <Stat label="Carb type">
-        <CarbValue carbType={plan.carbType} />
+        <CarbValue plan={plan} />
       </Stat>
       <Stat label="Allergies / Note">{plan.allergy || "None"}</Stat>
       <Stat label="Taste" className="col-span-2 md:col-span-4">
@@ -184,7 +195,7 @@ export const HistoryCard = ({ subscription }) => {
         <div className="min-w-0">
           <p className="text-base font-bold text-gray-900 break-words">{subscription.plan}</p>
           <p className="mt-0.5 text-xs text-gray-500">
-            {mealTypeLabel(subscription.mealType)} · {carbs.label(subscription.carbType)} · {mealsText(subscription.totalMeals)}
+            {mealTypeLabel(subscription.mealType)} · {carbs.subscriptionLabel(subscription)} · {mealsText(subscription.totalMeals)}
           </p>
         </div>
         <StatusBadge status={subscription.status} />

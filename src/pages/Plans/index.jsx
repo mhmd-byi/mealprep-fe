@@ -79,6 +79,7 @@ const PlansContent = ({ plans, carbTypes }) => {
         [plan.name]: {
           mealType: "veg",
           carbType: carbTypes[0]?.slug || "",
+          dinnerCarbType: "",
           lunchDinner: initialLunchDinner,
           mealStartDate: initialDate,
           allergy: "",
@@ -117,6 +118,7 @@ const PlansContent = ({ plans, carbTypes }) => {
       {
         spiceLevel: details.spiceLevel,
         flavourPreferences: details.flavourPreferences,
+        dinnerCarbType: details.dinnerCarbType,
       },
       setMessage,
       couponCode,
@@ -291,24 +293,26 @@ const PlansContent = ({ plans, carbTypes }) => {
                       </select>
                     </div>
                     <div>
-                      <label className="block mb-1 text-xs font-medium text-gray-500">Carb Type</label>
-                      <select
-                        className={selectClass}
-                        value={currentPlanDetails.carbType}
-                        onChange={(e) => handleDetailChange(plan.name, "carbType", e.target.value)}
-                      >
-                        {carbTypes.map((carbType) => (
-                          <option key={carbType.slug} value={carbType.slug}>
-                            {carbType.name}
-                          </option>
-                        ))}
-                      </select>
-                      {carbs.description(currentPlanDetails.carbType) && (
-                        <p className="mt-1 text-xs text-gray-500">{carbs.description(currentPlanDetails.carbType)}</p>
-                      )}
-                      {carbs.nutritionLine(currentPlanDetails.carbType) && (
-                        <p className="mt-1 text-xs text-gray-400">{carbs.nutritionLine(currentPlanDetails.carbType)} (per meal)</p>
-                      )}
+                      {(currentPlanDetails.lunchDinner === "lunchAndDinner"
+                        ? [
+                            { field: "carbType", label: "Lunch Carb Type", value: currentPlanDetails.carbType },
+                            { field: "dinnerCarbType", label: "Dinner Carb Type", value: currentPlanDetails.dinnerCarbType || currentPlanDetails.carbType },
+                          ]
+                        : [{ field: "carbType", label: "Carb Type", value: currentPlanDetails.carbType }]
+                      ).map(({ field, label, value }) => (
+                        <div key={field} className="mb-2 last:mb-0">
+                          <label className="block mb-1 text-xs font-medium text-gray-500">{label}</label>
+                          <select className={selectClass} value={value} onChange={(e) => handleDetailChange(plan.name, field, e.target.value)}>
+                            {carbTypes.map((carbType) => (
+                              <option key={carbType.slug} value={carbType.slug}>
+                                {carbType.name}
+                              </option>
+                            ))}
+                          </select>
+                          {carbs.description(value) && <p className="mt-1 text-xs text-gray-500">{carbs.description(value)}</p>}
+                          {carbs.nutritionLine(value) && <p className="mt-1 text-xs text-gray-400">{carbs.nutritionLine(value)} (per meal)</p>}
+                        </div>
+                      ))}
                       <Link
                         to="/dashboard/macro-calculator"
                         className="inline-flex gap-1 items-center mt-1.5 text-xs font-semibold text-theme-color-1 hover:underline"
@@ -463,7 +467,10 @@ const PlansContent = ({ plans, carbTypes }) => {
           price={reviewQuote.price}
           meals={reviewQuote.meals}
           details={reviewDetails}
-          carbLabel={carbs.label(reviewDetails.carbType)}
+          carbLabel={carbs.subscriptionLabel({
+            carbType: reviewDetails.carbType,
+            dinnerCarbType: reviewDetails.lunchDinner === "lunchAndDinner" ? reviewDetails.dinnerCarbType : "",
+          })}
           startsAfterCurrent={purchaseOverlapsActiveSubs(reviewDetails.lunchDinner, currentPlans)}
           couponCode={couponCodes[reviewPlan.name] || ""}
           onClose={() => setReview(null)}

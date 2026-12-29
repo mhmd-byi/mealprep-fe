@@ -16,7 +16,7 @@ import { PlanBadge } from "../../../components/common/PlanBadge/PlanBadge";
 import { InitialsAvatar } from "../../../components/common/InitialsAvatar/InitialsAvatar";
 import { SubscriptionField } from "../../../components/common/SubscriptionField/SubscriptionField";
 import { usePlans } from "../../../plans";
-import { CarbTypeBadge } from "../../../components/common/CarbTypeBadge/CarbTypeBadge";
+import { SubscriptionCarbBadges } from "../../../components/common/CarbTypeBadge/CarbTypeBadge";
 import {
   ChevronUp,
   ChevronDown,
@@ -1375,7 +1375,7 @@ export const AllRegisteredUsers = () => {
                       </span>
                     </SubscriptionField>
                     <SubscriptionField icon={Droplets} label="Carb Preference">
-                      <CarbTypeBadge carbType={detailLatestSub?.carbType} />
+                      <SubscriptionCarbBadges subscription={detailLatestSub} />
                     </SubscriptionField>
                   </div>
                 </div>
@@ -1479,7 +1479,7 @@ export const AllRegisteredUsers = () => {
                           </div>
                           <div className="flex gap-1.5 items-center">
                             <span className="text-gray-500">Carbs:</span>{" "}
-                            <CarbTypeBadge carbType={sub.carbType} />
+                            <SubscriptionCarbBadges subscription={sub} />
                           </div>
                           {sub.allergy && (
                             <div className="col-span-2">

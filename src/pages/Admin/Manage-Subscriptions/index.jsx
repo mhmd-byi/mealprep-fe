@@ -7,7 +7,7 @@ import { Button, Input } from "../../../components";
 import Popup from "../../../components/common/Popup/Popup";
 import { MealSlotIcon } from "../../../components/common/MealSlotIcon/MealSlotIcon";
 import { PlanBadge } from "../../../components/common/PlanBadge/PlanBadge";
-import { CarbTypeBadge } from "../../../components/common/CarbTypeBadge/CarbTypeBadge";
+import { SubscriptionCarbBadges } from "../../../components/common/CarbTypeBadge/CarbTypeBadge";
 import { AuditLogTable } from "../../../components/common/AuditLogTable/AuditLogTable";
 import { useManageSubscriptions } from "./useManageSubscriptions";
 import { FieldLabel } from "./FieldLabel";
@@ -57,6 +57,7 @@ const emptyCreateForm = {
   lunchDinner: "",
   mealType: "",
   carbType: "",
+  dinnerCarbType: "",
   subscriptionStartDate: "",
   allergy: "",
   spiceLevel: "",
@@ -306,7 +307,12 @@ export const ManageSubscriptions = () => {
 
   const lunchDinnerLabel = LUNCH_DINNER_OPTIONS.find((o) => o.value === createForm.lunchDinner)?.label || "—";
   const dietLabel = MEAL_TYPES.find((o) => o.value === createForm.mealType)?.label || "—";
-  const carbLabel = carbList.find((c) => c.slug === createForm.carbType)?.name || "—";
+  const carbName = (slug) => carbList.find((c) => c.slug === slug)?.name || "—";
+  const createHasDinnerCarb =
+    createForm.lunchDinner === "lunchAndDinner" && createForm.dinnerCarbType && createForm.dinnerCarbType !== createForm.carbType;
+  const carbLabel = createHasDinnerCarb
+    ? `Lunch: ${carbName(createForm.carbType)} · Dinner: ${carbName(createForm.dinnerCarbType)}`
+    : carbName(createForm.carbType);
   const createSummaryRows = [
     ["Customer", selectedUser ? `${selectedUser.firstName} ${selectedUser.lastName}` : "—"],
     ["Plan", createForm.plan || "—"],
@@ -343,6 +349,7 @@ export const ManageSubscriptions = () => {
         lunchDinner,
         mealType,
         carbType,
+        ...(createHasDinnerCarb ? { dinnerCarbType: createForm.dinnerCarbType } : {}),
         subscriptionStartDate,
         allergy: createForm.allergy,
         spiceLevel: createForm.spiceLevel,
@@ -365,6 +372,7 @@ export const ManageSubscriptions = () => {
     setEditFieldUpdates({
       plan: sub.plan,
       carbType: sub.carbType,
+      dinnerCarbType: sub.dinnerCarbType || "",
       mealType: sub.mealType,
       allergy: sub.allergy || "",
       spiceLevel: sub.spiceLevel || "",
@@ -407,7 +415,7 @@ export const ManageSubscriptions = () => {
 
     // Only send fields that actually changed
     const fieldUpdates = {};
-    const stringFallbackFields = ["allergy", "spiceLevel", "paymentMethod", "paymentId"];
+    const stringFallbackFields = ["allergy", "spiceLevel", "paymentMethod", "paymentId", "dinnerCarbType"];
     Object.keys(editFieldUpdates).forEach((key) => {
       if (key === "flavourPreferences") {
         if (!sameFlavours(editFieldUpdates.flavourPreferences, editingSub.flavourPreferences)) {
@@ -447,6 +455,13 @@ export const ManageSubscriptions = () => {
     }
   };
 
+  const editCoversBoth = Boolean(
+    editingSub &&
+      (editingSub.dinnerCarbType ||
+        ((editingSub.lunchMeals || 0) + (editingSub.nextDayLunchMeals || 0) > 0 &&
+          (editingSub.dinnerMeals || 0) + (editingSub.nextDayDinnerMeals || 0) > 0))
+  );
+
   const editSummaryRows = editingSub
     ? [
         ["Plan", <PlanBadge plan={editingSub.plan} />],
@@ -456,7 +471,7 @@ export const ManageSubscriptions = () => {
         [<span className="inline-flex items-center gap-1"><MealSlotIcon slot="lunch" />Lunch left</span>, (editingSub.lunchMeals || 0) + (editingSub.nextDayLunchMeals || 0)],
         [<span className="inline-flex items-center gap-1"><MealSlotIcon slot="dinner" />Dinner left</span>, (editingSub.dinnerMeals || 0) + (editingSub.nextDayDinnerMeals || 0)],
         ["Diet", capitalize(editingSub.mealType)],
-        ["Carb type", <CarbTypeBadge carbType={editingSub.carbType} />],
+        ["Carb type", <SubscriptionCarbBadges subscription={editingSub} />],
         ["Payment", editingSub.paymentMethod || (editingSub.paymentId ? "Online" : "—")],
       ]
     : [];
@@ -638,7 +653,7 @@ export const ManageSubscriptions = () => {
                                     </span>
                                   </td>
                                   <td className="px-4 py-4 text-sm text-gray-700 whitespace-nowrap">{capitalize(sub.mealType)}</td>
-                                  <td className="px-4 py-4 text-sm text-gray-700 whitespace-nowrap"><CarbTypeBadge carbType={sub.carbType} /></td>
+                                  <td className="px-4 py-4 text-sm text-gray-700 whitespace-nowrap"><SubscriptionCarbBadges subscription={sub} /></td>
                                   <td className="px-4 py-4 text-sm text-gray-700 whitespace-nowrap">
                                     {sub.paymentMethod || (sub.paymentId ? "Online" : "—")}
                                   </td>
@@ -888,7 +903,10 @@ export const ManageSubscriptions = () => {
                       </div>
                     </div>
                     <div>
-                      <FieldLabel label="Carb Type" help="The meal style the customer chose for this plan." />
+                      <FieldLabel
+                        label={createForm.lunchDinner === "lunchAndDinner" ? "Lunch Carb Type" : "Carb Type"}
+                        help="The meal style the customer chose for this plan."
+                      />
                       <Input
                         type="select"
                         value={createForm.carbType}
@@ -897,6 +915,17 @@ export const ManageSubscriptions = () => {
                         options={carbOptions}
                       />
                     </div>
+                    {createForm.lunchDinner === "lunchAndDinner" && (
+                      <div>
+                        <FieldLabel label="Dinner Carb Type" help="Leave as Same as lunch unless the customer wants a different meal style for dinner." />
+                        <Input
+                          type="select"
+                          value={createForm.dinnerCarbType}
+                          onChange={(e) => handleCreateChange("dinnerCarbType", e.target.value)}
+                          options={[{ value: "", label: "Same as lunch" }, ...carbOptions]}
+                        />
+                      </div>
+                    )}
                     <div>
                       <FieldLabel label="Allergies / Note (optional)" help="Any allergy or note the customer has told us about. Leave blank if there is none. It shows in the Meal Delivery List." />
                       <Input
@@ -1186,7 +1215,7 @@ export const ManageSubscriptions = () => {
                         </div>
                       </div>
                       <div>
-                        <FieldLabel label="Carb Type" help="The meal style the customer chose for this plan." />
+                        <FieldLabel label={editCoversBoth ? "Lunch Carb Type" : "Carb Type"} help="The meal style the customer chose for this plan." />
                         <Input
                           type="select"
                           value={editFieldUpdates.carbType || ""}
@@ -1194,6 +1223,22 @@ export const ManageSubscriptions = () => {
                           options={carbList.filter((c) => c.isActive || c.slug === editingSub?.carbType).map((c) => ({ value: c.slug, label: c.name }))}
                         />
                       </div>
+                      {editCoversBoth && (
+                        <div>
+                          <FieldLabel label="Dinner Carb Type" help="Same as lunch unless the customer wants a different meal style for dinner." />
+                          <Input
+                            type="select"
+                            value={editFieldUpdates.dinnerCarbType || ""}
+                            onChange={(e) => setEditFieldUpdates((prev) => ({ ...prev, dinnerCarbType: e.target.value }))}
+                            options={[
+                              { value: "", label: "Same as lunch" },
+                              ...carbList
+                                .filter((c) => c.isActive || c.slug === editingSub?.dinnerCarbType)
+                                .map((c) => ({ value: c.slug, label: c.name })),
+                            ]}
+                          />
+                        </div>
+                      )}
                       <div>
                         <FieldLabel label="Allergies / Note" help="Any allergy or note the customer has told us about. Leave blank if there is none. It shows in the Meal Delivery List." />
                         <Input

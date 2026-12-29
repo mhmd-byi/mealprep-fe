@@ -29,6 +29,8 @@ const formatMacro = (macro, unit) => {
   return macro.max !== null && macro.max !== undefined ? `${macro.min}–${macro.max}${unit}` : `~${macro.min}${unit}`;
 };
 
+export const hasDinnerCarb = (sub) => Boolean(sub?.dinnerCarbType && sub.dinnerCarbType !== sub.carbType);
+
 export const buildCarbLookup = (carbTypes = []) => {
   const bySlug = new Map(carbTypes.map((carbType) => [carbType.slug, carbType]));
 
@@ -53,9 +55,13 @@ export const buildCarbLookup = (carbTypes = []) => {
     return `P-${nutrition.protein.min}GM,C-${nutrition.carbs.min}GM,F-${nutrition.fat.min}GM ${nutrition.kcal.min}KCAL`;
   };
 
+  const label = (slug) => (slug ? bySlug.get(slug)?.name || titleCase(slug) : "—");
+
   return {
     find: (slug) => bySlug.get(slug) || null,
-    label: (slug) => (slug ? bySlug.get(slug)?.name || titleCase(slug) : "—"),
+    label,
+    subscriptionLabel: (sub) =>
+      hasDinnerCarb(sub) ? `Lunch: ${label(sub.carbType)} · Dinner: ${label(sub.dinnerCarbType)}` : label(sub?.carbType),
     color: (slug) => bySlug.get(slug)?.color || FALLBACK_COLOR,
     description: (slug) => bySlug.get(slug)?.websiteBlurb || "",
     shortCode: (slug) => bySlug.get(slug)?.shortCode || (slug || "").replace(/-/g, "").slice(0, 4).toUpperCase() || "—",
