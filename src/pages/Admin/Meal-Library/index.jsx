@@ -74,6 +74,9 @@ export const MealLibrary = () => {
       },
       addOns: item.addOns || [],
       tags: item.tags || [],
+      cuisines: item.cuisines || [],
+      cookingStyles: item.cookingStyles || [],
+      dishTypes: item.dishTypes || [],
       status: item.status || "active",
     });
     setImageFile(null);

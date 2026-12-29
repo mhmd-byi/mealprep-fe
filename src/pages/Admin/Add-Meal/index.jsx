@@ -54,6 +54,9 @@ const buildFormFromLibraryItem = (libItem) => ({
   },
   addOns: libItem.addOns || [],
   tags: libItem.tags || [],
+  cuisines: libItem.cuisines || [],
+  cookingStyles: libItem.cookingStyles || [],
+  dishTypes: libItem.dishTypes || [],
   status: libItem.status || "active",
 });
 
@@ -169,6 +172,9 @@ const AddMeal = () => {
             fat: Number(d.form.nutrition.fat) || 0,
           },
           tags: d.form.tags || [],
+          cuisines: d.form.cuisines || [],
+          cookingStyles: d.form.cookingStyles || [],
+          dishTypes: d.form.dishTypes || [],
           category: d.form.category || "",
         }))
       );
@@ -511,7 +517,7 @@ const AddMeal = () => {
                   </div>
                   <p className="p-3 text-xs text-amber-700 bg-amber-50 rounded-lg border border-amber-100">
                     Publishing uploads your reference photo(s) and shows this item list to customers on the Food Menu
-                    page: name, category, veg or non-veg, serving size, description, nutrition and tags. Item-level prices and
+                    page: name, category, veg or non-veg, serving size, description, nutrition, cuisine, cooking style, dish type and tags. Item-level prices and
                     customization stay private.
                   </p>
                   <div className="flex justify-between">

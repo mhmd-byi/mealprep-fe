@@ -3,6 +3,14 @@ import { toast } from "sonner";
 import DashboardLayoutComponent from "../../../components/common/Dashboard/Dashboard";
 import { useMealCategories } from "./useMealCategories";
 import { Trash2 } from "lucide-react";
+import { OptionListEditor } from "../../../components/common/OptionListEditor/OptionListEditor";
+import { MEAL_TAG_GROUPS, useMealTagOptions } from "../../../useMealTagOptions";
+
+const TAG_HINTS = {
+  cuisine: { description: "e.g. Indian, Chinese, Continental.", placeholder: "Cuisine (e.g. Thai)" },
+  cookingStyle: { description: "e.g. Grilled, Tandoori, BBQ, Fried.", placeholder: "Cooking style (e.g. Steamed)" },
+  dishType: { description: "e.g. Cutlet, Pasta, Curry.", placeholder: "Dish type (e.g. Wrap)" },
+};
 
 const SWATCHES = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#4a3aa7", "#e34948", "#898781"];
 
@@ -58,6 +66,20 @@ const CategoryRow = ({ category, onRename, onDelete }) => {
 
 export const MealCategories = () => {
   const { categories, isLoading, addCategory, editCategory, removeCategory } = useMealCategories();
+  const tagOptions = useMealTagOptions();
+
+  const handleDeleteTag = async (option) => {
+    if (!window.confirm(`Delete "${option.label}"? Meal items that already use it keep it. It just stops being offered for new items.`)) {
+      return;
+    }
+    try {
+      await tagOptions.removeOption(option._id);
+      toast.success("Tag deleted.");
+    } catch (err) {
+      console.error("Error deleting meal tag:", err);
+      toast.error(err.response?.data?.message || "Failed to delete tag.");
+    }
+  };
   const [newName, setNewName] = useState("");
   const [newColor, setNewColor] = useState(SWATCHES[SWATCHES.length - 1]);
   const [isSavingNew, setIsSavingNew] = useState(false);
@@ -147,6 +169,29 @@ export const MealCategories = () => {
               ))
             )}
           </div>
+
+          <div className="pt-4 border-t border-gray-200">
+            <h2 className="text-2xl font-bold text-gray-900">Menu Tags</h2>
+            <p className="text-sm text-gray-500">
+              The tag lists in the Add Meal Item form. Customers see the tags you pick on the Food Menu. Renaming a tag also updates
+              every meal item and published menu that uses it.
+            </p>
+          </div>
+
+          {MEAL_TAG_GROUPS.map(({ group, title }) => (
+            <OptionListEditor
+              key={group}
+              title={title}
+              description={TAG_HINTS[group].description}
+              placeholder={TAG_HINTS[group].placeholder}
+              maxLength={30}
+              options={tagOptions.optionsFor(group)}
+              isLoading={tagOptions.isLoading}
+              onAdd={(label) => tagOptions.addOption(group, label)}
+              onRename={tagOptions.editOption}
+              onDelete={handleDeleteTag}
+            />
+          ))}
         </div>
       </div>
     </DashboardLayoutComponent>

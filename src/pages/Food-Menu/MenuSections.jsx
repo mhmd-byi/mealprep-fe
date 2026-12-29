@@ -123,7 +123,15 @@ const NUTRITION_PARTS = [
 const HEX_COLOR = /^#[0-9a-f]{6}$/i;
 
 const TagPills = ({ tags, category, categoryColor }) => {
-  const visible = (tags || []).map((tag) => String(tag).trim()).filter(Boolean);
+  const seen = new Set();
+  const visible = (tags || [])
+    .map((tag) => String(tag).trim())
+    .filter((tag) => {
+      const key = tag.toLowerCase();
+      if (!tag || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
   const label = typeof category === "string" ? category.trim() : "";
   if (visible.length === 0 && !label) return null;
   const tint = categoryColor && HEX_COLOR.test(categoryColor) ? categoryColor : null;
@@ -193,7 +201,11 @@ export const DishCard = ({ item, onOpenImage }) => {
       <div className="flex-1 min-w-0">
         <p className="text-[15px] font-semibold text-gray-900">{item.name}</p>
         {description ? <p className="mt-0.5 text-[14px] leading-5 text-gray-600">{description}</p> : null}
-        <TagPills tags={item.tags} category={item.category} categoryColor={item.categoryColor} />
+        <TagPills
+          tags={[...(item.cuisines || []), ...(item.cookingStyles || []), ...(item.dishTypes || []), ...(item.tags || [])]}
+          category={item.category}
+          categoryColor={item.categoryColor}
+        />
         <NutritionPills nutrition={item.nutrition} />
       </div>
       {weight ? (
