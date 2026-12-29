@@ -26,6 +26,11 @@ export const useMenuPhotos = (date) =>
     staleTime: 30 * 1000,
   });
 
+export const fetchDayMenu = async (date) => {
+  const response = await axios.get(api("meal/admin/menus"), { ...authHeaders(), params: { from: date, to: date } });
+  return (response.data.menus || []).find((day) => day.date === date) || null;
+};
+
 export const useMenuActions = () => {
   const queryClient = useQueryClient();
   const refresh = (date) => {
@@ -49,27 +54,15 @@ export const useMenuActions = () => {
 export const useAddMeal = () => {
   const [isPublishing, setIsPublishing] = useState(false);
 
-  // Publishing does two real, existing things: attaches the reference photo(s)
-  // customers actually see (meal/update-meal-images), and replaces that day's
-  // structured item list used for the admin's own records (meal/add-meal).
-  const publishMenu = async ({ date, mealType, items, referenceImages }) => {
+  const publishMenu = async ({ date, lunch, dinner, referenceImages }) => {
     const userId = sessionStorage.getItem("userId");
     setIsPublishing(true);
     try {
       if (referenceImages.length > 0) {
         const imageUrls = await Promise.all(referenceImages.map((file) => uploadAdminImage(file, "menu")));
-        await axios.put(
-          `${process.env.REACT_APP_API_URL}meal/update-meal-images`,
-          { date, imageUrls, userId },
-          authHeaders()
-        );
+        await axios.put(api("meal/update-meal-images"), { date, imageUrls, userId }, authHeaders());
       }
-
-      await axios.post(
-        `${process.env.REACT_APP_API_URL}meal/add-meal`,
-        { userId, date, mealType, items },
-        authHeaders()
-      );
+      await axios.post(api("meal/admin/day-menu"), { date, lunch, dinner }, authHeaders());
     } finally {
       setIsPublishing(false);
     }

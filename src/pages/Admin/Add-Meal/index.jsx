@@ -4,20 +4,28 @@ import { toast } from "sonner";
 import DashboardLayoutComponent from "../../../components/common/Dashboard/Dashboard";
 import { FileUpload } from "../../../components";
 import { VegNonVegIcon } from "../../../components/common/VegNonVegIcon/VegNonVegIcon";
-import { useAddMeal, useMenuActions, useMenuPhotos, usePublishedMenus } from "./useAddMeal";
+import { fetchDayMenu, useAddMeal, useMenuActions, useMenuPhotos, usePublishedMenus } from "./useAddMeal";
 import { PublishedMenus } from "./PublishedMenus";
 import { useMealLibrary } from "../Meal-Library/useMealLibrary";
 import { MealItemForm, emptyMealItemForm } from "../Meal-Library/MealItemForm";
 import { failureText, uploadAdminImage } from "../../../utils/imageUpload";
-import { ArrowLeft, ArrowRight, Check, Search, Plus, X, BookOpen, Pencil } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowLeftRight, Check, Copy, Search, Plus, X, BookOpen, Pencil } from "lucide-react";
 
 const STEPS = [
   { key: 1, label: "Upload Menu" },
   { key: 2, label: "Add Items" },
   { key: 3, label: "Meal Details" },
   { key: 4, label: "Save to Library" },
-  { key: 5, label: "Assign & Publish" },
+  { key: 5, label: "Review & Publish" },
 ];
+
+const SLOT_OPTIONS = [
+  { value: "lunch", label: "Lunch" },
+  { value: "dinner", label: "Dinner" },
+  { value: "both", label: "Both" },
+];
+
+const SLOT_LABELS = { lunch: "Lunch", dinner: "Dinner", both: "Lunch & Dinner" };
 
 const fieldClass = "w-full px-3 py-2 text-sm text-gray-700 bg-white rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-theme-color-1";
 
@@ -34,6 +42,15 @@ const shiftDate = (key, days) => {
   const next = new Date(y, m - 1, d + days);
   return `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, "0")}-${String(next.getDate()).padStart(2, "0")}`;
 };
+
+const slotFromLibrary = (libItem) => (libItem.mealType === "lunch" || libItem.mealType === "dinner" ? libItem.mealType : "both");
+
+const swapSlot = (slot) => (slot === "lunch" ? "dinner" : slot === "dinner" ? "lunch" : slot);
+
+const inLunch = (slot) => slot === "lunch" || slot === "both";
+const inDinner = (slot) => slot === "dinner" || slot === "both";
+
+const dishCount = (count) => `${count} ${count === 1 ? "dish" : "dishes"}`;
 
 const formFromPublishedItem = (item) => ({
   ...emptyMealItemForm(),
@@ -87,6 +104,24 @@ const buildFormFromLibraryItem = (libItem) => ({
   status: libItem.status || "active",
 });
 
+const SlotToggle = ({ value, onChange }) => (
+  <div className="flex overflow-hidden flex-shrink-0 rounded-lg border border-gray-300" role="group" aria-label="Serve at">
+    {SLOT_OPTIONS.map((option) => (
+      <button
+        key={option.value}
+        type="button"
+        aria-pressed={value === option.value}
+        onClick={() => onChange(option.value)}
+        className={`px-2.5 py-1 text-xs font-semibold transition-colors ${
+          value === option.value ? "bg-theme-color-1 text-white" : "bg-white text-gray-600 hover:bg-gray-50"
+        }`}
+      >
+        {option.label}
+      </button>
+    ))}
+  </div>
+);
+
 const AddMeal = () => {
   const navigate = useNavigate();
   const { publishMenu, isPublishing } = useAddMeal();
@@ -94,53 +129,100 @@ const AddMeal = () => {
 
   const [step, setStep] = useState(1);
   const [date, setDate] = useState(getCurrentDate());
-  const [mealType, setMealType] = useState("lunch");
   const [referenceImages, setReferenceImages] = useState([]);
   const [dayItems, setDayItems] = useState([]);
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [newItemName, setNewItemName] = useState("");
   const [librarySearch, setLibrarySearch] = useState("");
   const [isSavingLibrary, setIsSavingLibrary] = useState(false);
-  const [published, setPublished] = useState(false);
-  const [editing, setEditing] = useState(null);
+  const [published, setPublished] = useState(null);
+  const [editingDate, setEditingDate] = useState(null);
   const [isMenuBusy, setIsMenuBusy] = useState(false);
+  const [copyFrom, setCopyFrom] = useState("");
+  const [swapOnCopy, setSwapOnCopy] = useState(true);
+  const [isCopying, setIsCopying] = useState(false);
 
   const today = getCurrentDate();
   const { data: publishedMenus = [], isLoading: isLoadingMenus } = usePublishedMenus(shiftDate(today, -3), shiftDate(today, 14));
   const { data: existingPhotos = [] } = useMenuPhotos(date);
   const { deleteMenu, deletePhoto, refresh: refreshMenus } = useMenuActions();
-  const existingMenu = publishedMenus.find((day) => day.date === date)?.[mealType] || null;
-  const isEditingCurrent = Boolean(editing && editing.date === date && editing.mealType === mealType);
+  const existingDay = publishedMenus.find((day) => day.date === date && (day.lunch || day.dinner)) || null;
+  const isEditingCurrent = editingDate === date;
+
+  const defaultCopySource =
+    [...publishedMenus].reverse().find((day) => day.date < date && (day.lunch || day.dinner))?.date || shiftDate(date, -1);
+  const copySource = copyFrom || defaultCopySource;
+
+  const lunchItems = dayItems.filter((item) => inLunch(item.slot));
+  const dinnerItems = dayItems.filter((item) => inDinner(item.slot));
+
+  const dayItemFromPublished = (item) => {
+    const name = String(item.name || "").trim().toLowerCase();
+    const libItem = libraryItems.find((entry) => entry.name.trim().toLowerCase() === name);
+    return libItem
+      ? { libraryId: libItem._id, imageFile: null, form: buildFormFromLibraryItem(libItem) }
+      : { libraryId: null, imageFile: null, form: formFromPublishedItem(item) };
+  };
+
+  const itemsFromDay = (day, swap) => {
+    const merged = new Map();
+    ["lunch", "dinner"].forEach((slot) => {
+      (day[slot]?.items || []).forEach((item) => {
+        const key = String(item.name || "").trim().toLowerCase();
+        if (!key) return;
+        const entry = merged.get(key);
+        if (entry) {
+          if (entry.slot !== slot) entry.slot = "both";
+        } else {
+          merged.set(key, { item, slot });
+        }
+      });
+    });
+    return [...merged.values()].map(({ item, slot }) => ({ ...dayItemFromPublished(item), slot: swap ? swapSlot(slot) : slot }));
+  };
 
   const changeDate = (value) => {
     setDate(value);
-    setEditing(null);
+    setEditingDate(null);
+    setCopyFrom("");
   };
 
-  const changeMealType = (value) => {
-    setMealType(value);
-    setEditing(null);
-  };
-
-  const editPublished = (day, slot) => {
-    const menu = day[slot];
-    if (!menu) return;
-    const items = menu.items.map((item) => {
-      const name = String(item.name || "").trim().toLowerCase();
-      const libItem = libraryItems.find((entry) => entry.name.trim().toLowerCase() === name);
-      return libItem
-        ? { libraryId: libItem._id, imageFile: null, form: buildFormFromLibraryItem(libItem) }
-        : { libraryId: null, imageFile: null, form: formFromPublishedItem(item) };
-    });
+  const editDay = (day) => {
     setDate(day.date);
-    setMealType(slot);
-    setDayItems(items);
+    setDayItems(itemsFromDay(day, false));
     setReferenceImages([]);
     setSelectedIndex(0);
-    setPublished(false);
-    setEditing({ date: day.date, mealType: slot });
+    setPublished(null);
+    setEditingDate(day.date);
+    setCopyFrom("");
     setStep(2);
     window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const copyDay = async () => {
+    if (!copySource || copySource >= date) {
+      toast.error("Choose a day before the menu date.");
+      return;
+    }
+    try {
+      setIsCopying(true);
+      const source = await fetchDayMenu(copySource);
+      if (!source || (!source.lunch && !source.dinner)) {
+        toast.error(`No menu was published on ${formatDisplayDate(copySource)}.`);
+        return;
+      }
+      if (dayItems.length > 0 && !window.confirm("Replace the dishes you've added with the ones from that day?")) return;
+      const copied = itemsFromDay(source, swapOnCopy);
+      setDayItems(copied);
+      setSelectedIndex(0);
+      toast.success(
+        `Copied ${dishCount(copied.length)} from ${formatDisplayDate(copySource)}${swapOnCopy ? ", with lunch and dinner swapped" : ""}.`
+      );
+    } catch (err) {
+      toast.error(failureText(err, "Could not copy that day."));
+    } finally {
+      setIsCopying(false);
+    }
   };
 
   const deletePublished = async (dateKey, slot) => {
@@ -150,7 +232,6 @@ const AddMeal = () => {
       setIsMenuBusy(true);
       await deleteMenu(dateKey, slot);
       toast.success(`${slot === "lunch" ? "Lunch" : "Dinner"} menu deleted.`);
-      if (editing && editing.date === dateKey && editing.mealType === slot) setEditing(null);
     } catch (err) {
       toast.error(failureText(err, "Could not delete the menu."));
     } finally {
@@ -173,26 +254,24 @@ const AddMeal = () => {
 
   const librarySuggestions = useMemo(() => {
     const q = librarySearch.trim().toLowerCase();
-    return libraryItems.filter(
-      (it) => (it.mealType === mealType || it.mealType === "both") && (!q || it.name.toLowerCase().includes(q))
-    );
-  }, [libraryItems, librarySearch, mealType]);
+    return libraryItems.filter((it) => !q || it.name.toLowerCase().includes(q));
+  }, [libraryItems, librarySearch]);
 
   const addFromLibrary = (libItem) => {
     if (dayItems.some((d) => d.libraryId === libItem._id)) {
       toast.error("Already added.");
       return;
     }
-    setDayItems((prev) => [...prev, { libraryId: libItem._id, imageFile: null, form: buildFormFromLibraryItem(libItem) }]);
+    setDayItems((prev) => [...prev, { libraryId: libItem._id, imageFile: null, form: buildFormFromLibraryItem(libItem), slot: slotFromLibrary(libItem) }]);
     setLibrarySearch("");
   };
 
   const addNewItem = () => {
     const name = newItemName.trim();
     if (!name) return;
-    const form = { ...emptyMealItemForm(), name, mealType, category: categories[0]?.name || "" };
+    const form = { ...emptyMealItemForm(), name, category: categories[0]?.name || "" };
     setDayItems((prev) => {
-      const next = [...prev, { libraryId: null, imageFile: null, form }];
+      const next = [...prev, { libraryId: null, imageFile: null, form, slot: "both" }];
       setSelectedIndex(next.length - 1);
       return next;
     });
@@ -200,6 +279,10 @@ const AddMeal = () => {
   };
 
   const removeDayItem = (idx) => setDayItems((prev) => prev.filter((_, i) => i !== idx));
+
+  const setItemSlot = (idx, slot) => setDayItems((prev) => prev.map((d, i) => (i === idx ? { ...d, slot } : d)));
+
+  const swapAll = () => setDayItems((prev) => prev.map((d) => ({ ...d, slot: swapSlot(d.slot) })));
 
   const selectedItem = dayItems[selectedIndex] || null;
 
@@ -253,30 +336,35 @@ const AddMeal = () => {
 
   const handlePublish = async () => {
     try {
-      const items = await Promise.all(
+      const prepared = await Promise.all(
         dayItems.map(async (d) => ({
-          name: d.form.name,
-          weight: d.form.servingSize || "1 serving",
-          type: d.form.dietType,
-          description: d.form.description || "",
-          imageUrl: d.imageFile ? await uploadAdminImage(d.imageFile, "meal") : d.form.imageUrl || "",
-          nutrition: {
-            kcal: Number(d.form.nutrition.kcal) || 0,
-            protein: Number(d.form.nutrition.protein) || 0,
-            carbs: Number(d.form.nutrition.carbs) || 0,
-            fat: Number(d.form.nutrition.fat) || 0,
+          slot: d.slot,
+          item: {
+            name: d.form.name,
+            weight: d.form.servingSize || "1 serving",
+            type: d.form.dietType,
+            description: d.form.description || "",
+            imageUrl: d.imageFile ? await uploadAdminImage(d.imageFile, "meal") : d.form.imageUrl || "",
+            nutrition: {
+              kcal: Number(d.form.nutrition.kcal) || 0,
+              protein: Number(d.form.nutrition.protein) || 0,
+              carbs: Number(d.form.nutrition.carbs) || 0,
+              fat: Number(d.form.nutrition.fat) || 0,
+            },
+            tags: d.form.tags || [],
+            cuisines: d.form.cuisines || [],
+            cookingStyles: d.form.cookingStyles || [],
+            dishTypes: d.form.dishTypes || [],
+            category: d.form.category || "",
           },
-          tags: d.form.tags || [],
-          cuisines: d.form.cuisines || [],
-          cookingStyles: d.form.cookingStyles || [],
-          dishTypes: d.form.dishTypes || [],
-          category: d.form.category || "",
         }))
       );
-      await publishMenu({ date, mealType, items, referenceImages });
-      toast.success(isEditingCurrent || existingMenu ? "Menu updated for customers." : "Menu published for customers.");
-      setPublished(true);
-      setEditing(null);
+      const lunch = prepared.filter((entry) => inLunch(entry.slot)).map((entry) => entry.item);
+      const dinner = prepared.filter((entry) => inDinner(entry.slot)).map((entry) => entry.item);
+      await publishMenu({ date, lunch, dinner, referenceImages });
+      toast.success(`Menu ${existingDay ? "updated" : "published"}: ${dishCount(lunch.length)} for lunch, ${dishCount(dinner.length)} for dinner.`);
+      setPublished({ lunch: lunch.length, dinner: dinner.length });
+      setEditingDate(null);
       refreshMenus(date);
     } catch (err) {
       console.error("Error publishing menu:", err);
@@ -286,11 +374,20 @@ const AddMeal = () => {
 
   const handleStartNew = () => {
     setStep(1);
-    setEditing(null);
+    setEditingDate(null);
     setDayItems([]);
     setReferenceImages([]);
     setSelectedIndex(0);
-    setPublished(false);
+    setPublished(null);
+    setCopyFrom("");
+  };
+
+  const slotNotice = (slot, items) => {
+    if (items.length > 0) return null;
+    const label = slot === "lunch" ? "lunch" : "dinner";
+    return existingDay?.[slot]
+      ? `The published ${label} menu for this day will be removed.`
+      : `No ${label} dishes. Customers will see no ${label} menu for this day.`;
   };
 
   return (
@@ -301,7 +398,7 @@ const AddMeal = () => {
             <div>
               <h2 className="text-2xl font-bold text-gray-900">Upload Menu</h2>
               <p className="text-sm text-gray-500">
-                Upload a reference photo, add items from your Meal Library (or create new ones), and publish.
+                Upload the day's photo, add the day's dishes, choose lunch, dinner or both for each, and publish both meals at once.
               </p>
             </div>
             <button
@@ -317,9 +414,9 @@ const AddMeal = () => {
           <PublishedMenus
             menus={publishedMenus}
             isLoading={isLoadingMenus}
-            editing={editing}
+            editingDate={editingDate}
             busy={isMenuBusy}
-            onEdit={editPublished}
+            onEditDay={editDay}
             onDelete={deletePublished}
           />
 
@@ -327,7 +424,7 @@ const AddMeal = () => {
             <div className="flex flex-wrap gap-3 justify-between items-center p-4 bg-amber-50 rounded-2xl border border-amber-200">
               <p className="flex gap-2 items-center text-sm text-amber-900">
                 <Pencil className="w-4 h-4" />
-                Editing the published {mealType} menu for <b>{formatDisplayDate(date)}</b>. Publishing replaces it for customers.
+                Editing the published menu for <b>{formatDisplayDate(date)}</b>. Publishing replaces lunch and dinner for customers.
               </p>
               <button
                 type="button"
@@ -354,36 +451,27 @@ const AddMeal = () => {
             ))}
           </div>
 
-          <div className="grid grid-cols-1 gap-3 p-4 bg-white rounded-2xl border border-gray-100 shadow-sm sm:grid-cols-2">
-            <div>
-              <label className="block mb-1 text-xs font-medium text-gray-500">Date</label>
-              <input type="date" value={date} onChange={(e) => changeDate(e.target.value)} className={fieldClass} />
-            </div>
-            <div>
-              <label className="block mb-1 text-xs font-medium text-gray-500">Meal Type</label>
-              <select value={mealType} onChange={(e) => changeMealType(e.target.value)} className={fieldClass}>
-                <option value="lunch">Lunch</option>
-                <option value="dinner">Dinner</option>
-              </select>
-            </div>
+          <div className="p-4 bg-white rounded-2xl border border-gray-100 shadow-sm">
+            <label className="block mb-1 text-xs font-medium text-gray-500">Menu date</label>
+            <input type="date" value={date} onChange={(e) => changeDate(e.target.value)} className={`${fieldClass} sm:max-w-xs`} />
           </div>
 
           <div className="p-5 bg-white rounded-2xl border border-gray-100 shadow-sm">
             {step === 1 && (
               <div className="space-y-4">
                 <p className="text-sm text-gray-500">
-                  Upload a photo of today's menu. Customers see it on the Food Menu page, together with the item names,
-                  serving sizes and descriptions you add in later steps.
+                  Upload a photo of the day's menu. It's shown for both lunch and dinner on the Food Menu page, together with the dishes you
+                  add next.
                 </p>
-                {existingMenu && !isEditingCurrent && (
+                {existingDay && !isEditingCurrent && (
                   <div className="flex flex-wrap gap-3 justify-between items-center p-3 bg-amber-50 rounded-lg border border-amber-100">
                     <p className="text-sm text-amber-800">
-                      A {mealType} menu with {existingMenu.items.length} {existingMenu.items.length === 1 ? "dish" : "dishes"} is already
-                      published for this date. Publishing again replaces it.
+                      A menu is already published for this date (lunch: {dishCount(existingDay.lunch?.items.length || 0)}, dinner:{" "}
+                      {dishCount(existingDay.dinner?.items.length || 0)}). Publishing again replaces it.
                     </p>
                     <button
                       type="button"
-                      onClick={() => editPublished(publishedMenus.find((day) => day.date === date), mealType)}
+                      onClick={() => editDay(existingDay)}
                       className="flex gap-1 items-center px-3 py-1.5 text-xs font-semibold text-amber-900 bg-white rounded-lg border border-amber-300 hover:bg-amber-100"
                     >
                       <Pencil className="w-3 h-3" />
@@ -433,6 +521,43 @@ const AddMeal = () => {
 
             {step === 2 && (
               <div className="space-y-4">
+                <div className="p-3 bg-gray-50 rounded-xl border border-gray-100">
+                  <p className="flex gap-2 items-center text-sm font-semibold text-gray-800">
+                    <Copy className="w-4 h-4 text-theme-color-1" />
+                    Copy a previous day
+                  </p>
+                  <div className="flex flex-wrap gap-3 items-center mt-2">
+                    <input
+                      type="date"
+                      value={copySource}
+                      max={shiftDate(date, -1)}
+                      onChange={(e) => setCopyFrom(e.target.value)}
+                      className="px-3 py-1.5 text-sm text-gray-700 bg-white rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-theme-color-1"
+                    />
+                    <label className="flex gap-2 items-center text-sm text-gray-700 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={swapOnCopy}
+                        onChange={(e) => setSwapOnCopy(e.target.checked)}
+                        className="w-4 h-4 rounded border-gray-300 text-theme-color-1 focus:ring-theme-color-1"
+                      />
+                      Swap lunch and dinner
+                    </label>
+                    <button
+                      type="button"
+                      onClick={copyDay}
+                      disabled={isCopying}
+                      className="flex gap-1.5 items-center px-3 py-1.5 text-sm font-semibold text-white rounded-lg bg-theme-color-1 hover:bg-black disabled:opacity-60"
+                    >
+                      {isCopying ? "Copying..." : "Copy dishes"}
+                    </button>
+                  </div>
+                  <p className="mt-1.5 text-xs text-gray-500">
+                    Loads that day's dishes with their lunch and dinner choices. Photos aren't copied. You can still change anything before
+                    publishing.
+                  </p>
+                </div>
+
                 <div>
                   <label className="block mb-1 text-xs font-medium text-gray-500">Add from Meal Library</label>
                   <div className="relative">
@@ -458,7 +583,9 @@ const AddMeal = () => {
                               className="flex gap-2 justify-between items-center px-3 py-2 w-full text-left hover:bg-gray-50"
                             >
                               <span className="text-sm text-gray-900">{it.name}</span>
-                              <span className="text-xs text-gray-400">{it.category}</span>
+                              <span className="text-xs text-gray-400">
+                                {it.category} · {SLOT_LABELS[slotFromLibrary(it)]}
+                              </span>
                             </button>
                           ))
                         )}
@@ -486,14 +613,28 @@ const AddMeal = () => {
                 </div>
 
                 <div>
-                  <p className="mb-2 text-sm font-semibold text-gray-700">Today's Items ({dayItems.length})</p>
+                  <div className="flex flex-wrap gap-2 justify-between items-center mb-2">
+                    <p className="text-sm font-semibold text-gray-700">
+                      Day's dishes ({dayItems.length}) · Lunch: {lunchItems.length} · Dinner: {dinnerItems.length}
+                    </p>
+                    {dayItems.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={swapAll}
+                        className="flex gap-1.5 items-center px-3 py-1.5 text-xs font-semibold text-gray-700 bg-white rounded-lg border border-gray-300 hover:bg-gray-50"
+                      >
+                        <ArrowLeftRight className="w-3.5 h-3.5" />
+                        Swap lunch ↔ dinner
+                      </button>
+                    )}
+                  </div>
                   {dayItems.length === 0 ? (
-                    <p className="py-6 text-sm text-center text-gray-400">No items added yet.</p>
+                    <p className="py-6 text-sm text-center text-gray-400">No dishes added yet.</p>
                   ) : (
                     <div className="space-y-1">
                       {dayItems.map((d, idx) => (
-                        <div key={idx} className="flex gap-2 justify-between items-center px-3 py-2 bg-gray-50 rounded-lg">
-                          <div className="flex gap-2 items-center">
+                        <div key={idx} className="flex flex-wrap gap-2 justify-between items-center px-3 py-2 bg-gray-50 rounded-lg">
+                          <div className="flex flex-wrap flex-1 gap-2 items-center min-w-0">
                             <VegNonVegIcon value={d.form.dietType} />
                             <span className="text-sm text-gray-900">{d.form.name}</span>
                             <span className="text-xs text-gray-400">{d.form.category || "No category"}</span>
@@ -501,9 +642,17 @@ const AddMeal = () => {
                               <span className="px-2 py-0.5 text-[10px] font-semibold text-green-700 bg-green-100 rounded-full">From Library</span>
                             )}
                           </div>
-                          <button type="button" onClick={() => removeDayItem(idx)} className="p-1 text-red-500 hover:text-red-700">
-                            <X className="w-4 h-4" />
-                          </button>
+                          <div className="flex gap-2 items-center">
+                            <SlotToggle value={d.slot} onChange={(slot) => setItemSlot(idx, slot)} />
+                            <button
+                              type="button"
+                              onClick={() => removeDayItem(idx)}
+                              aria-label={`Remove ${d.form.name}`}
+                              className="p-1 text-red-500 hover:text-red-700"
+                            >
+                              <X className="w-4 h-4" />
+                            </button>
+                          </div>
                         </div>
                       ))}
                     </div>
@@ -522,7 +671,10 @@ const AddMeal = () => {
                   <button
                     type="button"
                     disabled={dayItems.length === 0}
-                    onClick={() => { setSelectedIndex(0); setStep(3); }}
+                    onClick={() => {
+                      setSelectedIndex(0);
+                      setStep(3);
+                    }}
                     className="flex gap-2 items-center px-5 py-2 text-sm font-semibold text-white rounded-lg bg-theme-color-1 hover:bg-black disabled:opacity-50"
                   >
                     Next: Meal Details
@@ -593,8 +745,10 @@ const AddMeal = () => {
                   <table className="w-full text-sm divide-y divide-gray-200">
                     <thead className="bg-gray-50">
                       <tr>
-                        {["Name", "Category", "Price", "Status"].map((h) => (
-                          <th key={h} className="px-3 py-2 text-xs font-semibold tracking-wide text-left text-gray-500 uppercase">{h}</th>
+                        {["Name", "Category", "Served at", "Status"].map((h) => (
+                          <th key={h} className="px-3 py-2 text-xs font-semibold tracking-wide text-left text-gray-500 uppercase">
+                            {h}
+                          </th>
                         ))}
                       </tr>
                     </thead>
@@ -603,9 +757,13 @@ const AddMeal = () => {
                         <tr key={idx}>
                           <td className="px-3 py-2 text-gray-900">{d.form.name}</td>
                           <td className="px-3 py-2 text-gray-700">{d.form.category || "—"}</td>
-                          <td className="px-3 py-2 text-gray-700">₹{d.form.price || 0}</td>
+                          <td className="px-3 py-2 text-gray-700">{SLOT_LABELS[d.slot]}</td>
                           <td className="px-3 py-2">
-                            <span className={`px-2 py-0.5 text-xs font-semibold rounded-full ${d.libraryId ? "bg-green-100 text-green-700" : "bg-amber-100 text-amber-700"}`}>
+                            <span
+                              className={`px-2 py-0.5 text-xs font-semibold rounded-full ${
+                                d.libraryId ? "bg-green-100 text-green-700" : "bg-amber-100 text-amber-700"
+                              }`}
+                            >
                               {d.libraryId ? "In Library" : "New"}
                             </span>
                           </td>
@@ -635,12 +793,12 @@ const AddMeal = () => {
               </div>
             )}
 
-            {step === 5 && (
-              published ? (
+            {step === 5 &&
+              (published ? (
                 <div className="p-6 text-center bg-green-50 rounded-xl border border-green-100">
                   <p className="text-lg font-bold text-gray-900">Your menu is ready!</p>
                   <p className="mt-1 text-sm text-gray-600">
-                    {dayItems.length} item(s) published for {formatDisplayDate(date)} ({mealType}).
+                    {formatDisplayDate(date)}: {dishCount(published.lunch)} for lunch, {dishCount(published.dinner)} for dinner.
                   </p>
                   <div className="flex gap-3 justify-center mt-4">
                     <button
@@ -667,19 +825,25 @@ const AddMeal = () => {
                       <p className="text-xs text-gray-500">Date</p>
                       <p className="font-semibold text-gray-900">{formatDisplayDate(date)}</p>
                     </div>
-                    <div className="p-3 bg-gray-50 rounded-lg">
-                      <p className="text-xs text-gray-500">Meal Type</p>
-                      <p className="font-semibold text-gray-900 capitalize">{mealType}</p>
-                    </div>
-                    <div className="p-3 bg-gray-50 rounded-lg">
-                      <p className="text-xs text-gray-500">Items</p>
-                      <p className="font-semibold text-gray-900">{dayItems.length}</p>
-                    </div>
+                    {[
+                      { slot: "lunch", label: "Lunch", items: lunchItems },
+                      { slot: "dinner", label: "Dinner", items: dinnerItems },
+                    ].map(({ slot, label, items }) => (
+                      <div key={slot} className="p-3 bg-gray-50 rounded-lg">
+                        <p className="text-xs text-gray-500">
+                          {label} ({items.length})
+                        </p>
+                        <p className="text-sm font-semibold text-gray-900">
+                          {items.length > 0 ? items.map((d) => d.form.name).join(", ") : "No dishes"}
+                        </p>
+                        {slotNotice(slot, items) && <p className="mt-1 text-xs text-amber-700">{slotNotice(slot, items)}</p>}
+                      </div>
+                    ))}
                   </div>
                   <p className="p-3 text-xs text-amber-700 bg-amber-50 rounded-lg border border-amber-100">
-                    Publishing uploads your reference photo(s) and shows this item list to customers on the Food Menu
-                    page: name, category, veg or non-veg, serving size, description, nutrition, cuisine, cooking style, dish type and tags. Item-level prices and
-                    customization stay private.
+                    Publishing uploads your reference photo(s) and shows these dishes to customers on the Food Menu page under Lunch and
+                    Dinner: name, category, veg or non-veg, serving size, description, nutrition, cuisine, cooking style, dish type and tags.
+                    Item-level prices and customization stay private.
                   </p>
                   <div className="flex justify-between">
                     <button
@@ -693,15 +857,14 @@ const AddMeal = () => {
                     <button
                       type="button"
                       onClick={handlePublish}
-                      disabled={isPublishing || dayItems.length === 0}
+                      disabled={isPublishing || (lunchItems.length === 0 && dinnerItems.length === 0)}
                       className="px-5 py-2 text-sm font-semibold text-white bg-green-600 rounded-lg hover:bg-green-700 disabled:opacity-60"
                     >
-                      {isPublishing ? "Publishing..." : "Publish Menu"}
+                      {isPublishing ? "Publishing..." : "Publish Lunch & Dinner"}
                     </button>
                   </div>
                 </div>
-              )
-            )}
+              ))}
           </div>
         </div>
       </div>
