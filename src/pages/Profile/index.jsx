@@ -64,6 +64,7 @@ const Profile = () => {
         headers: { Authorization: `Bearer ${sessionStorage.getItem("token")}` },
       });
       SESSION_KEYS.forEach((key) => sessionStorage.removeItem(key));
+      localStorage.removeItem(`macro-form:${userId}`);
       toast.success("Your account and all its data have been deleted.");
       navigate("/");
     } catch (error) {

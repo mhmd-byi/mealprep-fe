@@ -1,8 +1,8 @@
 export const ACTIVITY_LEVELS = [
   { value: "sedentary", label: "Sedentary", description: "Desk job, little or no exercise", factor: 1.2, proteinPerKg: 1.2 },
-  { value: "light", label: "Lightly active", description: "Exercise 1–3 days a week", factor: 1.375, proteinPerKg: 1.4 },
-  { value: "moderate", label: "Moderately active", description: "Exercise 3–5 days a week", factor: 1.55, proteinPerKg: 1.6 },
-  { value: "high", label: "Very active", description: "Hard exercise 6–7 days a week", factor: 1.725, proteinPerKg: 1.8 },
+  { value: "light", label: "Lightly active", description: "Exercise 1–3 days/week", factor: 1.375, proteinPerKg: 1.4 },
+  { value: "moderate", label: "Moderately active", description: "Exercise 3–5 days/week", factor: 1.55, proteinPerKg: 1.6 },
+  { value: "high", label: "Very active", description: "Hard exercise 6–7 days/week", factor: 1.725, proteinPerKg: 1.8 },
 ];
 
 export const GOALS = [
@@ -11,7 +11,8 @@ export const GOALS = [
   { value: "gain", label: "Gain muscle", calorieFactor: 1.1, proteinBonus: 0.2 },
 ];
 
-export const MEALS_PER_DAY = 3;
+export const MEAL_SHARE = 0.3;
+export const HOME_SHARE = 1 - MEAL_SHARE * 2;
 
 const FAT_SHARE = 0.25;
 const KETO_CARB_SHARE = 0.08;
@@ -101,11 +102,13 @@ export const calculateMacros = ({ gender, age, weightKg, heightCm, activity, goa
     carbs,
     fat,
     perMeal: {
-      calories: Math.round(calories / MEALS_PER_DAY),
-      protein: Math.round(protein / MEALS_PER_DAY),
-      carbs: Math.round(carbs / MEALS_PER_DAY),
-      fat: Math.round(fat / MEALS_PER_DAY),
+      calories: Math.round(calories * MEAL_SHARE),
+      protein: Math.round(protein * MEAL_SHARE),
+      carbs: Math.round(carbs * MEAL_SHARE),
+      fat: Math.round(fat * MEAL_SHARE),
     },
+    ourMealsCalories: Math.round(calories * MEAL_SHARE) * 2,
+    homeCalories: calories - Math.round(calories * MEAL_SHARE) * 2,
   };
 };
 
@@ -132,10 +135,12 @@ export const suggestCarbType = (carbTypes, perMealCalories, followsKeto, goal) =
       const kcal = midpoint(carbType.nutrition?.kcal);
       if (!kcal) return null;
       const carbs = midpoint(carbType.nutrition?.carbs);
+    const protein = midpoint(carbType.nutrition?.protein);
       return {
         carbType,
         kcal: Math.round(kcal),
         carbs: carbs === null ? null : Math.round(carbs),
+        protein: protein === null ? null : Math.round(protein),
         lowCarb: carbs !== null && (carbs * 4) / kcal < LOW_CARB_SHARE,
       };
     })
