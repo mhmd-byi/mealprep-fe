@@ -1,8 +1,11 @@
+import { Briefcase, VenusAndMars } from "lucide-react";
 import { Input } from "../../shared";
 import { useProfessionOptions } from "../../../useProfessionOptions";
 import { GENDER_OPTIONS, OTHER_PROFESSION } from "../../../profileFields";
 
 const LABEL_CLASS = "block mb-1 text-sm font-medium text-gray-700";
+const GRID_CLASS = "grid grid-cols-1 gap-5 md:grid-cols-2";
+const ICON_CLASS = "w-3.5 h-3.5 text-gray-400";
 
 export const ProfileDetailsFields = ({
   gender = "",
@@ -15,6 +18,8 @@ export const ProfileDetailsFields = ({
   inputClasses,
   selectClasses,
   labelClasses = LABEL_CLASS,
+  gridClasses = GRID_CLASS,
+  labelIcons = false,
 }) => {
   const { professionOptions } = useProfessionOptions();
 
@@ -28,10 +33,15 @@ export const ProfileDetailsFields = ({
   ];
 
   return (
-    <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-      <div className="space-y-2">
+    <div className={gridClasses}>
+      <div className="space-y-2 min-w-0">
         <div>
-          {showLabels && <label htmlFor="gender" className={labelClasses}>Gender</label>}
+          {showLabels && (
+            <label htmlFor="gender" className={labelClasses}>
+              {labelIcons && <VenusAndMars className={ICON_CLASS} />}
+              Gender
+            </label>
+          )}
           <Input
             type="select"
             id="gender"
@@ -62,9 +72,14 @@ export const ProfileDetailsFields = ({
         )}
       </div>
 
-      <div className="space-y-2">
+      <div className="space-y-2 min-w-0">
         <div>
-          {showLabels && <label htmlFor="profession" className={labelClasses}>Profession</label>}
+          {showLabels && (
+            <label htmlFor="profession" className={labelClasses}>
+              {labelIcons && <Briefcase className={ICON_CLASS} />}
+              Profession
+            </label>
+          )}
           <Input
             type="select"
             id="profession"

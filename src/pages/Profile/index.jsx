@@ -3,20 +3,50 @@ import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import DashboardLayoutComponent from "../../components/common/Dashboard/Dashboard";
-import { Button, Input } from "../../components";
+import { Input } from "../../components";
 import Popup from "../../components/common/Popup/Popup";
 import useProfile from "./useProfile";
 import { PasswordMatchMessage } from "../../components/common/PasswordMatchMessage/PasswordMatchMessage";
 import { useDashboard } from "../../components/common/Dashboard/useDashboard";
 import { Helmet } from "react-helmet";
 import { Loader } from "../../components";
-import { Camera, Mail, Phone, MapPin, Lock, Navigation, Trash2 } from "lucide-react";
+import { Camera, CircleCheck, Lock, Mail, MapPin, Navigation, Phone, Trash2, User, UserRound } from "lucide-react";
 import { ProfileDetailsFields } from "../../components/common/ProfileDetailsFields/ProfileDetailsFields";
 import { MapsLink } from "../../components/common/MapsLink/MapsLink";
 import { pickProfileFields } from "../../profileFields";
 import { MAPS_LINK_HELP } from "../../mapsLink";
 
 const SESSION_KEYS = ["token", "refreshToken", "tokenExpireDate", "userId"];
+
+const FIELD_BASE =
+  "block w-full h-[42px] rounded-lg border-0 px-3.5 text-base shadow-sm ring-1 ring-inset placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-theme-color-1 sm:text-sm";
+const INPUT_CLASS = `${FIELD_BASE} text-gray-900 bg-white ring-gray-300`;
+const PASSWORD_CLASS = `${INPUT_CLASS} pr-9`;
+const DISABLED_CLASS = `${FIELD_BASE} text-gray-500 bg-gray-50 ring-gray-200 cursor-not-allowed`;
+const SELECT_CLASS = `${INPUT_CLASS} pr-8`;
+const TEXTAREA_CLASS =
+  "block w-full min-h-[64px] rounded-lg border-0 px-3.5 py-2.5 text-base text-gray-900 bg-white shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-theme-color-1 sm:text-sm resize-none";
+const LABEL_CLASS = "flex gap-1.5 items-center mb-1 text-xs font-medium text-gray-700 sm:text-sm";
+const ICON_CLASS = "w-3.5 h-3.5 text-gray-400 flex-shrink-0";
+
+const FieldLabel = ({ icon: Icon, htmlFor, required, children }) => (
+  <label htmlFor={htmlFor} className={LABEL_CLASS}>
+    {Icon && <Icon className={ICON_CLASS} />}
+    <span className="min-w-0">
+      {children}
+      {required && <span className="text-red-500"> *</span>}
+    </span>
+  </label>
+);
+
+const SectionTitle = ({ icon: Icon, title }) => (
+  <div className="flex gap-2.5 items-center">
+    <div className="flex flex-shrink-0 justify-center items-center w-8 h-8 rounded-full bg-green-50 text-theme-color-1">
+      <Icon className="w-4 h-4" />
+    </div>
+    <h3 className="text-base font-bold text-gray-900 sm:text-lg">{title}</h3>
+  </div>
+);
 
 const Profile = () => {
   const navigate = useNavigate();
@@ -62,11 +92,6 @@ const Profile = () => {
   const initials = getInitials();
 
   const UserName = userDetails.firstName + " " + userDetails.lastName;
-
-  const inputClass =
-    "w-full px-3 py-2 text-sm text-gray-700 bg-white rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-theme-color-1";
-  const disabledInputClass =
-    "w-full px-3 py-2 text-sm text-gray-500 bg-gray-50 rounded-lg border border-gray-200 cursor-not-allowed";
 
   return (
     <div>
@@ -139,175 +164,188 @@ const Profile = () => {
               <p className="text-sm text-gray-500">Manage your personal details and account security.</p>
             </div>
 
-            <div className="grid grid-cols-1 gap-3 sm:gap-6 lg:grid-cols-3">
-              <div className="flex flex-col items-center p-4 sm:p-6 text-center bg-white rounded-2xl border border-gray-100 shadow-sm">
-                {userDetails.profileImageUrl ? (
-                  <img
-                    src={userDetails.profileImageUrl}
-                    alt="User"
-                    className="object-cover w-32 h-32 rounded-full ring-4 ring-green-50"
-                  />
-                ) : (
-                  <div className="flex justify-center items-center w-32 h-32 text-4xl font-bold text-white rounded-full bg-theme-color-1 ring-4 ring-green-50">
-                    {initials}
-                  </div>
-                )}
-                <p className="mt-4 text-lg font-bold text-gray-900">{UserName}</p>
-                <p className="text-xs text-gray-400 capitalize">{userDetails.role || "Customer"}</p>
+            <div className="flex gap-4 items-center p-4 bg-white rounded-2xl border border-gray-100 shadow-sm sm:p-6">
+              <div className="relative flex-shrink-0">
+                <div className="p-1 bg-white rounded-full ring-1 shadow-md ring-green-100">
+                  {userDetails.profileImageUrl ? (
+                    <img
+                      src={userDetails.profileImageUrl}
+                      alt="User"
+                      className="object-cover w-[88px] h-[88px] rounded-full"
+                    />
+                  ) : (
+                    <div className="flex justify-center items-center w-[88px] h-[88px] text-2xl font-bold text-white rounded-full bg-theme-color-1">
+                      {initials}
+                    </div>
+                  )}
+                </div>
                 <button
                   type="button"
                   onClick={() => setShowPopup(true)}
-                  className="flex gap-1.5 items-center px-3 py-1.5 mt-4 text-sm font-semibold rounded-lg border-2 text-theme-color-1 border-theme-color-1 hover:bg-theme-color-1 hover:text-white"
+                  aria-label="Change photo"
+                  className="flex absolute right-0 bottom-0.5 justify-center items-center w-[30px] h-[30px] text-white rounded-full border-2 border-white bg-theme-color-1"
                 >
-                  <Camera className="w-4 h-4" />
+                  <Camera className="w-3.5 h-3.5" />
+                </button>
+              </div>
+              <div className="flex flex-col flex-1 gap-1.5 items-start min-w-0">
+                <p className="text-lg font-bold text-gray-900 break-words line-clamp-2">{UserName}</p>
+                <span className="inline-flex gap-1 items-center px-2.5 py-0.5 text-xs font-semibold capitalize rounded-full bg-green-50 text-theme-color-1">
+                  <User className="w-3 h-3" />
+                  {userDetails.role || "user"}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setShowPopup(true)}
+                  className="flex gap-1.5 items-center px-3 py-1.5 mt-0.5 text-sm font-semibold bg-white rounded-lg border-[1.5px] text-theme-color-1 border-theme-color-1 hover:bg-green-50"
+                >
+                  <Camera className="w-[15px] h-[15px]" />
                   Change Photo
                 </button>
               </div>
+            </div>
 
-              <div className="p-4 sm:p-6 bg-white rounded-2xl border border-gray-100 shadow-sm lg:col-span-2">
-                <form className="space-y-3.5 sm:space-y-5" onSubmit={handleSubmit}>
-                  <div className="grid grid-cols-1 gap-3.5 sm:gap-5 sm:grid-cols-2">
-                    <div>
-                      <label className="block mb-1 text-sm font-medium text-gray-700">First Name</label>
-                      <Input
-                        type="text"
-                        name="firstName"
-                        id="firstName"
-                        className={inputClass}
-                        placeholder="First Name"
-                        value={formData.firstName || userDetails.firstName}
-                        onChange={handleChange}
-                      />
-                    </div>
-                    <div>
-                      <label className="block mb-1 text-sm font-medium text-gray-700">Last Name</label>
-                      <Input
-                        type="text"
-                        name="lastName"
-                        id="lastName"
-                        className={inputClass}
-                        placeholder="Last Name"
-                        value={formData.lastName || userDetails.lastName}
-                        onChange={handleChange}
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 gap-3.5 sm:gap-5 sm:grid-cols-2">
-                    <div>
-                      <label className="flex gap-1.5 items-center mb-1 text-sm font-medium text-gray-700">
-                        <Phone className="w-3.5 h-3.5 text-gray-400" />
-                        WhatsApp Number
-                      </label>
-                      <Input
-                        type="number"
-                        name="mobile"
-                        id="mobile"
-                        className={disabledInputClass}
-                        placeholder="WhatsApp Number"
-                        value={userDetails.mobile}
-                        disabled
-                      />
-                    </div>
-                    <div>
-                      <label className="flex gap-1.5 items-center mb-1 text-sm font-medium text-gray-700">
-                        <Mail className="w-3.5 h-3.5 text-gray-400" />
-                        Email Address
-                      </label>
-                      <Input
-                        type="email"
-                        name="email"
-                        id="email"
-                        className={disabledInputClass}
-                        placeholder="Email Address"
-                        value={userDetails.email}
-                        disabled
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 gap-3.5 sm:gap-5 sm:grid-cols-2">
-                    <div>
-                      <label className="flex gap-1.5 items-center mb-1 text-sm font-medium text-gray-700">
-                        <Lock className="w-3.5 h-3.5 text-gray-400" />
-                        New Password
-                      </label>
-                      <Input
-                        type="password"
-                        name="password"
-                        id="password"
-                        className={inputClass}
-                        placeholder="Enter Password"
-                        value={formData.password}
-                        onChange={handleChange}
-                      />
-                    </div>
-                    <div>
-                      <label className="block mb-1 text-sm font-medium text-gray-700">Confirm Password</label>
-                      <Input
-                        type="password"
-                        name="confirmPassword"
-                        id="confirmPassword"
-                        className={inputClass}
-                        placeholder="Confirm Password"
-                        value={formData.confirmPassword}
-                        onChange={handleChange}
-                      />
-                      <div className="mt-1 text-xs">
-                        <PasswordMatchMessage password={formData.password} confirmPassword={formData.confirmPassword} />
-                      </div>
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="flex gap-1.5 items-center mb-1 text-sm font-medium text-gray-700">
-                      <MapPin className="w-3.5 h-3.5 text-gray-400" />
-                      Postal Address
-                    </label>
+            <form className="space-y-3 sm:space-y-6" onSubmit={handleSubmit}>
+              <div className="p-3.5 space-y-2.5 bg-white rounded-2xl border border-gray-100 shadow-sm sm:p-6 sm:space-y-4">
+                <SectionTitle icon={UserRound} title="Personal Information" />
+                <div className="grid grid-cols-2 gap-2.5 sm:gap-4">
+                  <div className="flex flex-col justify-end min-w-0">
+                    <FieldLabel icon={UserRound} htmlFor="firstName" required>First Name</FieldLabel>
                     <Input
                       type="text"
-                      name="postalAddress"
-                      id="postal_address"
-                      className={inputClass}
-                      placeholder="Postal Address"
-                      value={formData.postalAddress || userDetails.postalAddress}
+                      name="firstName"
+                      id="firstName"
+                      classes={INPUT_CLASS}
+                      placeholder="First Name"
+                      value={formData.firstName || userDetails.firstName}
                       onChange={handleChange}
                     />
                   </div>
-
-                  <div>
-                    <label className="flex gap-1.5 items-center mb-1 text-sm font-medium text-gray-700">
-                      <Navigation className="w-3.5 h-3.5 text-gray-400" />
-                      Google Maps Link
-                      <span className="font-normal text-gray-400">(optional)</span>
-                    </label>
+                  <div className="flex flex-col justify-end min-w-0">
+                    <FieldLabel icon={UserRound} htmlFor="lastName" required>Last Name</FieldLabel>
                     <Input
                       type="text"
-                      name="mapsUrl"
-                      id="maps_url"
-                      className={inputClass}
-                      placeholder="https://maps.app.goo.gl/..."
-                      value={mapsDraft ?? userDetails.mapsUrl ?? ""}
-                      onChange={(event) => setMapsDraft(event.target.value)}
+                      name="lastName"
+                      id="lastName"
+                      classes={INPUT_CLASS}
+                      placeholder="Last Name"
+                      value={formData.lastName || userDetails.lastName}
+                      onChange={handleChange}
                     />
-                    <p className="mt-1 text-xs text-gray-500">{MAPS_LINK_HELP}</p>
-                    {userDetails.mapsUrl && mapsDraft === null ? (
-                      <MapsLink url={userDetails.mapsUrl} label="Check saved location" className="mt-1" />
-                    ) : null}
                   </div>
+                </div>
 
-                  <ProfileDetailsFields
-                    {...currentProfile}
-                    showLabels
-                    onChange={(patch) => setProfileDraft({ ...currentProfile, ...patch })}
+                <div className="grid grid-cols-2 gap-2.5 sm:gap-4">
+                  <div className="flex flex-col justify-end min-w-0">
+                    <FieldLabel icon={Phone} htmlFor="mobile" required>WhatsApp Number</FieldLabel>
+                    <Input
+                      type="number"
+                      name="mobile"
+                      id="mobile"
+                      classes={DISABLED_CLASS}
+                      placeholder="WhatsApp Number"
+                      value={userDetails.mobile}
+                      disabled
+                    />
+                  </div>
+                  <div className="flex flex-col justify-end min-w-0">
+                    <FieldLabel icon={Mail} htmlFor="email" required>Email Address</FieldLabel>
+                    <Input
+                      type="email"
+                      name="email"
+                      id="email"
+                      classes={DISABLED_CLASS}
+                      placeholder="Email Address"
+                      value={userDetails.email}
+                      disabled
+                    />
+                  </div>
+                </div>
+
+                <ProfileDetailsFields
+                  {...currentProfile}
+                  showLabels
+                  labelIcons
+                  gridClasses="grid grid-cols-2 gap-2.5 sm:gap-4"
+                  labelClasses={LABEL_CLASS}
+                  inputClasses={INPUT_CLASS}
+                  selectClasses={SELECT_CLASS}
+                  onChange={(patch) => setProfileDraft({ ...currentProfile, ...patch })}
+                />
+
+                <div>
+                  <FieldLabel icon={MapPin} htmlFor="postal_address" required>Postal Address</FieldLabel>
+                  <textarea
+                    name="postalAddress"
+                    id="postal_address"
+                    rows={2}
+                    className={TEXTAREA_CLASS}
+                    placeholder="Postal Address"
+                    value={formData.postalAddress || userDetails.postalAddress || ""}
+                    onChange={handleChange}
                   />
+                </div>
 
-                  <Button type="submit" classes="w-full justify-center">
-                    Update Profile
-                  </Button>
-                </form>
+                <div>
+                  <FieldLabel icon={Navigation} htmlFor="maps_url">Google Maps Link (optional)</FieldLabel>
+                  <Input
+                    type="text"
+                    name="mapsUrl"
+                    id="maps_url"
+                    classes={INPUT_CLASS}
+                    placeholder="https://maps.app.goo.gl/..."
+                    value={mapsDraft ?? userDetails.mapsUrl ?? ""}
+                    onChange={(event) => setMapsDraft(event.target.value)}
+                  />
+                  <p className="mt-1 text-xs text-gray-500">{MAPS_LINK_HELP}</p>
+                  {userDetails.mapsUrl && mapsDraft === null ? (
+                    <MapsLink url={userDetails.mapsUrl} label="Check saved location" className="mt-1" />
+                  ) : null}
+                </div>
               </div>
-            </div>
+
+              <div className="p-3.5 space-y-2.5 bg-white rounded-2xl border border-gray-100 shadow-sm sm:p-6 sm:space-y-4">
+                <SectionTitle icon={Lock} title="Account Security" />
+                <div className="grid grid-cols-2 gap-2.5 sm:gap-4">
+                  <div className="flex flex-col justify-end min-w-0">
+                    <FieldLabel icon={Lock} htmlFor="password">New Password</FieldLabel>
+                    <Input
+                      type="password"
+                      name="password"
+                      id="password"
+                      classes={PASSWORD_CLASS}
+                      placeholder="Enter Password"
+                      value={formData.password}
+                      onChange={handleChange}
+                    />
+                  </div>
+                  <div className="flex flex-col justify-end min-w-0">
+                    <FieldLabel icon={Lock} htmlFor="confirmPassword">Confirm Password</FieldLabel>
+                    <Input
+                      type="password"
+                      name="confirmPassword"
+                      id="confirmPassword"
+                      classes={PASSWORD_CLASS}
+                      placeholder="Confirm Password"
+                      value={formData.confirmPassword}
+                      onChange={handleChange}
+                    />
+                  </div>
+                </div>
+                <div className="text-xs">
+                  <PasswordMatchMessage password={formData.password} confirmPassword={formData.confirmPassword} />
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                disabled={isLoading}
+                className="flex gap-2 justify-center items-center py-3.5 w-full text-base font-semibold text-white bg-gradient-to-r rounded-xl shadow-[0_6px_14px_rgba(44,122,75,0.3)] from-[#3C9B62] via-theme-color-1 to-[#1F5E39] hover:opacity-95 disabled:opacity-70"
+              >
+                <CircleCheck className="w-5 h-5" />
+                {isLoading ? "Updating..." : "Update Profile"}
+              </button>
+            </form>
 
             {userDetails.role !== "admin" && (
               <div className="p-4 sm:p-6 space-y-3 bg-white rounded-2xl border border-red-100 shadow-sm">
