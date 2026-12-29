@@ -4,11 +4,12 @@ import { toast } from "sonner";
 import DashboardLayoutComponent from "../../../components/common/Dashboard/Dashboard";
 import { FileUpload } from "../../../components";
 import { VegNonVegIcon } from "../../../components/common/VegNonVegIcon/VegNonVegIcon";
-import { useAddMeal } from "./useAddMeal";
+import { useAddMeal, useMenuActions, useMenuPhotos, usePublishedMenus } from "./useAddMeal";
+import { PublishedMenus } from "./PublishedMenus";
 import { useMealLibrary } from "../Meal-Library/useMealLibrary";
 import { MealItemForm, emptyMealItemForm } from "../Meal-Library/MealItemForm";
 import { failureText, uploadAdminImage } from "../../../utils/imageUpload";
-import { ArrowLeft, ArrowRight, Check, Search, Plus, X, BookOpen } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Search, Plus, X, BookOpen, Pencil } from "lucide-react";
 
 const STEPS = [
   { key: 1, label: "Upload Menu" },
@@ -27,6 +28,32 @@ const getCurrentDate = () => {
   const day = String(d.getDate()).padStart(2, "0");
   return `${y}-${m}-${day}`;
 };
+
+const shiftDate = (key, days) => {
+  const [y, m, d] = key.split("-").map(Number);
+  const next = new Date(y, m - 1, d + days);
+  return `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, "0")}-${String(next.getDate()).padStart(2, "0")}`;
+};
+
+const formFromPublishedItem = (item) => ({
+  ...emptyMealItemForm(),
+  name: item.name || "",
+  category: item.category || "",
+  dietType: String(item.type || "").toLowerCase().includes("non") ? "non-veg" : "veg",
+  servingSize: item.weight || "",
+  description: item.description || "",
+  imageUrl: item.imageUrl || "",
+  nutrition: {
+    kcal: item.nutrition?.kcal ?? "",
+    protein: item.nutrition?.protein ?? "",
+    carbs: item.nutrition?.carbs ?? "",
+    fat: item.nutrition?.fat ?? "",
+  },
+  tags: item.tags || [],
+  cuisines: item.cuisines || [],
+  cookingStyles: item.cookingStyles || [],
+  dishTypes: item.dishTypes || [],
+});
 
 const formatDisplayDate = (value) =>
   value ? new Date(`${value}T00:00:00`).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "";
@@ -75,6 +102,74 @@ const AddMeal = () => {
   const [librarySearch, setLibrarySearch] = useState("");
   const [isSavingLibrary, setIsSavingLibrary] = useState(false);
   const [published, setPublished] = useState(false);
+  const [editing, setEditing] = useState(null);
+  const [isMenuBusy, setIsMenuBusy] = useState(false);
+
+  const today = getCurrentDate();
+  const { data: publishedMenus = [], isLoading: isLoadingMenus } = usePublishedMenus(shiftDate(today, -3), shiftDate(today, 14));
+  const { data: existingPhotos = [] } = useMenuPhotos(date);
+  const { deleteMenu, deletePhoto, refresh: refreshMenus } = useMenuActions();
+  const existingMenu = publishedMenus.find((day) => day.date === date)?.[mealType] || null;
+  const isEditingCurrent = Boolean(editing && editing.date === date && editing.mealType === mealType);
+
+  const changeDate = (value) => {
+    setDate(value);
+    setEditing(null);
+  };
+
+  const changeMealType = (value) => {
+    setMealType(value);
+    setEditing(null);
+  };
+
+  const editPublished = (day, slot) => {
+    const menu = day[slot];
+    if (!menu) return;
+    const items = menu.items.map((item) => {
+      const name = String(item.name || "").trim().toLowerCase();
+      const libItem = libraryItems.find((entry) => entry.name.trim().toLowerCase() === name);
+      return libItem
+        ? { libraryId: libItem._id, imageFile: null, form: buildFormFromLibraryItem(libItem) }
+        : { libraryId: null, imageFile: null, form: formFromPublishedItem(item) };
+    });
+    setDate(day.date);
+    setMealType(slot);
+    setDayItems(items);
+    setReferenceImages([]);
+    setSelectedIndex(0);
+    setPublished(false);
+    setEditing({ date: day.date, mealType: slot });
+    setStep(2);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const deletePublished = async (dateKey, slot) => {
+    const confirmText = `Delete the ${slot} menu for ${formatDisplayDate(dateKey)}? Customers will stop seeing these dishes. The day's photos stay until you remove them.`;
+    if (!window.confirm(confirmText)) return;
+    try {
+      setIsMenuBusy(true);
+      await deleteMenu(dateKey, slot);
+      toast.success(`${slot === "lunch" ? "Lunch" : "Dinner"} menu deleted.`);
+      if (editing && editing.date === dateKey && editing.mealType === slot) setEditing(null);
+    } catch (err) {
+      toast.error(failureText(err, "Could not delete the menu."));
+    } finally {
+      setIsMenuBusy(false);
+    }
+  };
+
+  const removeExistingPhoto = async (url) => {
+    if (!window.confirm("Remove this photo from the menu? Customers will stop seeing it.")) return;
+    try {
+      setIsMenuBusy(true);
+      await deletePhoto(date, url);
+      toast.success("Photo removed.");
+    } catch (err) {
+      toast.error(failureText(err, "Could not remove the photo."));
+    } finally {
+      setIsMenuBusy(false);
+    }
+  };
 
   const librarySuggestions = useMemo(() => {
     const q = librarySearch.trim().toLowerCase();
@@ -179,8 +274,10 @@ const AddMeal = () => {
         }))
       );
       await publishMenu({ date, mealType, items, referenceImages });
-      toast.success("Menu published for customers.");
+      toast.success(isEditingCurrent || existingMenu ? "Menu updated for customers." : "Menu published for customers.");
       setPublished(true);
+      setEditing(null);
+      refreshMenus(date);
     } catch (err) {
       console.error("Error publishing menu:", err);
       toast.error(failureText(err, "Failed to publish menu."));
@@ -189,6 +286,7 @@ const AddMeal = () => {
 
   const handleStartNew = () => {
     setStep(1);
+    setEditing(null);
     setDayItems([]);
     setReferenceImages([]);
     setSelectedIndex(0);
@@ -216,6 +314,31 @@ const AddMeal = () => {
             </button>
           </div>
 
+          <PublishedMenus
+            menus={publishedMenus}
+            isLoading={isLoadingMenus}
+            editing={editing}
+            busy={isMenuBusy}
+            onEdit={editPublished}
+            onDelete={deletePublished}
+          />
+
+          {isEditingCurrent && (
+            <div className="flex flex-wrap gap-3 justify-between items-center p-4 bg-amber-50 rounded-2xl border border-amber-200">
+              <p className="flex gap-2 items-center text-sm text-amber-900">
+                <Pencil className="w-4 h-4" />
+                Editing the published {mealType} menu for <b>{formatDisplayDate(date)}</b>. Publishing replaces it for customers.
+              </p>
+              <button
+                type="button"
+                onClick={handleStartNew}
+                className="px-3 py-1.5 text-xs font-semibold text-amber-900 bg-white rounded-lg border border-amber-300 hover:bg-amber-100"
+              >
+                Cancel editing
+              </button>
+            </div>
+          )}
+
           <div className="flex overflow-x-auto gap-2 p-4 bg-white rounded-2xl border border-gray-100 shadow-sm">
             {STEPS.map((s) => (
               <div key={s.key} className="flex flex-1 gap-2 items-center min-w-[140px]">
@@ -234,11 +357,11 @@ const AddMeal = () => {
           <div className="grid grid-cols-1 gap-3 p-4 bg-white rounded-2xl border border-gray-100 shadow-sm sm:grid-cols-2">
             <div>
               <label className="block mb-1 text-xs font-medium text-gray-500">Date</label>
-              <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className={fieldClass} />
+              <input type="date" value={date} onChange={(e) => changeDate(e.target.value)} className={fieldClass} />
             </div>
             <div>
               <label className="block mb-1 text-xs font-medium text-gray-500">Meal Type</label>
-              <select value={mealType} onChange={(e) => setMealType(e.target.value)} className={fieldClass}>
+              <select value={mealType} onChange={(e) => changeMealType(e.target.value)} className={fieldClass}>
                 <option value="lunch">Lunch</option>
                 <option value="dinner">Dinner</option>
               </select>
@@ -252,6 +375,44 @@ const AddMeal = () => {
                   Upload a photo of today's menu. Customers see it on the Food Menu page, together with the item names,
                   serving sizes and descriptions you add in later steps.
                 </p>
+                {existingMenu && !isEditingCurrent && (
+                  <div className="flex flex-wrap gap-3 justify-between items-center p-3 bg-amber-50 rounded-lg border border-amber-100">
+                    <p className="text-sm text-amber-800">
+                      A {mealType} menu with {existingMenu.items.length} {existingMenu.items.length === 1 ? "dish" : "dishes"} is already
+                      published for this date. Publishing again replaces it.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => editPublished(publishedMenus.find((day) => day.date === date), mealType)}
+                      className="flex gap-1 items-center px-3 py-1.5 text-xs font-semibold text-amber-900 bg-white rounded-lg border border-amber-300 hover:bg-amber-100"
+                    >
+                      <Pencil className="w-3 h-3" />
+                      Edit it instead
+                    </button>
+                  </div>
+                )}
+                {existingPhotos.length > 0 && (
+                  <div>
+                    <p className="mb-2 text-xs font-medium text-gray-500">Photos already published for {formatDisplayDate(date)}</p>
+                    <div className="flex flex-wrap gap-3">
+                      {existingPhotos.map((url) => (
+                        <div key={url} className="relative w-24 h-24">
+                          <img src={url} alt="Published menu" className="object-cover w-24 h-24 rounded-lg border border-gray-200" />
+                          <button
+                            type="button"
+                            onClick={() => removeExistingPhoto(url)}
+                            disabled={isMenuBusy}
+                            aria-label="Remove photo"
+                            className="flex absolute -top-2 -right-2 justify-center items-center w-6 h-6 text-white bg-gray-800 rounded-full hover:bg-red-600 disabled:opacity-50"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                    <p className="mt-2 text-xs text-gray-400">New photos you add below are added to these.</p>
+                  </div>
+                )}
                 <FileUpload
                   onFileChange={(files) => setReferenceImages(Array.isArray(files) ? files : files ? [files] : [])}
                   multiple
