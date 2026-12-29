@@ -168,6 +168,8 @@ const AddMeal = () => {
             carbs: Number(d.form.nutrition.carbs) || 0,
             fat: Number(d.form.nutrition.fat) || 0,
           },
+          tags: d.form.tags || [],
+          category: d.form.category || "",
         }))
       );
       await publishMenu({ date, mealType, items, referenceImages });
@@ -509,7 +511,7 @@ const AddMeal = () => {
                   </div>
                   <p className="p-3 text-xs text-amber-700 bg-amber-50 rounded-lg border border-amber-100">
                     Publishing uploads your reference photo(s) and shows this item list to customers on the Food Menu
-                    page: name, veg or non-veg, serving size, description and nutrition. Item-level prices and
+                    page: name, category, veg or non-veg, serving size, description, nutrition and tags. Item-level prices and
                     customization stay private.
                   </p>
                   <div className="flex justify-between">

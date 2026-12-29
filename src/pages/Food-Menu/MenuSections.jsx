@@ -120,6 +120,36 @@ const NUTRITION_PARTS = [
   { key: "fat", unit: "g fat" },
 ];
 
+const HEX_COLOR = /^#[0-9a-f]{6}$/i;
+
+const TagPills = ({ tags, category, categoryColor }) => {
+  const visible = (tags || []).map((tag) => String(tag).trim()).filter(Boolean);
+  const label = typeof category === "string" ? category.trim() : "";
+  if (visible.length === 0 && !label) return null;
+  const tint = categoryColor && HEX_COLOR.test(categoryColor) ? categoryColor : null;
+  const spoken = [label ? `Category: ${label}` : "", visible.length > 0 ? `Tags: ${visible.join(", ")}` : ""].filter(Boolean);
+  return (
+    <div className="flex flex-wrap gap-1 mt-1.5" aria-label={spoken.join(". ")}>
+      {label ? (
+        <span
+          className="px-[7px] py-0.5 text-[11px] font-bold leading-4 text-gray-700 bg-gray-100 rounded-lg border border-gray-200"
+          style={tint ? { color: tint, backgroundColor: `${tint}1A`, borderColor: `${tint}40` } : undefined}
+        >
+          {label}
+        </span>
+      ) : null}
+      {visible.map((tag) => (
+        <span
+          key={tag}
+          className="px-[7px] py-0.5 text-[11px] font-semibold leading-4 text-[#2c7a4b] rounded-lg border border-[#e3eae6] bg-[#eef3ef]"
+        >
+          {tag}
+        </span>
+      ))}
+    </div>
+  );
+};
+
 const NutritionPills = ({ nutrition }) => {
   const parts = NUTRITION_PARTS.flatMap(({ key, unit }) => {
     const value = Number(nutrition?.[key]);
@@ -163,6 +193,7 @@ export const DishCard = ({ item, onOpenImage }) => {
       <div className="flex-1 min-w-0">
         <p className="text-[15px] font-semibold text-gray-900">{item.name}</p>
         {description ? <p className="mt-0.5 text-[14px] leading-5 text-gray-600">{description}</p> : null}
+        <TagPills tags={item.tags} category={item.category} categoryColor={item.categoryColor} />
         <NutritionPills nutrition={item.nutrition} />
       </div>
       {weight ? (
