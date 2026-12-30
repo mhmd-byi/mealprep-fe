@@ -106,7 +106,9 @@ export const AuditLogTable = ({ logs, isLoading, scopeLabel, showCustomer = fals
                     )}
                   </td>
                 )}
-                <td className="px-4 py-4 text-sm text-left text-gray-700 whitespace-nowrap">{log.adminName}</td>
+                <td className="px-4 py-4 text-sm text-left text-gray-700 whitespace-nowrap">
+                  {log.actor === "customer" ? <span className="italic text-gray-500">Customer (self)</span> : log.adminName}
+                </td>
                 <td className="px-4 py-4 text-sm text-left whitespace-nowrap">
                   <span className={`px-2 py-1 rounded-full text-xs font-semibold ${getActionBadgeStyle(log.action)}`}>
                     {actionLabel(log.action)}
