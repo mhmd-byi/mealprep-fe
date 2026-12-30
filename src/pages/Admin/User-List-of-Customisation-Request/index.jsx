@@ -174,7 +174,7 @@ export const UserListWithCustomisationRequest = () => {
   return (
     <DashboardLayoutComponent>
       <div className="flex flex-col justify-center items-center p-4 sm:p-6 md:p-8 w-full h-full">
-        <div className="w-full max-w-7xl mx-auto">
+        <div className="w-full mx-auto">
           <div className="bg-white rounded-lg overflow-hidden shadow-md">
             <div className="p-4 md:p-6">
               <h2 className="text-xl md:text-2xl font-bold mb-4 text-center">

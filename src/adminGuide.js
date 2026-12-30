@@ -77,7 +77,7 @@ export const GUIDE_GROUPS = [
       },
       {
         path: "/dashboard/labels",
-        summary: "The sticker for every lunch or dinner box, shown exactly as it will print. Print straight to the label printer, or export to Excel for OpenLabel+.",
+        summary: "The sticker for every lunch or dinner box, shown exactly as it will print. Edit any label first if needed, then print straight to the label printer or export to Excel for OpenLabel+.",
         howItWorks: [
           {
             title: "What's on a label",

@@ -222,13 +222,13 @@ export const Labels = () => {
     <DashboardLayoutComponent>
       <LabelStyles design={design} scope={SCOPE} />
       <div className="p-4 w-full text-left sm:p-6 md:p-8">
-        <div className="mx-auto space-y-5 w-full max-w-7xl">
+        <div className="mx-auto space-y-5 w-full">
           <div className="flex flex-wrap gap-3 justify-between items-start">
             <div>
               <h2 className="text-2xl font-bold text-gray-900">Labels</h2>
               <p className="text-sm text-gray-500">
-                The sticker for every lunch or dinner box, shown exactly as it will print. Print straight to the label printer, or export
-                to Excel for OpenLabel+.
+                The sticker for every lunch or dinner box, shown exactly as it will print. Press Edit on a label to change it, then print
+                straight to the label printer or export to Excel for OpenLabel+.
               </p>
             </div>
             <button type="button" data-tour="lbl-design" onClick={() => setShowDesign(true)} className={outlineButton}>
@@ -348,7 +348,7 @@ export const Labels = () => {
             </div>
           ) : (
             <div data-tour="lbl-grid" className="grid grid-cols-1 gap-4 sm:grid-cols-[repeat(auto-fill,minmax(360px,1fr))]">
-              {visible.map((entry) => {
+              {visible.map((entry, position) => {
                 const isSelected = selected.has(entry.key);
                 return (
                   <div
@@ -368,6 +368,7 @@ export const Labels = () => {
                       <div className="flex flex-shrink-0 gap-1">
                         <button
                           type="button"
+                          data-tour={position === 0 ? "lbl-edit" : undefined}
                           onClick={() => setEditing(entry)}
                           className="flex gap-1.5 items-center px-2.5 py-1.5 text-xs font-semibold text-gray-600 rounded-lg hover:bg-gray-100"
                         >

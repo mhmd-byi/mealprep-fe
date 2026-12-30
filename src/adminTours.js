@@ -176,6 +176,7 @@ export const TOURS = {
         body: "Each card is one box. Tick it to include it in Print ticked, or press Print on the card to print just that one. A long name or address shrinks by itself to fit.",
       },
       {
+        target: '[data-tour="lbl-edit"]',
         title: "Editing a label",
         body: "Press Edit on a card to change what that label says. The customer's own profile never changes.",
         points: [
