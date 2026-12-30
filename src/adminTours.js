@@ -285,6 +285,101 @@ export const TOURS = {
     ],
     { waitFor: '[data-tour="inv-tabs"]' }
   ),
+  referrals: tour(
+    "referrals",
+    "Referrals & Wallet tour",
+    "/dashboard/referrals",
+    "How customers earn and spend wallet credit, setting the rewards, and paying credit out as money.",
+    [
+      {
+        title: "Referrals & Wallet",
+        body: "Your customers can invite friends with their own code. When a friend pays for their first plan, both of them get credit in their wallet. Credit is not cash: it can only pay for meal plans, like a Mealprep gift card.",
+      },
+      {
+        target: '[data-tour="ref-how"]',
+        title: "How a referral works",
+        body: "Four steps, using the amounts you set.",
+        points: [
+          "Priya shares her code, for example PRIYAK7M, from Wallet & Referrals.",
+          "Her friend Rahul, who has never bought a plan, signs up and enters it.",
+          "Rahul pays for a plan with enough meals. Signing up alone earns nothing.",
+          "Priya gets the inviter's reward and Rahul the welcome credit. They use it on their next plans by switching on Use wallet balance at checkout.",
+        ],
+      },
+      {
+        target: '[data-tour="ref-tiles"]',
+        title: "The numbers",
+        body: "A quick health check of the programme.",
+        points: [
+          "Unused credit: what all customers could still spend. Think of it as gift cards you have given out.",
+          "Given, used and paid out this month: credit that came in, credit spent on plans, and credit you paid as money.",
+          "Referrals: friends who earned a reward, still waiting, or reversed after a refund.",
+        ],
+      },
+      {
+        target: '[data-tour="ref-switch"]',
+        title: "Switch it on",
+        body: "Nothing works until this is on: codes can't be used and nobody earns credit. Switching it off later stops new rewards straight away, but customers keep the credit they already have and can still spend it.",
+      },
+      {
+        target: '[data-tour="ref-settings"]',
+        title: "Your rules",
+        body: "Change any number, then press Save settings. New rules apply to rewards given from then on.",
+        points: [
+          "Reward for the person who invites: the thank-you for the existing customer.",
+          "Welcome credit for the friend: a gift for the new customer.",
+          "Minimum meals: the friend's first plan must have at least this many meals. 6 or more leaves out the Trial plan.",
+          "Rewards per customer each month: stops one person earning too much. 0 means no limit.",
+        ],
+      },
+      {
+        target: '[data-tour="ref-balances"]',
+        title: "Customers with wallet credit",
+        body: "Everyone holding credit they haven't spent, biggest balance first, with what they earned by inviting, what they used and when they last used it.",
+        points: [
+          "No active plan and Never used credit show the people who invite friends but don't order themselves.",
+          "Press Pay out next to a name to pay their credit as money.",
+        ],
+      },
+      {
+        title: "Paying credit out as money",
+        body: "For customers who would rather have cash than credit.",
+        points: [
+          "Only admins can pay out. Customers can't ask for it in the app and never see a Pay out button.",
+          "Call or WhatsApp the customer and agree the amount, then send the money by UPI, bank transfer or cash.",
+          "Press Pay out and enter the amount (all or part), how you paid, the reference and a reason. Then press Record payout.",
+          "Their wallet goes down and the payment is added to Expenses under Referral Payouts. The customer isn't notified and only sees a lower balance.",
+          "You can't pay out more than they have. Anything you don't pay out stays in the wallet.",
+        ],
+      },
+      {
+        target: '[data-tour="ref-payouts"]',
+        title: "Recent payouts",
+        body: "Every payout with its date, amount, method, reference, reason and who recorded it. Only admins see this. If one was recorded by mistake, press Undo and give a reason: the credit goes back, the expense is deleted, and the payout stays here marked Undone.",
+      },
+      {
+        target: '[data-tour="ref-table"]',
+        title: "Every referral",
+        body: "Who invited whom, with the code used.",
+        points: [
+          "Waiting: the friend hasn't paid for a qualifying plan yet.",
+          "Rewarded: both got their credit.",
+          "Reversed: the friend's first plan was refunded, so both credits were taken back automatically.",
+        ],
+      },
+      {
+        title: "Good to know",
+        body: "A few things that come up.",
+        points: [
+          "To add or remove credit for one customer, for example after a late delivery, open their popup in All Registered Users. The customer sees the reason you give, and the change is saved in the Audit Log.",
+          "Every payout and undo is saved in the Audit Log with who did it, why, and the wallet balance before and after.",
+          "Use Pay out only when you really hand over money, so Expenses stay right.",
+          "If you pay out a reward and the friend's plan is refunded later, the customer's balance drops below zero and their next credit fills the gap. To be safe, wait until the friend has had a few meals.",
+        ],
+      },
+    ],
+    { waitFor: '[data-tour="ref-settings"]' }
+  ),
   notifications: tour(
     "notifications",
     "Notifications tour",

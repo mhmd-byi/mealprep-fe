@@ -2,12 +2,12 @@ import { useEffect, useState } from "react";
 import axios from "axios";
 import { toast } from "sonner";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Gift, Settings, Users, WalletMinimal } from "lucide-react";
+import { Gift, Settings, Share2, ShoppingBag, UserPlus, Users, WalletMinimal } from "lucide-react";
 import DashboardLayoutComponent from "../../../components/common/Dashboard/Dashboard";
 import { formatINR } from "../../../wallet";
-
-const api = (path) => `${process.env.REACT_APP_API_URL}${path}`;
-const authHeaders = () => ({ headers: { Authorization: `Bearer ${sessionStorage.getItem("token")}` } });
+import { BalancesCard } from "./BalancesCard";
+import { PayoutsCard } from "./PayoutsCard";
+import { api, authHeaders, fieldClass, formatDate } from "./referralsShared";
 
 const STATUS_TABS = [
   { key: "", label: "All" },
@@ -24,10 +24,46 @@ const STATUS_STYLES = {
 
 const STATUS_LABELS = { joined: "Waiting", rewarded: "Rewarded", reversed: "Reversed" };
 
-const fieldClass =
-  "block w-full h-[42px] rounded-lg border-0 px-3.5 text-sm text-gray-900 bg-white shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-theme-color-1";
-
-const formatDate = (value) => (value ? new Date(value).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "—");
+const HowItWorks = ({ settings }) => {
+  const steps = [
+    { icon: Share2, title: "Share", body: "A customer shares their own code from Wallet & Referrals in the app or on the website." },
+    { icon: UserPlus, title: "Join", body: "A friend who has never bought a plan signs up and enters that code." },
+    { icon: ShoppingBag, title: "First plan", body: `The friend pays for a plan with ${settings.minMeals} or more meals. Signing up alone earns nothing.` },
+    {
+      icon: Gift,
+      title: "Both get credit",
+      body: `${formatINR(settings.referrerReward)} goes to the customer who invited, ${formatINR(settings.refereeReward)} to the friend, to spend on their next plans.`,
+    },
+  ];
+  return (
+    <div data-tour="ref-how" className="p-5 bg-white rounded-2xl border border-gray-100 shadow-sm">
+      <div className="flex flex-wrap gap-2 justify-between items-center mb-4">
+        <h3 className="text-lg font-bold text-gray-900">How it works</h3>
+        {!settings.enabled && (
+          <span className="px-2.5 py-1 text-xs font-semibold text-amber-800 bg-amber-50 rounded-full">The programme is off, so nothing below happens yet</span>
+        )}
+      </div>
+      <ol className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {steps.map((step, index) => (
+          <li key={step.title} className="flex gap-3 p-3 bg-green-50 rounded-xl border border-green-100">
+            <span className="flex flex-shrink-0 justify-center items-center w-9 h-9 bg-white rounded-full text-theme-color-1">
+              <step.icon className="w-4 h-4" />
+            </span>
+            <span>
+              <span className="block text-sm font-semibold text-gray-900">
+                {index + 1}. {step.title}
+              </span>
+              <span className="block text-xs text-gray-600">{step.body}</span>
+            </span>
+          </li>
+        ))}
+      </ol>
+      <p className="mt-3 text-xs text-gray-500">
+        Wallet credit is not cash: it only pays for meal plans. If a customer would rather have money, contact them, pay them, and record it with Pay out below. Only admins can pay out, and customers never see payouts.
+      </p>
+    </div>
+  );
+};
 
 const Tile = ({ label, value, hint }) => (
   <div className="p-4 bg-white rounded-2xl border border-gray-100 shadow-sm">
@@ -71,14 +107,14 @@ const SettingsForm = ({ settings }) => {
   };
 
   return (
-    <form onSubmit={save} className="p-5 space-y-4 bg-white rounded-2xl border border-gray-100 shadow-sm">
+    <form onSubmit={save} data-tour="ref-settings" className="p-5 space-y-4 bg-white rounded-2xl border border-gray-100 shadow-sm">
       <div className="flex gap-2.5 items-center">
         <span className="flex justify-center items-center w-8 h-8 rounded-full bg-green-50 text-theme-color-1">
           <Settings className="w-4 h-4" />
         </span>
         <h3 className="text-lg font-bold text-gray-900">Programme settings</h3>
       </div>
-      <label className="flex gap-3 items-center p-3 bg-green-50 rounded-xl border border-green-100 cursor-pointer">
+      <label data-tour="ref-switch" className="flex gap-3 items-center p-3 bg-green-50 rounded-xl border border-green-100 cursor-pointer">
         <input
           type="checkbox"
           checked={Boolean(form.enabled)}
@@ -94,10 +130,12 @@ const SettingsForm = ({ settings }) => {
         <label className="block">
           <span className="block mb-1 text-sm font-medium text-gray-700">Reward for the person who invites (₹)</span>
           <input type="number" min="0" step="1" value={form.referrerReward} onChange={set("referrerReward")} className={fieldClass} />
+          <span className="block mt-1 text-xs text-gray-400">The thank-you for the existing customer who shared their code.</span>
         </label>
         <label className="block">
           <span className="block mb-1 text-sm font-medium text-gray-700">Welcome credit for the friend (₹)</span>
           <input type="number" min="0" step="1" value={form.refereeReward} onChange={set("refereeReward")} className={fieldClass} />
+          <span className="block mt-1 text-xs text-gray-400">A welcome gift for the new customer who joined with the code.</span>
         </label>
         <label className="block">
           <span className="block mb-1 text-sm font-medium text-gray-700">Minimum meals in the friend's first plan</span>
@@ -148,15 +186,18 @@ const ManageReferrals = () => {
           <div>
             <h2 className="text-2xl font-bold text-gray-900">Referrals &amp; Wallet</h2>
             <p className="text-sm text-gray-500">
-              Customers share their code, friends join with it, and both get wallet credit they can use on plans. Adjust a single customer's
-              wallet from their popup in All Registered Users.
+              Customers invite friends with their own code, and both earn wallet credit to spend on plans. Here you set the rewards, see who
+              holds credit, and pay credit out as money. To add or remove credit for one customer, open their popup in All Registered Users.
             </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {settingsQuery.data && <HowItWorks settings={settingsQuery.data} />}
+
+          <div data-tour="ref-tiles" className="grid grid-cols-2 gap-3 lg:grid-cols-5">
             <Tile label="Unused credit with customers" value={summary ? formatINR(summary.outstanding) : "—"} hint="What customers can still spend" />
             <Tile label="Credit given this month" value={summary ? formatINR(summary.issuedThisMonth) : "—"} hint="Referrals and manual credit" />
             <Tile label="Credit used this month" value={summary ? formatINR(summary.usedThisMonth) : "—"} hint="Taken off plan payments" />
+            <Tile label="Paid out this month" value={summary ? formatINR(summary.paidOutThisMonth) : "—"} hint="Credit paid to customers as money" />
             <Tile
               label="Referrals"
               value={summary ? summary.referrals.rewarded : "—"}
@@ -166,13 +207,23 @@ const ManageReferrals = () => {
 
           {settingsQuery.data ? <SettingsForm settings={settingsQuery.data} /> : <p className="text-sm text-gray-500">Loading settings...</p>}
 
-          <div className="p-5 space-y-4 bg-white rounded-2xl border border-gray-100 shadow-sm">
-            <div className="flex flex-wrap gap-3 justify-between items-center">
-              <div className="flex gap-2.5 items-center">
-                <span className="flex justify-center items-center w-8 h-8 rounded-full bg-green-50 text-theme-color-1">
+          <BalancesCard />
+
+          <PayoutsCard />
+
+          <div data-tour="ref-table" className="p-5 space-y-4 bg-white rounded-2xl border border-gray-100 shadow-sm">
+            <div className="flex flex-wrap gap-3 justify-between items-start">
+              <div className="flex flex-1 gap-2.5 items-start min-w-[260px]">
+                <span className="flex flex-shrink-0 justify-center items-center w-8 h-8 rounded-full bg-green-50 text-theme-color-1">
                   <Users className="w-4 h-4" />
                 </span>
-                <h3 className="text-lg font-bold text-gray-900">Referrals</h3>
+                <div>
+                  <h3 className="text-lg font-bold text-gray-900">Referrals</h3>
+                  <p className="text-xs text-gray-500">
+                    Waiting: the friend hasn't paid for a qualifying plan yet. Rewarded: both got their credit. Reversed: the friend's first plan
+                    was refunded, so the credit was taken back.
+                  </p>
+                </div>
               </div>
               <div className="flex flex-wrap gap-2">
                 {STATUS_TABS.map((tab) => (
@@ -206,7 +257,7 @@ const ManageReferrals = () => {
                       <th className="py-2 pr-4">Friend</th>
                       <th className="py-2 pr-4">Code</th>
                       <th className="py-2 pr-4">Status</th>
-                      <th className="py-2 pr-4 text-right">Credit given</th>
+                      <th className="py-2 pr-4 text-right">Credit given (inviter + friend)</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-100">

@@ -27,6 +27,9 @@ const ACTION_OPTIONS = [
   { value: "update", label: "Update" },
   { value: "cancel", label: "Cancel" },
   { value: "delete_account", label: "Account deleted" },
+  { value: "wallet_payout", label: "Wallet payout" },
+  { value: "wallet_payout_undo", label: "Payout undone" },
+  { value: "wallet_adjust", label: "Wallet credit changed" },
 ];
 
 export const AuditLog = () => {
@@ -94,7 +97,7 @@ export const AuditLog = () => {
             </div>
             <div>
               <h2 className="text-2xl font-bold text-gray-900">Audit Log</h2>
-              <p className="text-sm text-gray-500">Every admin change to a customer's subscription, across everyone, for a chosen period.</p>
+              <p className="text-sm text-gray-500">Every admin change to a customer's subscription or wallet, every wallet payout and every account deletion, for a chosen period.</p>
             </div>
           </div>
 

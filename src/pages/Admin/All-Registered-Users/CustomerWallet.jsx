@@ -2,8 +2,9 @@ import { useState } from "react";
 import axios from "axios";
 import { toast } from "sonner";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { WalletMinimal } from "lucide-react";
+import { Banknote, WalletMinimal } from "lucide-react";
 import { formatINR } from "../../../wallet";
+import { PayoutPopup } from "../Referrals/PayoutPopup";
 
 const api = (path) => `${process.env.REACT_APP_API_URL}${path}`;
 const authHeaders = () => ({ headers: { Authorization: `Bearer ${sessionStorage.getItem("token")}` } });
@@ -15,6 +16,7 @@ const KIND_LABELS = {
   refund: "Returned after refund",
   admin_adjust: "Adjusted by admin",
   reversal: "Referral reversed",
+  payout: "Paid out as money",
 };
 
 const formatDate = (value) => (value ? new Date(value).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "");
@@ -29,6 +31,7 @@ export const CustomerWallet = ({ userId }) => {
   const [reason, setReason] = useState("");
   const [showAll, setShowAll] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [showPayout, setShowPayout] = useState(false);
 
   const { data, isLoading, isError } = useQuery({
     queryKey: ["admin-wallet", userId],
@@ -55,6 +58,7 @@ export const CustomerWallet = ({ userId }) => {
       setReason("");
       queryClient.invalidateQueries({ queryKey: ["admin-wallet", userId] });
       queryClient.invalidateQueries({ queryKey: ["wallet-summary"] });
+      queryClient.invalidateQueries({ queryKey: ["wallet-balances"] });
     } catch (error) {
       toast.error(error.response?.data?.message || "Could not update the wallet.");
     } finally {
@@ -69,8 +73,22 @@ export const CustomerWallet = ({ userId }) => {
 
   return (
     <section>
-      <p className="text-base font-bold text-gray-900">Wallet &amp; Referrals</p>
-      <p className="mb-3 text-xs text-gray-500">Credit the customer can use on plan payments.</p>
+      <div className="flex flex-wrap gap-2 justify-between items-start mb-3">
+        <div>
+          <p className="text-base font-bold text-gray-900">Wallet &amp; Referrals</p>
+          <p className="text-xs text-gray-500">Credit the customer can use on plan payments. It is not cash.</p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setShowPayout(true)}
+          disabled={!(data.available > 0)}
+          title={data.available > 0 ? "Pay this credit to the customer as money" : "There is no credit to pay out"}
+          className="inline-flex gap-1.5 items-center px-3 py-1.5 text-xs font-semibold rounded-lg ring-1 ring-inset ring-theme-color-1 text-theme-color-1 hover:bg-theme-color-1 hover:text-white disabled:opacity-40 disabled:pointer-events-none"
+        >
+          <Banknote className="w-3.5 h-3.5" />
+          Pay out
+        </button>
+      </div>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <div className="p-3 bg-green-50 rounded-xl border border-green-100">
           <p className="text-xs text-gray-500">Balance</p>
@@ -119,6 +137,10 @@ export const CustomerWallet = ({ userId }) => {
           <WalletMinimal className="w-4 h-4 text-theme-color-1" />
           <p className="text-sm font-semibold text-gray-900">Adjust balance</p>
         </div>
+        <p className="text-xs text-gray-500">
+          Add credit as a goodwill gesture, or remove credit to fix a mistake. The customer sees the reason, and the change is saved in the
+          Audit Log. Paying the customer money instead? Use Pay out above: only admins see payouts.
+        </p>
         <div className="flex flex-wrap gap-2">
           {[
             { key: "add", label: "Add credit" },
@@ -151,6 +173,14 @@ export const CustomerWallet = ({ userId }) => {
           </button>
         </div>
       </form>
+
+      {showPayout && (
+        <PayoutPopup
+          customer={{ _id: userId, name: data.name || "This customer", mobile: "" }}
+          available={data.available}
+          onClose={() => setShowPayout(false)}
+        />
+      )}
     </section>
   );
 };

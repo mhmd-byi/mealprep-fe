@@ -37,8 +37,12 @@ export const GOOD_TO_KNOW = [
     body: "After the 10:45 AM lunch and 4:45 PM dinner deliveries, Inventory takes out each dish's ingredients using its recipe for every customer's carb type. A dish with no recipe takes nothing out and is flagged under Meal usage.",
   },
   {
+    title: "Wallet credit is not cash",
+    body: "Credit in a customer's wallet can only pay for meal plans. If someone would rather have money, for example a person who invites many friends but never orders, contact them, pay them, and record it with Pay out in Referrals & Wallet. Only admins can do this and only admins see it: the customer isn't notified and only sees a lower balance. Every payout is saved in the Audit Log.",
+  },
+  {
     title: "Nothing is silently changed",
-    body: "Changes to a customer's subscription go to the Audit Log, and changes to plans, products, categories, delivery slots and carb types go to the Catalogue Log. Neither log can be edited.",
+    body: "Changes to a customer's subscription or wallet, wallet payouts and account deletions go to the Audit Log, and changes to plans, products, categories, delivery slots and carb types go to the Catalogue Log. Neither log can be edited.",
   },
 ];
 
@@ -142,6 +146,7 @@ export const GUIDE_GROUPS = [
           "Click a status card or tab to see only Active, Queued, Inactive or Completed customers, or those new this month.",
           "Search by name or email, and filter by plan, diet, allergies / note, meals left or plan end date.",
           "Click a name for full details, and call, WhatsApp, copy or share their number.",
+          "In a customer's popup, see their wallet balance, referral code and wallet history. Add or remove credit with a reason, or pay out their credit as money.",
           "Export a CSV or print what is on screen.",
           "Use + Add New User to create an account for someone who signs up by phone or in person.",
         ],
@@ -161,6 +166,76 @@ export const GUIDE_GROUPS = [
         path: "/dashboard/user-meal-tracking",
         summary: "One customer's history: deliveries, cancellations, holidays and subscription activity.",
         can: ["Find a customer and follow what happened to each of their meals.", "Use it to answer 'why did my meals go down?' questions."],
+      },
+      {
+        path: "/dashboard/referrals",
+        summary:
+          "Customers invite friends with their own code. When a friend pays for their first plan, both get wallet credit to spend on plans. You set the rewards, and you can pay credit out as money to people who would rather have cash.",
+        howItWorks: [
+          {
+            title: "The wallet, in plain words",
+            points: [
+              "Every customer has a wallet, under Wallet & Referrals in the app and on the website.",
+              "It holds credit, not cash. Think of it as a Mealprep gift card: it can only pay for meal plans.",
+              "Credit comes in three ways: rewards for inviting friends, a refund of a plan that was paid partly with credit, and credit you add by hand.",
+              "At checkout the customer switches on Use wallet balance, and the credit comes off the price. Any coupon is taken off first, and they always pay at least ₹1.",
+              "Credit never expires. The customer can see every rupee that came in or went out in their wallet history.",
+            ],
+          },
+          {
+            title: "How a referral works: an example",
+            steps: [
+              "Priya already eats with Mealprep. Her Wallet & Referrals page shows her own code, for example PRIYAK7M, with buttons to copy or share it on WhatsApp.",
+              "Her friend Rahul signs up and types PRIYAK7M in the Referral code box. If he forgets, he can still add it on his own Wallet & Referrals page, as long as he hasn't bought a plan yet.",
+              "Nothing is given yet. Rahul first has to buy and pay for a plan with at least the minimum number of meals you set (6 to begin with, so the Trial plan doesn't count).",
+              "The moment Rahul's payment goes through, Priya gets ₹300 and Rahul gets ₹200 in their wallets (or whatever amounts you set). Both see it straight away.",
+              "The next time either of them buys or renews a plan, the credit comes off the price.",
+            ],
+          },
+          {
+            title: "Rules that protect you",
+            points: [
+              "A code only works for a brand-new customer who has never bought a plan. Each customer can use one code, and nobody can use their own.",
+              "Signing up alone earns nothing. Credit is only given after a real, paid plan.",
+              "If the friend's first plan is refunded, both credits are taken back automatically.",
+              "The monthly limit caps how many rewards one person can earn in a calendar month. Once they reach it, their friends still get the welcome credit, but the inviter gets nothing for those friends.",
+              "Switching the programme off stops new codes and new rewards straight away. Credit customers already have stays in their wallet and can still be spent.",
+            ],
+          },
+          {
+            title: "Customers who invite friends but don't order",
+            points: [
+              "Some people recommend you to lots of friends but don't eat with you themselves, so their credit just sits in the wallet. You can pay it to them as money instead.",
+              "This is entirely in your hands. Customers can't ask for a payout in the app, there is no Pay out button on their side, and they aren't notified when you pay them.",
+            ],
+            steps: [
+              "Find them under Customers with wallet credit on this page, biggest balance first. The No active plan and Never used credit filters show exactly these people.",
+              "Call or WhatsApp them and agree the amount.",
+              "Send them the money by UPI, bank transfer or cash.",
+              "Press Pay out next to their name. Enter the amount (all of it or part), how you paid, the date, the UPI or bank reference and a reason, then press Record payout.",
+              "The amount comes off their wallet, so it can't also be spent on a plan, and the payment is added to Expenses under Referral Payouts. The customer only sees a lower balance: the payout itself never shows in their wallet history.",
+            ],
+          },
+          {
+            title: "Everything is logged",
+            points: [
+              "Every payout is saved in the Audit Log with who recorded it, the reason, the amount, how it was paid, the reference, and the wallet balance before and after.",
+              "Undoing a payout needs a reason too, and is logged the same way. The payout stays in Recent payouts, marked Undone, so nothing disappears.",
+              "Adding or removing credit by hand is logged as well.",
+              "Payout records stay in the Audit Log even if the customer later deletes their account, because they are a record of money the business paid.",
+            ],
+          },
+        ],
+        can: [
+          "See five numbers at a glance: credit customers haven't spent yet, credit given and used this month, credit paid out as money this month, and how many referrals were rewarded.",
+          "Switch the programme on or off, and set the reward for the inviter, the welcome credit for the friend, the minimum meals in the friend's first plan, and the monthly limit.",
+          "See every customer who has credit: their balance, how much they earned by inviting, what they used and were paid out, when they last used credit, and whether they have an active plan.",
+          "Pay out all or part of a customer's credit, with a reason. You can't pay out more than they have, and whatever you don't pay out stays in the wallet. Only admins can do this and only admins see it.",
+          "Undo a payout recorded by mistake under Recent payouts, with a reason. The credit goes back into the wallet, the matching expense is deleted, and the payout stays in the list marked Undone.",
+          "Follow every referral. Waiting means the friend hasn't paid for a qualifying plan yet, Rewarded means both got their credit, and Reversed means the friend's plan was refunded so the credit was taken back.",
+          "Add or remove credit for one customer, for example as a goodwill gesture after a late delivery, from their popup in All Registered Users. You must give a reason: the customer sees it, and the change is saved in the Audit Log.",
+        ],
+        note: "Use Pay out only when you really hand over money, and Remove credit only to fix a mistake, so your Expenses stay right. If you pay out a reward and the friend's first plan is refunded later, the reward is still taken back, so that customer's balance drops below zero and their next credit fills the gap first. To be safe, wait until the friend has had a few meals before paying out.",
       },
     ],
   },
@@ -263,7 +338,7 @@ export const GUIDE_GROUPS = [
           "Filter by month or dates and see the totals in a chart.",
           "Print the list or save it as a PDF.",
         ],
-        note: "Stock purchases recorded in Inventory appear here under Raw Material. Edit or delete those in Inventory, so the stock and the expense stay in step.",
+        note: "Stock purchases recorded in Inventory appear here under Raw Material, and wallet payouts under Referral Payouts. Change those in Inventory or in Referrals & Wallet, so the stock or the customer's wallet stays in step with the expense.",
       },
     ],
   },
@@ -307,12 +382,13 @@ export const GUIDE_GROUPS = [
     modules: [
       {
         path: "/dashboard/audit-log",
-        summary: "Every admin change to a customer's subscription, and every account deletion, for a chosen period.",
+        summary: "Every admin change to a customer's subscription or wallet, every wallet payout, and every account deletion, for a chosen period.",
         can: [
           "Pick a month and year.",
-          "Filter by Create, Update, Cancel or Account deleted.",
+          "Filter by Create, Update, Cancel, Account deleted, Wallet payout, Payout undone or Wallet credit changed.",
           "See who made each change and the reason given.",
           "Account deletions show whether an admin or the customer did it, their contact details, and the meals and wallet balance that were lost.",
+          "Wallet entries show the amount, how a payout was paid and its reference, whether it went to Expenses, and the wallet balance before and after.",
         ],
       },
       {

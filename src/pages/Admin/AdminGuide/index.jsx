@@ -15,11 +15,38 @@ const withDetails = (module) => {
   return { ...module, name: item?.name || module.path, icon: item?.icon, tour: tourForPath(module.path) };
 };
 
+const explainerText = (sections = []) => sections.flatMap((section) => [section.title, ...(section.points || []), ...(section.steps || [])]);
+
 const matches = (module, query) => {
   if (!query) return true;
-  const haystack = [module.name, module.summary, module.note || "", ...module.can].join(" ").toLowerCase();
+  const haystack = [module.name, module.summary, module.note || "", ...module.can, ...explainerText(module.howItWorks)].join(" ").toLowerCase();
   return haystack.includes(query);
 };
+
+const HowItWorks = ({ sections }) => (
+  <div className="space-y-2.5">
+    <p className="text-xs font-semibold tracking-wider text-gray-400 uppercase">How it works</p>
+    {sections.map((section) => (
+      <div key={section.title} className="p-3 bg-gray-50 rounded-xl border border-gray-100">
+        <p className="text-sm font-bold text-gray-900">{section.title}</p>
+        {section.points && (
+          <ul className="pl-5 mt-1.5 space-y-1 text-sm text-gray-700 list-disc">
+            {section.points.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+        )}
+        {section.steps && (
+          <ol className="pl-5 mt-1.5 space-y-1 text-sm text-gray-700 list-decimal">
+            {section.steps.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ol>
+        )}
+      </div>
+    ))}
+  </div>
+);
 
 const primaryButton =
   "flex gap-2 items-center px-4 py-2 text-sm font-semibold text-white rounded-lg bg-theme-color-1 hover:bg-black";
@@ -47,6 +74,7 @@ const ModuleCard = ({ module, open, onToggle, onOpenPage, onStartTour }) => {
       </button>
       {open && (
         <div className="p-4 space-y-3 border-t border-gray-100">
+          {module.howItWorks && <HowItWorks sections={module.howItWorks} />}
           <p className="text-xs font-semibold tracking-wider text-gray-400 uppercase">What you can do</p>
           <ul className="pl-5 space-y-1.5 text-sm text-gray-700 list-disc">
             {module.can.map((line) => (
@@ -171,7 +199,7 @@ export const AdminGuide = () => {
               <SearchBar
                 value={searchQuery}
                 onChange={setSearchQuery}
-                placeholder="Search the guide, e.g. coupon, refund, labels..."
+                placeholder="Search the guide, e.g. coupon, refund, referral, payout..."
                 maxWidthClass="max-w-none"
               />
             </div>

@@ -1,6 +1,11 @@
 const capitalize = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : "");
 
-const ACTION_LABELS = { delete_account: "Account deleted" };
+const ACTION_LABELS = {
+  delete_account: "Account deleted",
+  wallet_payout: "Wallet payout",
+  wallet_payout_undo: "Payout undone",
+  wallet_adjust: "Wallet credit changed",
+};
 const actionLabel = (action) => ACTION_LABELS[action] || capitalize(action);
 
 // "update" keeps the original blue look; create/cancel get their own badge color.
@@ -9,8 +14,42 @@ const ACTION_BADGE_STYLES = {
   update: "bg-blue-100 text-blue-700",
   cancel: "bg-red-100 text-red-700",
   delete_account: "bg-red-600 text-white",
+  wallet_payout: "bg-purple-100 text-purple-700",
+  wallet_payout_undo: "bg-amber-100 text-amber-800",
+  wallet_adjust: "bg-teal-100 text-teal-700",
 };
 const getActionBadgeStyle = (action) => ACTION_BADGE_STYLES[action] || ACTION_BADGE_STYLES.update;
+
+const WALLET_ACTIONS = ["wallet_payout", "wallet_payout_undo", "wallet_adjust"];
+
+const rupees = (value) => `₹${Number(Math.abs(value) || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
+
+const formatDay = (key) => (key ? new Date(`${key}T00:00:00`).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "");
+
+const WalletSummary = ({ log }) => {
+  const before = log.before || {};
+  const after = log.after || {};
+  const amount = Number(after.amount) || 0;
+  const headline =
+    log.action === "wallet_adjust"
+      ? `${amount >= 0 ? "Added" : "Removed"} ${rupees(amount)} of credit`
+      : log.action === "wallet_payout"
+      ? `Paid ${rupees(amount)} by ${after.paymentMethod || "—"}${after.paidOn ? ` on ${formatDay(after.paidOn)}` : ""}`
+      : `Undid a ${rupees(amount)} ${after.paymentMethod || ""} payout${after.paidOn ? ` from ${formatDay(after.paidOn)}` : ""}`;
+  return (
+    <div className="space-y-0.5">
+      {log.customerMobile && <p>{log.customerMobile}</p>}
+      <p className="font-medium text-gray-700">{headline}</p>
+      {after.reference && <p>Reference: {after.reference}</p>}
+      <p>
+        Wallet: {rupees(before.balance)} → {rupees(after.balance)}
+        {Number(after.balance) < 0 && " (below zero)"}
+      </p>
+      {log.action === "wallet_payout" && <p>{after.inExpenses ? "Added to Expenses (Referral Payouts)" : "Not added to Expenses"}</p>}
+      {log.action === "wallet_payout_undo" && after.expenseRemoved && <p>Matching expense deleted</p>}
+    </div>
+  );
+};
 
 const REMOVED_LABELS = {
   subscriptions: "subscriptions",
@@ -116,7 +155,13 @@ export const AuditLogTable = ({ logs, isLoading, scopeLabel, showCustomer = fals
                 </td>
                 <td className="px-4 py-4 text-sm text-left text-gray-700 max-w-xs">{log.reason}</td>
                 <td className="px-4 py-4 text-xs text-left text-gray-500 max-w-sm">
-                  {log.action === "delete_account" ? <DeletedAccountSummary log={log} /> : <FieldDiff before={log.before} after={log.after} />}
+                  {log.action === "delete_account" ? (
+                    <DeletedAccountSummary log={log} />
+                  ) : WALLET_ACTIONS.includes(log.action) ? (
+                    <WalletSummary log={log} />
+                  ) : (
+                    <FieldDiff before={log.before} after={log.after} />
+                  )}
                   {typeof log.revenueAffected === "boolean" && (
                     <p className={`mt-1 font-semibold ${log.revenueAffected ? "text-amber-700" : "text-gray-500"}`}>
                       Revenue: {log.revenueAffected ? "changed with the meals" : "not changed"}
