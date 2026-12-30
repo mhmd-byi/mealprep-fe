@@ -145,6 +145,7 @@ export const useSubscription = () => {
           spiceLevel: taste.spiceLevel,
           flavourPreferences: taste.flavourPreferences,
           ...(couponCode ? { couponCode } : {}),
+          ...(taste.useWallet ? { useWallet: true } : {}),
         },
         headers: {
           Authorization: `Bearer ${token}`,

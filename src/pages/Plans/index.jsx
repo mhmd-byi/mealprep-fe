@@ -101,7 +101,7 @@ const PlansContent = ({ plans, carbTypes }) => {
     setReview(planName);
   };
 
-  const payForPlan = (planName, couponCode, setMessage) => {
+  const payForPlan = (planName, couponCode, setMessage, useWallet = false) => {
     const plan = plans.find((p) => p.name === planName);
     const details = planDetails[planName];
     const { price: adjustedPrice, meals: adjustedMeals } = getAdjustedPlanDetails(plan);
@@ -119,6 +119,7 @@ const PlansContent = ({ plans, carbTypes }) => {
         spiceLevel: details.spiceLevel,
         flavourPreferences: details.flavourPreferences,
         dinnerCarbType: details.dinnerCarbType,
+        useWallet,
       },
       setMessage,
       couponCode,
@@ -474,7 +475,7 @@ const PlansContent = ({ plans, carbTypes }) => {
           startsAfterCurrent={purchaseOverlapsActiveSubs(reviewDetails.lunchDinner, currentPlans)}
           couponCode={couponCodes[reviewPlan.name] || ""}
           onClose={() => setReview(null)}
-          onPay={(couponCode, setMessage) => payForPlan(reviewPlan.name, couponCode, setMessage)}
+          onPay={(couponCode, setMessage, useWallet) => payForPlan(reviewPlan.name, couponCode, setMessage, useWallet)}
         />
       )}
     </DashboardLayoutComponent>

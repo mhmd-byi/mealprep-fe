@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { AlertTriangle, Check } from "lucide-react";
+import { AlertTriangle, Check, WalletMinimal } from "lucide-react";
 import Popup from "../../components/common/Popup/Popup";
 import { formatINR } from "../../alacarteDisplay";
 import { formatTastePreference } from "../../tastePreferences";
 import { usePlanCoupon } from "./PlanCoupon";
+import { useWallet } from "../../wallet";
 
 const MEAL_TYPE_LABELS = { veg: "Veg", "non-veg": "Non-Veg", both: "Veg & Non-Veg" };
 const LUNCH_DINNER_LABELS = { lunch: "Only Lunch", dinner: "Only Dinner", lunchAndDinner: "Lunch & Dinner" };
@@ -25,8 +26,14 @@ export const ReviewOrderPopup = ({ planName, price, meals, details, carbLabel, s
   const [isPaying, setIsPaying] = useState(false);
   const [message, setMessage] = useState("");
 
+  const { data: wallet } = useWallet();
+  const [useWalletCredit, setUseWalletCredit] = useState(true);
   const discount = coupon.appliedCode ? coupon.discount : 0;
-  const total = Math.round((price - discount) * 100) / 100;
+  const afterCoupon = Math.round((price - discount) * 100) / 100;
+  const walletBalance = Math.max(0, wallet?.balance || 0);
+  const walletUse = useWalletCredit ? Math.max(0, Math.round(Math.min(walletBalance, afterCoupon - 1) * 100) / 100) : 0;
+  const total = Math.round((afterCoupon - walletUse) * 100) / 100;
+  const savings = Math.round((discount + walletUse) * 100) / 100;
   const canPay = !isPaying && !coupon.isChecking;
   const taste = formatTastePreference(details);
 
@@ -34,7 +41,7 @@ export const ReviewOrderPopup = ({ planName, price, meals, details, carbLabel, s
     if (!canPay) return;
     setIsPaying(true);
     setMessage("");
-    await onPay(coupon.appliedCode, setMessage);
+    await onPay(coupon.appliedCode, setMessage, walletUse > 0);
     setIsPaying(false);
   };
 
@@ -77,10 +84,32 @@ export const ReviewOrderPopup = ({ planName, price, meals, details, carbLabel, s
             </p>
           )}
 
+          {walletBalance > 0 && (
+            <label className="flex gap-3 items-center px-3.5 py-2.5 bg-green-50 rounded-xl border border-green-100 cursor-pointer">
+              <span className="flex flex-shrink-0 justify-center items-center w-9 h-9 bg-white rounded-full text-theme-color-1">
+                <WalletMinimal className="w-[18px] h-[18px]" />
+              </span>
+              <span className="flex-1 min-w-0">
+                <span className="block text-sm font-semibold text-gray-900">Use wallet balance</span>
+                <span className="block text-xs text-gray-500">
+                  {afterCoupon <= 1 ? "Not available on this amount" : `${formatINR(walletBalance)} available`}
+                </span>
+              </span>
+              <input
+                type="checkbox"
+                checked={useWalletCredit && afterCoupon > 1}
+                disabled={afterCoupon <= 1 || isPaying}
+                onChange={(e) => setUseWalletCredit(e.target.checked)}
+                className="w-5 h-5 rounded border-gray-300 text-theme-color-1 focus:ring-theme-color-1"
+                aria-label="Use wallet balance"
+              />
+            </label>
+          )}
+
           <div className="space-y-2 text-[15px]">
             <div className="flex justify-between text-gray-700">
               <span>Plan price</span>
-              <span className={discount > 0 ? "text-gray-400 line-through" : ""}>{formatINR(price)}</span>
+              <span className={savings > 0 ? "text-gray-400 line-through" : ""}>{formatINR(price)}</span>
             </div>
             {discount > 0 && (
               <div className="flex justify-between font-semibold text-green-800">
@@ -88,11 +117,17 @@ export const ReviewOrderPopup = ({ planName, price, meals, details, carbLabel, s
                 <span>−{formatINR(discount)}</span>
               </div>
             )}
+            {walletUse > 0 && (
+              <div className="flex justify-between font-semibold text-green-800">
+                <span>Wallet credit</span>
+                <span>−{formatINR(walletUse)}</span>
+              </div>
+            )}
             <div className="flex justify-between pt-2.5 text-base font-bold text-gray-900 border-t border-gray-200">
               <span>To pay</span>
               <span>{coupon.isChecking ? "Checking..." : formatINR(total)}</span>
             </div>
-            {discount > 0 && <p className="text-sm font-semibold text-right text-green-800">You save {formatINR(discount)}</p>}
+            {savings > 0 && <p className="text-sm font-semibold text-right text-green-800">You save {formatINR(savings)}</p>}
           </div>
 
           {message && <p className="p-3 text-sm text-red-700 bg-red-50 rounded-lg">{message}</p>}

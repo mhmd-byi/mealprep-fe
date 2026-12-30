@@ -49,6 +49,7 @@ import { PhoneActions } from "../../../components/common/PhoneActions/PhoneActio
 import { MapsLinkEditor } from "../../../components/common/MapsLink/MapsLinkEditor";
 import { ACTIVITY_LEVELS, GOALS } from "../../../macroCalculator";
 import { exportCustomerMacros } from "./macroExport";
+import { CustomerWallet } from "./CustomerWallet";
 
 const STATUS_STYLES = {
   Active: "bg-green-100 text-green-700",
@@ -1273,6 +1274,8 @@ export const AllRegisteredUsers = () => {
               </div>
 
               {selectedUser.macroProfile && <MacroTargets profile={selectedUser.macroProfile} />}
+
+              {selectedUser.role !== "admin" && <CustomerWallet userId={selectedUser._id} />}
 
               <section>
                 <p className="text-base font-bold text-gray-900">

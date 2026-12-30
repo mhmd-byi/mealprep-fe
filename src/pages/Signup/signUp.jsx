@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { AlertTriangle, ShieldCheck } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { AlertTriangle, Gift, ShieldCheck } from "lucide-react";
 import { Input } from "../../components";
 import { AuthLayout } from "../../components/common/AuthLayout/AuthLayout";
 import { ProfileDetailsFields } from "../../components/common/ProfileDetailsFields/ProfileDetailsFields";
@@ -22,6 +23,7 @@ import {
 import { useSignup } from "./useSignup";
 import { checkPincode } from "./usePincodeValidation";
 import { MAPS_LINK_HELP } from "../../mapsLink";
+import { checkReferralCode, formatINR } from "../../wallet";
 
 const STEPS = ["Phone", "Details", "Delivery"];
 
@@ -55,6 +57,13 @@ const Signup = () => {
     mobileTaken,
     confirmEmailFree,
   } = useSignup();
+
+  const { data: referral } = useQuery({
+    queryKey: ["referral-enabled"],
+    queryFn: () => checkReferralCode(""),
+    staleTime: 5 * 60 * 1000,
+    retry: false,
+  });
 
   const { valid: pincodeValid, message: pincodeMessage } = checkPincode(formData.pincode);
   const copy = STEP_COPY[step];
@@ -325,6 +334,24 @@ const Signup = () => {
               />
               <p className="mt-1.5 text-xs text-gray-500">{MAPS_LINK_HELP}</p>
             </AuthField>
+
+            {referral?.enabled && (
+              <AuthField label="Referral code (optional)" htmlFor="referralCode">
+                <Input
+                  id="referralCode"
+                  name="referralCode"
+                  type="text"
+                  placeholder="Friend's code, e.g. AARAVK7M"
+                  value={formData.referralCode}
+                  onChange={(e) => updateFormData({ referralCode: e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, "").slice(0, 20) })}
+                  classes={`${AUTH_INPUT_CLASSES} uppercase tracking-wider`}
+                />
+                <p className="flex gap-1.5 items-center mt-1.5 text-xs text-gray-500">
+                  <Gift className="flex-shrink-0 w-3.5 h-3.5 text-theme-color-1" />
+                  Got a code from a friend? You'll get {formatINR(referral.refereeReward)} wallet credit after your first plan.
+                </p>
+              </AuthField>
+            )}
 
             <AuthError message={errMsg} />
 

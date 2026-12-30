@@ -37,6 +37,7 @@ export const useSignup = () => {
     genderOther: "",
     profession: "",
     professionOther: "",
+    referralCode: (new URLSearchParams(window.location.search).get("ref") || "").toUpperCase().slice(0, 20),
   });
   const getCurrentDate = () => {
     const today = new Date();
@@ -223,6 +224,7 @@ export const useSignup = () => {
         genderOther: formData.genderOther,
         profession: formData.profession,
         professionOther: formData.professionOther,
+        ...(formData.referralCode.trim() ? { referralCode: formData.referralCode.trim().toUpperCase() } : {}),
       },
     })
       .then((res) => {

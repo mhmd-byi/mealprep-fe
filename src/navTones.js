@@ -11,6 +11,7 @@ export const NAV_TONES = {
   "/dashboard/my-billing": "bg-purple-50 text-purple-600",
   "/dashboard/plans": "bg-teal-50 text-teal-600",
   "/dashboard/macro-calculator": "bg-emerald-50 text-emerald-600",
+  "/dashboard/wallet": "bg-green-50 text-theme-color-1",
   [WHATSAPP_URL]: "bg-green-50 text-green-600",
   "/dashboard/help": "bg-indigo-50 text-indigo-600",
   "/dashboard/admin-guide": "bg-indigo-50 text-indigo-600",

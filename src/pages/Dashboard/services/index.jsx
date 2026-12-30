@@ -12,6 +12,7 @@ import {
   HelpCircle,
   MessageCircle,
   Calculator,
+  Gift,
 } from "lucide-react";
 import useSubscription from "../../Plans/useSubscription";
 import { WHATSAPP_URL, navTone } from "../../../navTones";
@@ -46,6 +47,7 @@ export const Services = () => {
     { name: "My Billings", path: "/dashboard/my-billing", icon: Receipt, showOnlyToSubscribed: true },
     { name: "Subscription Plans", path: "/dashboard/plans", icon: ClipboardList, showOnlyToSubscribed: false },
     { name: "Macro Calculator", path: "/dashboard/macro-calculator", icon: Calculator, showOnlyToSubscribed: false },
+    { name: "Refer & Earn", path: "/dashboard/wallet", icon: Gift, showOnlyToSubscribed: false },
     { name: "Chat on WhatsApp", path: WHATSAPP_URL, icon: MessageCircle, showOnlyToSubscribed: false },
     { name: "FAQs", path: "/dashboard/help", icon: HelpCircle, showOnlyToSubscribed: false },
   ];

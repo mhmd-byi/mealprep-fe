@@ -70,6 +70,13 @@
     "userOnly": true
   },
   {
+    "name": "Wallet & Referrals",
+    "icon": "WalletMinimal",
+    "path": "/dashboard/wallet",
+    "requiresSubscription": false,
+    "userOnly": true
+  },
+  {
     "name": "Meal Trackings",
     "icon": "Activity",
     "path": "/dashboard/meal-tracking",
@@ -256,6 +263,13 @@
     "name": "Discount Coupons",
     "icon": "TicketPercent",
     "path": "/dashboard/coupons",
+    "requiresSubscription": false,
+    "adminOnly": true
+  },
+  {
+    "name": "Referrals & Wallet",
+    "icon": "Gift",
+    "path": "/dashboard/referrals",
     "requiresSubscription": false,
     "adminOnly": true
   },
