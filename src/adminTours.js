@@ -119,6 +119,10 @@ export const TOURS = {
         target: '[data-tour="mdl-exports"]',
         title: "Export and print",
         body: "Export CSV opens in a spreadsheet, Export (Print / PDF) gives a packing sheet, and Print All Labels prints the meal labels. These appear once a list is loaded.",
+        points: [
+          "Labels print in the design set on the Labels page.",
+          "The Labels page also lets you preview every label, print by diet or carb type, and export them to Excel for OpenLabel+.",
+        ],
       },
       {
         target: '[data-tour="mdl-table"]',
