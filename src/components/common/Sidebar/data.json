@@ -154,6 +154,13 @@
     "adminOnly": true
   },
   {
+    "name": "Labels",
+    "icon": "Tag",
+    "path": "/dashboard/labels",
+    "requiresSubscription": false,
+    "adminOnly": true
+  },
+  {
     "name": "All Registered Users",
     "icon": "Users",
     "path": "/dashboard/all-registered-users",

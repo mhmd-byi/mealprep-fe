@@ -3,7 +3,7 @@ export const GUIDE_INTRO =
 
 export const ROUTINE = [
   "Open the Dashboard. Check who is ending soon, any cancellations, and the red numbers in the menu (new À la carte orders and Contact Messages).",
-  "Open the Meal Delivery List and load the day's lunch and dinner. Print the packing sheet and the meal labels.",
+  "Open the Meal Delivery List and load the day's lunch and dinner, and print the packing sheet. After each cut-off, print the box stickers from Labels.",
   "Open the Dietary Stock Report to see how many veg and non-veg meals to buy for.",
   "In Inventory, record the stock that arrived under Purchases and check the low-stock warnings. After dinner, look at Meal usage for any dish served without a recipe.",
   "Work through À la carte orders: Placed, Confirmed, Out for delivery, Delivered.",
@@ -71,9 +71,44 @@ export const GUIDE_GROUPS = [
           "See the Veg, Non-Veg and zero-meals counts.",
           "Spot allergies and notes while packing: they show in red.",
           "Call or WhatsApp a customer straight from their row.",
-          "Export a CSV, print a packing sheet, or print all the meal labels.",
+          "Export a CSV, print a packing sheet, or print all the meal labels in the design set under Labels.",
           "Use the Delivered tab to see what actually went out on a day and whose plan ended.",
         ],
+      },
+      {
+        path: "/dashboard/labels",
+        summary: "The sticker for every lunch or dinner box, shown exactly as it will print. Print straight to the label printer, or export to Excel for OpenLabel+.",
+        howItWorks: [
+          {
+            title: "What's on a label",
+            points: [
+              "On the left, the delivery address. On the right, in big letters, the customer's name.",
+              "Below them, the delivery date and the customer's mobile number.",
+              "The macros line (protein, carbs, fat and calories) comes from the customer's carb type, as set in Manage Carb Types. If a carb type has no nutrition filled in, the line is left out and the label shows a warning here.",
+              "The black bar shows Veg or Non Veg and the carb type's short code, for example VEG and LCHP. In the middle it can show NEW for a customer's first plan, and (L), (D) or (LD) for lunch only, dinner only or both.",
+              "At the bottom, your website.",
+              "A long name or address shrinks by itself so it always fits on the label.",
+            ],
+          },
+          {
+            title: "Printing for the first time",
+            steps: [
+              "Press Test print. In the print window, choose the label printer.",
+              "Under More settings, set the paper size to your label size (60 × 30 mm), margins to None and scale to 100%. Leave headers and footers off.",
+              "If the label comes out slightly off-centre, open Label design, change Nudge right or Nudge down a little, and test again.",
+              "Chrome remembers these choices for the printer, so next time you just press Print.",
+            ],
+          },
+        ],
+        can: [
+          "Pick a date and Lunch or Dinner to see every label for that meal, exactly as it will print.",
+          "Search by name, mobile or address, filter by diet or carb type, and sort by diet and carb type so boxes for the same meal print together.",
+          "See how many labels there are, split by veg, non-veg and carb type.",
+          "Print all the labels, only the ones you tick, or one label at a time.",
+          "Export Excel: the same details in a spreadsheet (name, address, date, mobile, macros, diet, carb code and more), if you'd rather print from OpenLabel+ or another label program.",
+          "Label design: change the label size, the position, the text sizes, which lines show, the Veg and Non Veg wording, which side of the bar the carb type goes, and the website. Test print a design before you save it. Saving changes it for every admin.",
+        ],
+        note: "Labels lists everyone due that meal, the same list as the Meal Delivery List. Print after the cut-off (10:30 AM for lunch, 4:00 PM for dinner) so last-minute cancellations are left out, or press Refresh before printing. Print All Labels on the Meal Delivery List uses the same design.",
       },
       {
         path: "/dashboard/user-cancel-request-list",

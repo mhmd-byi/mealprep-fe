@@ -16,6 +16,7 @@ import Wallet from "./pages/Wallet";
 import ManageReferrals from "./pages/Admin/Referrals";
 import ManageDashboardBanners from "./pages/Admin/DashboardBanners";
 import Inventory from "./pages/Admin/Inventory";
+import Labels from "./pages/Admin/Labels";
 import AddMeal from "./pages/Admin/Add-Meal";
 import MealLibrary from "./pages/Admin/Meal-Library";
 import MealCategories from "./pages/Admin/Meal-Categories";
@@ -147,6 +148,11 @@ export const routes = [
   {
     path: "/dashboard/inventory",
     component: Inventory,
+    exact: true,
+  },
+  {
+    path: "/dashboard/labels",
+    component: Labels,
     exact: true,
   },
   {

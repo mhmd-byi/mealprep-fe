@@ -132,6 +132,62 @@ export const TOURS = {
       },
     ]
   ),
+  labels: tour(
+    "labels",
+    "Labels tour",
+    "/dashboard/labels",
+    "Printing the box stickers for a lunch or dinner, and changing the label design.",
+    [
+      {
+        title: "Labels",
+        body: "Every lunch and dinner box gets a sticker with the address, the customer's name, the date, their mobile, the macros, Veg or Non Veg and the carb type. This page shows each one exactly as it will print.",
+      },
+      {
+        target: '[data-tour="lbl-controls"]',
+        title: "Choose the meal",
+        body: "Pick the date and Lunch or Dinner. The list is the same as the Meal Delivery List.",
+        points: [
+          "Search by name, mobile or address, or filter by diet or carb type.",
+          "Sort by diet, then carb type, so boxes for the same meal print together.",
+          "Press Refresh just before printing to leave out last-minute cancellations.",
+        ],
+      },
+      {
+        target: '[data-tour="lbl-summary"]',
+        title: "How many",
+        body: "The number of labels, split by veg, non-veg and carb type code, so you can check them against the kitchen count.",
+      },
+      {
+        target: '[data-tour="lbl-actions"]',
+        title: "Print or export",
+        body: "Print all prints every label shown. Tick some labels first to print only those.",
+        points: [
+          "Test print prints one sample label. Use it to set up the printer.",
+          "Export Excel downloads the same details as a spreadsheet, if you'd rather print from OpenLabel+.",
+        ],
+      },
+      {
+        target: '[data-tour="lbl-grid"]',
+        title: "Every label",
+        body: "Each card is one box. Tick it to include it in Print ticked, or press Print on the card to print just that one. A long name or address shrinks by itself to fit.",
+      },
+      {
+        title: "Setting up the printer",
+        body: "Do this once, the first time you print.",
+        points: [
+          "Press Test print and choose the label printer.",
+          "Under More settings, set the paper size to the label size (60 × 30 mm), margins to None and scale to 100%.",
+          "If it prints off-centre, use Nudge right and Nudge down in Label design, then test again. Chrome remembers the rest.",
+        ],
+      },
+      {
+        target: '[data-tour="lbl-design"]',
+        title: "Label design",
+        body: "Change the label size, position, text sizes, which lines show, the Veg and Non Veg wording, the order of the black bar and the website. Test print a design before saving it. Saving changes it for every admin, and Print All Labels on the Meal Delivery List uses it too.",
+      },
+    ],
+    { waitFor: '[data-tour="lbl-controls"]' }
+  ),
   allRegisteredUsers: tour(
     "allRegisteredUsers",
     "All Registered Users tour",
