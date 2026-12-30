@@ -274,6 +274,13 @@
     "adminOnly": true
   },
   {
+    "name": "Dashboard Banners",
+    "icon": "GalleryHorizontal",
+    "path": "/dashboard/dashboard-banners",
+    "requiresSubscription": false,
+    "adminOnly": true
+  },
+  {
     "name": "Contact Messages",
     "icon": "Inbox",
     "path": "/dashboard/contact-messages",

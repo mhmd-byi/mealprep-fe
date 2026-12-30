@@ -14,6 +14,7 @@ import { MyTastePreferences } from "./pages/My-Taste";
 import MacroCalculator from "./pages/Macro-Calculator";
 import Wallet from "./pages/Wallet";
 import ManageReferrals from "./pages/Admin/Referrals";
+import ManageDashboardBanners from "./pages/Admin/DashboardBanners";
 import AddMeal from "./pages/Admin/Add-Meal";
 import MealLibrary from "./pages/Admin/Meal-Library";
 import MealCategories from "./pages/Admin/Meal-Categories";
@@ -135,6 +136,11 @@ export const routes = [
   {
     path: "/dashboard/referrals",
     component: ManageReferrals,
+    exact: true,
+  },
+  {
+    path: "/dashboard/dashboard-banners",
+    component: ManageDashboardBanners,
     exact: true,
   },
   {

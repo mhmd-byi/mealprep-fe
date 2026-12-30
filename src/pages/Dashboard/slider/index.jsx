@@ -1,130 +1,88 @@
-import React, { useState, useEffect, useRef } from "react";
-import slide1 from "../../../assets/images/dashboard/slide1.jpg";
-import slide2 from "../../../assets/images/dashboard/slide2.jpg";
-import slide3 from "../../../assets/images/dashboard/slide3.jpg";
+import React, { useEffect, useState } from "react";
 import { ArrowCircleLeft, ArrowCircleRight } from "@mui/icons-material";
 import { useNavigate } from "react-router-dom";
+import { bannerPath, DEFAULT_BANNERS, useDashboardBanners } from "../../../dashboardBanners";
 
 export const HeroSlider = () => {
-  const [currentSlide, setCurrentSlide] = useState(0);
-  const slideInterval = useRef();
-
-  const slides = [
-    {
-      id: 1,
-      image: slide1,
-      buttonText: "Purchase Plan Now",
-      buttonLink: "/dashboard/plans",
-    },
-    {
-      id: 2,
-      image: slide2,
-      buttonText: "Purchase Plan Now",
-      buttonLink: "/dashboard/plans",
-    },
-    {
-      id: 3,
-      image: slide3,
-      buttonText: "Purchase Plan Now",
-      buttonLink: "/dashboard/plans",
-    },
-  ];
-
   const navigate = useNavigate();
+  const { data, isLoading, isError } = useDashboardBanners();
+  const [currentSlide, setCurrentSlide] = useState(0);
 
-  const prevSlide = () => {
-    setCurrentSlide(currentSlide === 0 ? slides.length - 1 : currentSlide - 1);
-  };
-
-  const nextSlide = () => {
-    setCurrentSlide(currentSlide === slides.length - 1 ? 0 : currentSlide + 1);
-  };
-
-  const goToSlide = (slideIndex) => {
-    setCurrentSlide(slideIndex);
-  };
+  const slides = isError || data?.useDefaults ? DEFAULT_BANNERS : data?.banners || [];
+  const count = slides.length;
+  const active = count > 0 ? currentSlide % count : 0;
 
   useEffect(() => {
-    const slide = () => {
-      slideInterval.current = setInterval(() => {
-        nextSlide();
-      }, 5000);
-    };
+    if (count < 2) return undefined;
+    const timer = setInterval(() => setCurrentSlide((current) => (current + 1) % count), 5000);
+    return () => clearInterval(timer);
+  }, [count, currentSlide]);
 
-    slide();
+  if (isLoading) {
+    return (
+      <section className="flex relative justify-center px-4 lg:pb-20">
+        <div className="mt-4 w-full bg-gray-100 rounded-lg animate-pulse lg:mt-10 aspect-[16/5]" />
+      </section>
+    );
+  }
 
-    return () => clearInterval(slideInterval.current);
-  }, [currentSlide]);
+  if (count === 0) return null;
+
+  const prevSlide = () => setCurrentSlide((active - 1 + count) % count);
+  const nextSlide = () => setCurrentSlide((active + 1) % count);
 
   return (
-    <section className="flex justify-center relative lg:pb-20 px-4">
-      <div>
+    <section className="flex relative justify-center px-4 lg:pb-20">
+      <div className="w-full">
         {slides.map((slide, index) => (
-          <div
-            key={slide.id}
-            className={`relative w-full mt-4 lg:mt-10 ${
-              index !== currentSlide ? "hidden" : ""
-            }`}
-          >
-            {/* Desktop and Mobile Layout (Combined) */}
-            <div className="bg-theme-color-1 rounded-lg overflow-hidden shadow-lg">
-              <div className="w-full">
-                <img
-                  src={slide.image}
-                  alt={slide.heading}
-                  className="w-full cover"
-                />
+          <div key={slide._id} className={`relative w-full mt-4 lg:mt-10 ${index !== active ? "hidden" : ""}`}>
+            <div className="overflow-hidden rounded-lg shadow-lg bg-theme-color-1">
+              <div className="w-full aspect-[16/5]">
+                <img src={slide.imageUrl} alt="" className="object-cover w-full h-full" />
               </div>
 
-              <div className="px-4 py-3 md:p-6 lg:p-8 text-white">
-                <button onClick={() => navigate(slide.buttonLink)} className="bg-white text-black py-px md:py-2 px-1 md:px-4 rounded hover:bg-opacity-90 transition-colors">
-                  {slide.buttonText}
-                </button>
-              </div>
+              {slide.buttonText && slide.buttonLink ? (
+                <div className="px-4 py-3 text-white md:p-6 lg:p-8">
+                  <button
+                    onClick={() => navigate(bannerPath(slide.buttonLink))}
+                    className="px-1 py-px text-black bg-white rounded transition-colors md:py-2 md:px-4 hover:bg-opacity-90"
+                  >
+                    {slide.buttonText}
+                  </button>
+                </div>
+              ) : (
+                <div className="h-3 md:h-4" />
+              )}
             </div>
           </div>
         ))}
 
-        {/* Navigation Dots */}
-        <div className="absolute -bottom-5 lg:bottom-4 left-1/2 -translate-x-1/2 flex space-x-2 bg-white p-1 rounded-full">
-          {slides.map((_, index) => (
-            <div
-              key={index}
-              className={`cursor-pointer ${
-                index === currentSlide
-                  ? "bg-theme-color-1 w-5 h-3 rounded-full"
-                  : "bg-gray-400 w-3 h-3 rounded-full"
-              }`}
-              onClick={() => goToSlide(index)}
-            ></div>
-          ))}
-        </div>
+        {count > 1 && (
+          <div className="flex absolute -bottom-5 left-1/2 p-1 space-x-2 bg-white rounded-full -translate-x-1/2 lg:bottom-4">
+            {slides.map((slide, index) => (
+              <div
+                key={slide._id}
+                className={`cursor-pointer ${index === active ? "bg-theme-color-1 w-5 h-3 rounded-full" : "bg-gray-400 w-3 h-3 rounded-full"}`}
+                onClick={() => setCurrentSlide(index)}
+              ></div>
+            ))}
+          </div>
+        )}
 
-        {/* Navigation Arrows */}
-        <div className="absolute hidden lg:block top-1/2 left-4 -translate-y-1/2 text-white cursor-pointer">
-          <span
-            className="material-icons"
-            onClick={prevSlide}
-            style={{ fontSize: "40px", lineHeight: "40px" }}
-          >
-            <ArrowCircleLeft
-              sx={{ fontSize: "40px" }}
-              className="text-white/70 hover:text-white"
-            />
-          </span>
-        </div>
-        <div className="absolute hidden lg:block top-1/2 right-4 -translate-y-1/2 text-white cursor-pointer">
-          <span
-            className="material-icons"
-            onClick={nextSlide}
-            style={{ fontSize: "40px", lineHeight: "40px" }}
-          >
-            <ArrowCircleRight
-              sx={{ fontSize: "40px" }}
-              className="text-white/70 hover:text-white"
-            />
-          </span>
-        </div>
+        {count > 1 && (
+          <>
+            <div className="hidden absolute left-4 top-1/2 text-white -translate-y-1/2 cursor-pointer lg:block">
+              <span className="material-icons" onClick={prevSlide} style={{ fontSize: "40px", lineHeight: "40px" }}>
+                <ArrowCircleLeft sx={{ fontSize: "40px" }} className="text-white/70 hover:text-white" />
+              </span>
+            </div>
+            <div className="hidden absolute right-4 top-1/2 text-white -translate-y-1/2 cursor-pointer lg:block">
+              <span className="material-icons" onClick={nextSlide} style={{ fontSize: "40px", lineHeight: "40px" }}>
+                <ArrowCircleRight sx={{ fontSize: "40px" }} className="text-white/70 hover:text-white" />
+              </span>
+            </div>
+          </>
+        )}
       </div>
     </section>
   );
