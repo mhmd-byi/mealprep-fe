@@ -1,12 +1,49 @@
 const capitalize = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : "");
 
+const ACTION_LABELS = { delete_account: "Account deleted" };
+const actionLabel = (action) => ACTION_LABELS[action] || capitalize(action);
+
 // "update" keeps the original blue look; create/cancel get their own badge color.
 const ACTION_BADGE_STYLES = {
   create: "bg-green-100 text-green-700",
   update: "bg-blue-100 text-blue-700",
   cancel: "bg-red-100 text-red-700",
+  delete_account: "bg-red-600 text-white",
 };
 const getActionBadgeStyle = (action) => ACTION_BADGE_STYLES[action] || ACTION_BADGE_STYLES.update;
+
+const REMOVED_LABELS = {
+  subscriptions: "subscriptions",
+  mealDeliveries: "meal deliveries",
+  alacarteOrders: "à la carte orders",
+  walletTransactions: "wallet entries",
+  referrals: "referrals",
+  customerNotes: "notes",
+};
+
+const DeletedAccountSummary = ({ log }) => {
+  const before = log.before || {};
+  const removed = log.after?.removed;
+  const counts = removed
+    ? Object.entries(REMOVED_LABELS)
+        .filter(([key]) => Number(removed[key]) > 0)
+        .map(([key, label]) => `${removed[key]} ${label}`)
+    : [];
+  return (
+    <div className="space-y-0.5">
+      {(log.customerMobile || log.customerEmail) && <p>{[log.customerMobile, log.customerEmail].filter(Boolean).join(" · ")}</p>}
+      <p>
+        Meals lost: <span className="font-medium">{before.mealsLeft ?? 0}</span> · Wallet lost: <span className="font-medium">₹{before.walletBalance ?? 0}</span>
+      </p>
+      {Array.isArray(before.openPlans) && before.openPlans.length > 0 && <p>Open plans: {before.openPlans.join(", ")}</p>}
+      {removed ? (
+        counts.length > 0 && <p>Deleted: {counts.join(", ")}</p>
+      ) : (
+        <p className="font-semibold text-amber-700">The deletion did not finish. Try deleting the account again.</p>
+      )}
+    </div>
+  );
+};
 
 const formatDateTime = (dateValue) => {
   if (!dateValue) return "—";
@@ -24,9 +61,9 @@ const formatDateTime = (dateValue) => {
 // lastName/email/mobile) — falls back gracefully if it's ever just an id.
 const customerLabel = (log) => {
   const u = log.userId;
-  if (!u || typeof u !== "object") return "—";
+  if (!u || typeof u !== "object") return log.customerName || log.customerEmail || "—";
   const name = `${u.firstName || ""} ${u.lastName || ""}`.trim();
-  return name || u.email || "—";
+  return name || u.email || log.customerName || "—";
 };
 
 export const AuditLogTable = ({ logs, isLoading, scopeLabel, showCustomer = false, onCustomerClick }) => {
@@ -72,12 +109,12 @@ export const AuditLogTable = ({ logs, isLoading, scopeLabel, showCustomer = fals
                 <td className="px-4 py-4 text-sm text-left text-gray-700 whitespace-nowrap">{log.adminName}</td>
                 <td className="px-4 py-4 text-sm text-left whitespace-nowrap">
                   <span className={`px-2 py-1 rounded-full text-xs font-semibold ${getActionBadgeStyle(log.action)}`}>
-                    {capitalize(log.action)}
+                    {actionLabel(log.action)}
                   </span>
                 </td>
                 <td className="px-4 py-4 text-sm text-left text-gray-700 max-w-xs">{log.reason}</td>
                 <td className="px-4 py-4 text-xs text-left text-gray-500 max-w-sm">
-                  <FieldDiff before={log.before} after={log.after} />
+                  {log.action === "delete_account" ? <DeletedAccountSummary log={log} /> : <FieldDiff before={log.before} after={log.after} />}
                   {typeof log.revenueAffected === "boolean" && (
                     <p className={`mt-1 font-semibold ${log.revenueAffected ? "text-amber-700" : "text-gray-500"}`}>
                       Revenue: {log.revenueAffected ? "changed with the meals" : "not changed"}

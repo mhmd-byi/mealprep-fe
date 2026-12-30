@@ -50,6 +50,7 @@ import { MapsLinkEditor } from "../../../components/common/MapsLink/MapsLinkEdit
 import { ACTIVITY_LEVELS, GOALS } from "../../../macroCalculator";
 import { exportCustomerMacros } from "./macroExport";
 import { CustomerWallet } from "./CustomerWallet";
+import { DeleteAccountPopup } from "./DeleteAccountPopup";
 
 const STATUS_STYLES = {
   Active: "bg-green-100 text-green-700",
@@ -221,7 +222,7 @@ export const AllRegisteredUsers = () => {
     holidayDateKeys,
     refreshUsers,
   } = useAllRegisteredUsers();
-  const [isDeletingUser, setIsDeletingUser] = useState(false);
+  const [userToDelete, setUserToDelete] = useState(null);
   const [isExportingMacros, setIsExportingMacros] = useState(false);
 
   const handleExportMacros = async () => {
@@ -301,22 +302,17 @@ export const AllRegisteredUsers = () => {
     }
   };
 
-  const handleDeleteUser = async (user) => {
-    if (isDeletingUser) return;
-    const name = `${user.firstName || ""} ${user.lastName || ""}`.trim() || "this customer";
-    const confirmed = window.confirm(
-      `Delete ${name}'s account?\n\nThis permanently deletes their profile, subscriptions, meal history, à la carte orders, coupon use, notes and notifications. Any meals left will be lost. This cannot be undone.`,
-    );
-    if (!confirmed) return;
-    setIsDeletingUser(true);
+  const handleDeleteUser = async (reason) => {
+    const user = userToDelete;
+    const name = `${user.firstName || ""} ${user.lastName || ""}`.trim() || "The customer";
     try {
-      await deleteUserAccount(user._id);
+      await deleteUserAccount(user._id, reason);
       toast.success(`${name}'s account has been deleted.`);
+      setUserToDelete(null);
       setSelectedUser(null);
+      return "";
     } catch (err) {
-      toast.error(err.response?.data?.message || "Could not delete this account.");
-    } finally {
-      setIsDeletingUser(false);
+      return err.response?.data?.message || "Could not delete this account.";
     }
   };
 
@@ -1559,12 +1555,11 @@ export const AllRegisteredUsers = () => {
               {selectedUser.role !== "admin" && (
                 <button
                   type="button"
-                  disabled={isDeletingUser}
-                  onClick={() => handleDeleteUser(selectedUser)}
-                  className="flex gap-2 items-center px-4 py-2 text-sm font-semibold text-red-600 bg-white rounded-lg border border-red-200 hover:bg-red-50 disabled:opacity-50"
+                  onClick={() => setUserToDelete(selectedUser)}
+                  className="flex gap-2 items-center px-4 py-2 text-sm font-semibold text-red-600 bg-white rounded-lg border border-red-200 hover:bg-red-50"
                 >
                   <Trash2 className="w-4 h-4" />
-                  {isDeletingUser ? "Deleting..." : "Delete Account"}
+                  Delete Account
                 </button>
               )}
             </>
@@ -1578,6 +1573,9 @@ export const AllRegisteredUsers = () => {
           },
         ]}
       />
+      {userToDelete && (
+        <DeleteAccountPopup key={userToDelete._id} user={userToDelete} onClose={() => setUserToDelete(null)} onConfirm={handleDeleteUser} />
+      )}
     </>
   );
 };

@@ -26,6 +26,7 @@ const ACTION_OPTIONS = [
   { value: "create", label: "Create" },
   { value: "update", label: "Update" },
   { value: "cancel", label: "Cancel" },
+  { value: "delete_account", label: "Account deleted" },
 ];
 
 export const AuditLog = () => {

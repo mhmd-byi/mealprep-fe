@@ -89,9 +89,10 @@ export const useAllRegisteredUsers = () => {
     }
   };
 
-  const deleteUserAccount = async (userId) => {
+  const deleteUserAccount = async (userId, reason) => {
     await axios.delete(`${process.env.REACT_APP_API_URL}user/${userId}`, {
       headers: { Authorization: `Bearer ${token}` },
+      data: { reason },
     });
     queryClient.invalidateQueries({ queryKey: ['users'] });
     notifyUsersChanged();
