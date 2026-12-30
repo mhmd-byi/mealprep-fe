@@ -58,6 +58,8 @@ const REMOVED_LABELS = {
   walletTransactions: "wallet entries",
   referrals: "referrals",
   customerNotes: "notes",
+  customerLabels: "saved label texts",
+  labelEdits: "label edits",
 };
 
 const DeletedAccountSummary = ({ log }) => {

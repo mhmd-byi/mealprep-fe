@@ -344,14 +344,15 @@ const ScheduledMealDeliveryList = () => {
   const printLabelForMeal = (meal) => {
     printMealDeliveryLabels([
       buildMealLabel(meal, { coverageCode: getCoverageCodeFromMealCounts(meal), date: formData.date, carbs }),
-    ]);
+    ], { date: formData.date, slot: formData.mealType });
   };
 
   const printAllLabels = () => {
     printMealDeliveryLabels(
       sortedMeals.map((meal) =>
         buildMealLabel(meal, { coverageCode: getCoverageCodeFromMealCounts(meal), date: formData.date, carbs })
-      )
+      ),
+      { date: formData.date, slot: formData.mealType }
     );
   };
 

@@ -91,6 +91,17 @@ export const GUIDE_GROUPS = [
             ],
           },
           {
+            title: "Changing what a label says",
+            points: [
+              "Press Edit on a label to change any line: the name, address, date, mobile, macros, Veg or Non Veg wording, carb type code or tag. The preview updates as you type.",
+              "Just this print: the change is kept for that date and that meal, so a reprint looks the same. Other days aren't affected. The label shows an 'Edited for this print' badge.",
+              "Every future label: save a shorter label name or address for a customer, for example 'H-2/11 Bungalow Col.' instead of their full address. All their labels use it until you clear it, and the label shows a 'Saved label name or address' badge.",
+              "Neither one changes the customer's own profile or what they see in the app.",
+              "Back to profile, in the edit window, removes both. Press Save afterwards.",
+              "Print All Labels on the Meal Delivery List prints the same edits.",
+            ],
+          },
+          {
             title: "Printing for the first time",
             steps: [
               "Press Test print. In the print window, choose the label printer.",
@@ -105,6 +116,7 @@ export const GUIDE_GROUPS = [
           "Search by name, mobile or address, filter by diet or carb type, and sort by diet and carb type so boxes for the same meal print together.",
           "See how many labels there are, split by veg, non-veg and carb type.",
           "Print all the labels, only the ones you tick, or one label at a time.",
+          "Edit a label before printing, for that day only or for all of that customer's future labels, without touching their profile.",
           "Export Excel: the same details in a spreadsheet (name, address, date, mobile, macros, diet, carb code and more), if you'd rather print from OpenLabel+ or another label program.",
           "Label design: change the label size, the position, the text sizes, which lines show, the Veg and Non Veg wording, which side of the bar the carb type goes, and the website. Test print a design before you save it. Saving changes it for every admin.",
         ],

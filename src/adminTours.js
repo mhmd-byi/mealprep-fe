@@ -176,6 +176,15 @@ export const TOURS = {
         body: "Each card is one box. Tick it to include it in Print ticked, or press Print on the card to print just that one. A long name or address shrinks by itself to fit.",
       },
       {
+        title: "Editing a label",
+        body: "Press Edit on a card to change what that label says. The customer's own profile never changes.",
+        points: [
+          "Just this print: change any line for this date and meal only. A reprint keeps the change, and other days are not affected.",
+          "Every future label: save a shorter name or address for that customer, used on all their labels until you clear it.",
+          "Badges on the card show which labels are edited, and Back to profile undoes everything.",
+        ],
+      },
+      {
         title: "Setting up the printer",
         body: "Do this once, the first time you print.",
         points: [

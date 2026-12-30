@@ -162,14 +162,15 @@ export const DeliveredMealLog = () => {
   const dinnerRows = sortRows((data?.dinner?.deliveries || []).filter(matches), { includeType: true });
   const endedRows = sortRows((data?.endedSubscriptions || []).filter(matches), { includeType: false });
 
-  const printLabelForRow = (row) => {
+  const printLabelForRow = (row, slot) => {
     const coverageCode = getCoverageCodeFromDeliveredLists(row.userId, lunchRows, dinnerRows);
-    printMealDeliveryLabels([buildMealLabel(row, { coverageCode, date, carbs })]);
+    printMealDeliveryLabels([buildMealLabel(row, { coverageCode, date, carbs })], { date, slot });
   };
 
-  const printLabelsForRows = (rows) => {
+  const printLabelsForRows = (rows, slot) => {
     printMealDeliveryLabels(
-      rows.map((row) => buildMealLabel(row, { coverageCode: getCoverageCodeFromDeliveredLists(row.userId, lunchRows, dinnerRows), date, carbs }))
+      rows.map((row) => buildMealLabel(row, { coverageCode: getCoverageCodeFromDeliveredLists(row.userId, lunchRows, dinnerRows), date, carbs })),
+      { date, slot }
     );
   };
 
@@ -302,7 +303,7 @@ export const DeliveredMealLog = () => {
                 {lunchRows.length > 0 && (
                   <button
                     type="button"
-                    onClick={() => printLabelsForRows(lunchRows)}
+                    onClick={() => printLabelsForRows(lunchRows, "lunch")}
                     className="flex gap-1.5 items-center px-3 py-1.5 text-xs font-semibold text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 whitespace-nowrap"
                   >
                     <Tag className="w-3.5 h-3.5" />
@@ -310,7 +311,7 @@ export const DeliveredMealLog = () => {
                   </button>
                 )}
               </div>
-              <NameList rows={lunchRows} emptyLabel="No lunch deliveries logged for this day." sortKey={sortKey} sortDir={sortDir} onSort={handleSort} onPrintLabel={printLabelForRow} />
+              <NameList rows={lunchRows} emptyLabel="No lunch deliveries logged for this day." sortKey={sortKey} sortDir={sortDir} onSort={handleSort} onPrintLabel={(row) => printLabelForRow(row, "lunch")} />
             </div>
             <div className="overflow-hidden bg-white rounded-2xl border border-gray-100 shadow-sm">
               <div className="flex gap-2 justify-between items-center p-4 border-b border-gray-100">
@@ -321,7 +322,7 @@ export const DeliveredMealLog = () => {
                 {dinnerRows.length > 0 && (
                   <button
                     type="button"
-                    onClick={() => printLabelsForRows(dinnerRows)}
+                    onClick={() => printLabelsForRows(dinnerRows, "dinner")}
                     className="flex gap-1.5 items-center px-3 py-1.5 text-xs font-semibold text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 whitespace-nowrap"
                   >
                     <Tag className="w-3.5 h-3.5" />
@@ -329,7 +330,7 @@ export const DeliveredMealLog = () => {
                   </button>
                 )}
               </div>
-              <NameList rows={dinnerRows} emptyLabel="No dinner deliveries logged for this day." sortKey={sortKey} sortDir={sortDir} onSort={handleSort} onPrintLabel={printLabelForRow} />
+              <NameList rows={dinnerRows} emptyLabel="No dinner deliveries logged for this day." sortKey={sortKey} sortDir={sortDir} onSort={handleSort} onPrintLabel={(row) => printLabelForRow(row, "dinner")} />
             </div>
           </div>
         )}

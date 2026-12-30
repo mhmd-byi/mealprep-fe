@@ -1,4 +1,4 @@
-import { buildLabel, loadLabelDesign, printLabels } from "./labelDesign";
+import { buildLabel, loadLabelDesign, printLabels, withLabelTexts } from "./labelDesign";
 
 export const getCoverageCodeFromMealCounts = (meal) => {
   const hasLunch = (meal?.lunchMeals || 0) + (meal?.nextDayLunchMeals || 0) > 0;
@@ -20,7 +20,8 @@ export const getCoverageCodeFromDeliveredLists = (userId, lunchRows, dinnerRows)
 
 export const buildMealLabel = (row, { coverageCode, date, carbs }) => buildLabel(row, { coverageCode, date, carbs });
 
-export const printMealDeliveryLabels = async (labels) => {
+export const printMealDeliveryLabels = async (labels, { date, slot } = {}) => {
   if (!labels || labels.length === 0) return;
-  printLabels(labels, await loadLabelDesign());
+  const [design, edited] = await Promise.all([loadLabelDesign(), withLabelTexts(labels, { date, slot })]);
+  printLabels(edited, design);
 };

@@ -2,13 +2,26 @@ import { useMemo, useState } from "react";
 import axios from "axios";
 import { toast } from "sonner";
 import { useQuery } from "@tanstack/react-query";
-import { CheckSquare, Download, FlaskConical, Palette, Printer, RefreshCw, Search, Square, Tag } from "lucide-react";
+import { CheckSquare, Download, FlaskConical, Palette, Pencil, Printer, RefreshCw, Search, Square, Tag } from "lucide-react";
 import DashboardLayoutComponent from "../../../components/common/Dashboard/Dashboard";
 import { useCarbLookup } from "../../../carbTypes";
 import { getCoverageCodeFromMealCounts } from "../../../mealDeliveryLabel";
-import { SAMPLE_LABEL, buildLabel, dietText, formatLabelDate, mergeDesign, printLabels, useLabelSettings } from "../../../labelDesign";
+import {
+  LABEL_TEXTS_KEY,
+  SAMPLE_LABEL,
+  applyLabelText,
+  buildLabel,
+  fetchLabelTexts,
+  formatLabelDate,
+  indexLabelTexts,
+  labelDietText,
+  mergeDesign,
+  printLabels,
+  useLabelSettings,
+} from "../../../labelDesign";
 import { downloadXlsx } from "../../../xlsxWriter";
 import { LabelDesignPopup } from "./LabelDesignPopup";
+import { LabelEditPopup } from "./LabelEditPopup";
 import { LabelPreview, LabelStyles, previewScale } from "./LabelPreview";
 
 const SCOPE = "mpl-saved";
@@ -78,6 +91,7 @@ export const Labels = () => {
   const [sort, setSort] = useState("packing");
   const [selected, setSelected] = useState(() => new Set());
   const [showDesign, setShowDesign] = useState(false);
+  const [editing, setEditing] = useState(null);
 
   const rowsQuery = useQuery({
     queryKey: ["label-rows", date, slot],
@@ -85,15 +99,26 @@ export const Labels = () => {
     enabled: /^\d{4}-\d{2}-\d{2}$/.test(date),
   });
 
+  const textsQuery = useQuery({
+    queryKey: [LABEL_TEXTS_KEY, date, slot],
+    queryFn: () => fetchLabelTexts(date, slot),
+    enabled: /^\d{4}-\d{2}-\d{2}$/.test(date),
+  });
+  const texts = useMemo(() => indexLabelTexts(textsQuery.data), [textsQuery.data]);
+
   const entries = useMemo(
     () =>
-      (rowsQuery.data || []).map((row, index) => ({
-        key: `${row.userId || "row"}-${index}`,
-        index,
-        row,
-        label: buildLabel(row, { coverageCode: getCoverageCodeFromMealCounts(row), date, carbs }),
-      })),
-    [rowsQuery.data, date, carbs]
+      (rowsQuery.data || []).map((row, index) => {
+        const base = buildLabel(row, { coverageCode: getCoverageCodeFromMealCounts(row), date, carbs });
+        return {
+          key: `${row.userId || "row"}-${index}`,
+          index,
+          row,
+          base,
+          label: applyLabelText(base, texts.saved.get(base.id), texts.edits.get(base.id)),
+        };
+      }),
+    [rowsQuery.data, date, carbs, texts]
   );
 
   const carbOptions = useMemo(() => {
@@ -128,6 +153,7 @@ export const Labels = () => {
       byCarb.set(code, (byCarb.get(code) || 0) + 1);
     });
     return {
+      edited: visible.filter((entry) => entry.label.isEdited).length,
       veg: visible.filter((entry) => entry.label.dietType === "veg").length,
       nonVeg: visible.filter((entry) => entry.label.dietType === "non-veg").length,
       byCarb: [...byCarb.entries()].sort((a, b) => compare(a[0], b[0])),
@@ -179,7 +205,7 @@ export const Labels = () => {
         up(label.date),
         label.mobile,
         up(label.macros),
-        up(dietText(label, design)),
+        up(labelDietText(label, design)),
         up(label.carbCode),
         up(label.carbName),
         up(label.tag),
@@ -274,6 +300,9 @@ export const Labels = () => {
               </span>
               <span className="px-2.5 py-1 text-xs font-semibold text-green-800 bg-green-100 rounded-full">{counts.veg} veg</span>
               <span className="px-2.5 py-1 text-xs font-semibold text-red-700 bg-red-50 rounded-full">{counts.nonVeg} non-veg</span>
+              {counts.edited > 0 && (
+                <span className="px-2.5 py-1 text-xs font-semibold text-amber-800 bg-amber-100 rounded-full">{counts.edited} edited</span>
+              )}
               {counts.byCarb.map(([code, count]) => (
                 <span key={code} className="px-2.5 py-1 text-xs font-semibold text-gray-700 bg-gray-100 rounded-full">
                   {code} {count}
@@ -336,15 +365,35 @@ export const Labels = () => {
                         />
                         <span className="text-sm font-semibold text-gray-900 truncate">{entry.label.name || "No name"}</span>
                       </label>
-                      <button
-                        type="button"
-                        onClick={() => print([entry])}
-                        className="flex flex-shrink-0 gap-1.5 items-center px-2.5 py-1.5 text-xs font-semibold rounded-lg text-theme-color-1 hover:bg-green-50"
-                      >
-                        <Printer className="w-3.5 h-3.5" />
-                        Print
-                      </button>
+                      <div className="flex flex-shrink-0 gap-1">
+                        <button
+                          type="button"
+                          onClick={() => setEditing(entry)}
+                          className="flex gap-1.5 items-center px-2.5 py-1.5 text-xs font-semibold text-gray-600 rounded-lg hover:bg-gray-100"
+                        >
+                          <Pencil className="w-3.5 h-3.5" />
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => print([entry])}
+                          className="flex gap-1.5 items-center px-2.5 py-1.5 text-xs font-semibold rounded-lg text-theme-color-1 hover:bg-green-50"
+                        >
+                          <Printer className="w-3.5 h-3.5" />
+                          Print
+                        </button>
+                      </div>
                     </div>
+                    {(entry.label.isEdited || entry.label.hasSavedText) && (
+                      <div className="flex flex-wrap gap-1.5">
+                        {entry.label.isEdited && (
+                          <span className="px-2 py-0.5 text-[11px] font-semibold text-amber-800 bg-amber-100 rounded-full">Edited for this print</span>
+                        )}
+                        {entry.label.hasSavedText && (
+                          <span className="px-2 py-0.5 text-[11px] font-semibold text-blue-700 bg-blue-50 rounded-full">Saved label name or address</span>
+                        )}
+                      </div>
+                    )}
                     <div className="flex justify-center">
                       <LabelPreview label={entry.label} design={design} scope={SCOPE} scale={scale} />
                     </div>
@@ -358,6 +407,20 @@ export const Labels = () => {
           )}
         </div>
       </div>
+
+      {editing && (
+        <LabelEditPopup
+          key={editing.key}
+          entry={editing}
+          saved={texts.saved.get(editing.base.id) || null}
+          edit={texts.edits.get(editing.base.id) || null}
+          design={design}
+          date={date}
+          slot={slot}
+          slotLabel={slotLabel}
+          onClose={() => setEditing(null)}
+        />
+      )}
 
       {showDesign && <LabelDesignPopup settings={settingsQuery.data} previewLabel={previewLabel} onClose={() => setShowDesign(false)} />}
     </DashboardLayoutComponent>

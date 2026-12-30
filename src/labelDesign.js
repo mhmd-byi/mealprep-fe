@@ -115,6 +115,64 @@ export const LONG_SAMPLE_LABEL = {
 
 export const dietText = (label, design) => (label.dietType === "non-veg" ? design.nonVegText : design.vegText);
 
+export const labelDietText = (label, design) => (typeof label.dietLabel === "string" ? label.dietLabel : dietText(label, mergeDesign(design)));
+
+export const LABEL_TEXT_FIELDS = [
+  { key: "name", label: "Name", max: 60 },
+  { key: "address", label: "Address", max: 200, multiline: true },
+  { key: "date", label: "Date", max: 20 },
+  { key: "mobile", label: "Mobile", max: 20 },
+  { key: "macros", label: "Macros line", max: 60 },
+  { key: "diet", label: "Veg / Non Veg wording", max: 12 },
+  { key: "carbCode", label: "Carb type code", max: 12 },
+  { key: "tag", label: "Tag (NEW, L/D)", max: 16 },
+];
+
+export const labelFieldValue = (label, key, design) => (key === "diet" ? labelDietText(label, design) : label[key] || "");
+
+export const applyLabelText = (label, saved, edit) => {
+  let next = label;
+  if (saved && (saved.name || saved.address)) {
+    next = { ...next, ...(saved.name ? { name: saved.name } : {}), ...(saved.address ? { address: saved.address } : {}), hasSavedText: true };
+  }
+  const fields = edit && edit.fields;
+  if (fields && Object.keys(fields).length > 0) {
+    const changes = {};
+    LABEL_TEXT_FIELDS.forEach(({ key }) => {
+      if (typeof fields[key] !== "string") return;
+      if (key === "diet") changes.dietLabel = fields[key];
+      else changes[key] = fields[key];
+    });
+    next = { ...next, ...changes, isEdited: true };
+  }
+  return next;
+};
+
+export const LABEL_TEXTS_KEY = "label-texts";
+
+export const fetchLabelTexts = async (date, slot) =>
+  (await axios.get(api("admin/label-texts"), { ...authHeaders(), params: { ...(date ? { date } : {}), ...(slot ? { slot } : {}) } })).data;
+
+export const indexLabelTexts = (data) => ({
+  saved: new Map((data?.saved || []).map((item) => [String(item.userId), item])),
+  edits: new Map((data?.edits || []).map((item) => [String(item.userId), item])),
+});
+
+export const saveCustomerLabelText = async (userId, text) => (await axios.put(api(`admin/label-texts/customer/${userId}`), text, authHeaders())).data;
+
+export const saveLabelEdit = async (edit) => (await axios.put(api("admin/label-texts/edit"), edit, authHeaders())).data;
+
+export const removeLabelEdit = async (date, slot, userId) => (await axios.delete(api(`admin/label-texts/edit/${date}/${slot}/${userId}`), authHeaders())).data;
+
+export const withLabelTexts = async (labels, { date, slot } = {}) => {
+  try {
+    const texts = indexLabelTexts(await fetchLabelTexts(date, slot));
+    return labels.map((label) => applyLabelText(label, texts.saved.get(label.id), slot ? texts.edits.get(label.id) : null));
+  } catch {
+    return labels;
+  }
+};
+
 const escapeHtml = (value) =>
   String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -129,7 +187,7 @@ const fitAttr = (size) => `data-fit="${Number(size) || 8}"`;
 export const labelHtml = (label, rawDesign) => {
   const d = mergeDesign(rawDesign);
   const { show, sizes } = d;
-  const diet = dietText(label, d);
+  const diet = labelDietText(label, d);
   const barParts = d.barOrder === "carb-first" ? [label.carbCode, diet] : [diet, label.carbCode];
   const parts = [];
   if (show.decorations) parts.push(ORNAMENT);
