@@ -7,11 +7,25 @@ import { VegNonVegIcon } from "../../../components/common/VegNonVegIcon/VegNonVe
 import { useMealLibrary } from "./useMealLibrary";
 import { MealItemForm, emptyMealItemForm } from "./MealItemForm";
 import { failureText, uploadAdminImage } from "../../../utils/imageUpload";
-import { Pencil, Trash2, Search, UploadCloud } from "lucide-react";
+import { ChefHat, Pencil, Trash2, Search, UploadCloud } from "lucide-react";
+import { useActiveCarbTypes } from "../../../carbTypes";
+import { useInventoryQuery, useInventoryRefresh } from "../Inventory/inventoryShared";
+import { RecipePopup } from "./RecipePopup";
 
 const fieldClass = "px-3 py-2 text-sm text-gray-700 bg-white rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-theme-color-1";
 
 const colorFor = (categories, name) => categories.find((c) => c.name === name)?.color || "#898781";
+
+const RecipeChip = ({ info, activeSlugs }) => {
+  if (!info) return <span className="px-2 py-0.5 text-[11px] font-semibold text-gray-500 bg-gray-100 rounded-full whitespace-nowrap">No recipe</span>;
+  const covered = activeSlugs.filter((slug) => info.carbTypeSlugs.includes(slug)).length;
+  const complete = activeSlugs.length > 0 && covered === activeSlugs.length;
+  return (
+    <span className={`px-2 py-0.5 text-[11px] font-semibold rounded-full whitespace-nowrap ${complete ? "text-green-800 bg-green-100" : "text-amber-800 bg-amber-100"}`}>
+      {complete ? "Recipe ready" : `Recipe: ${covered}/${activeSlugs.length} carb types`}
+    </span>
+  );
+};
 
 export const MealLibrary = () => {
   const navigate = useNavigate();
@@ -27,6 +41,12 @@ export const MealLibrary = () => {
   const [imageFile, setImageFile] = useState(null);
   const [isSaving, setIsSaving] = useState(false);
   const [formError, setFormError] = useState(null);
+  const [recipeDish, setRecipeDish] = useState(null);
+  const { data: recipeList = [] } = useInventoryQuery("recipes");
+  const { data: activeCarbTypes = [] } = useActiveCarbTypes();
+  const refreshInventory = useInventoryRefresh();
+  const recipeInfo = new Map(recipeList.map((entry) => [String(entry.libraryItemId), entry]));
+  const activeSlugs = activeCarbTypes.map((carbType) => carbType.slug);
 
   const filteredItems = items.filter((item) => {
     const searchMatch = !search || item.name.toLowerCase().includes(search.toLowerCase());
@@ -208,8 +228,12 @@ export const MealLibrary = () => {
                             {item.servingSize ? ` · ${item.servingSize}` : ""}
                           </p>
                         </div>
+                        <RecipeChip info={recipeInfo.get(String(item._id))} activeSlugs={activeSlugs} />
                         <VegNonVegIcon value={item.dietType} />
                         <p className="w-16 text-sm font-semibold text-right text-gray-900">₹{item.price || 0}</p>
+                        <button type="button" onClick={() => setRecipeDish(item)} className="p-2 text-theme-color-1 rounded-lg hover:bg-green-50" title="Recipe" aria-label="Recipe">
+                          <ChefHat className="w-4 h-4" />
+                        </button>
                         <button type="button" onClick={() => openEdit(item)} className="p-2 text-gray-500 rounded-lg hover:bg-gray-100">
                           <Pencil className="w-4 h-4" />
                         </button>
@@ -242,6 +266,17 @@ export const MealLibrary = () => {
           { label: isSaving ? "Saving..." : "Save Changes", onClick: handleSave, className: "bg-theme-color-1 text-white hover:bg-black" },
         ]}
       />
+      {recipeDish && (
+        <RecipePopup
+          key={recipeDish._id}
+          dish={recipeDish}
+          onClose={() => setRecipeDish(null)}
+          onSaved={() => {
+            setRecipeDish(null);
+            refreshInventory();
+          }}
+        />
+      )}
     </DashboardLayoutComponent>
   );
 };

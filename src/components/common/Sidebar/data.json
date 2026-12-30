@@ -189,6 +189,13 @@
     "adminOnly": true
   },
   {
+    "name": "Inventory",
+    "icon": "Warehouse",
+    "path": "/dashboard/inventory",
+    "requiresSubscription": false,
+    "adminOnly": true
+  },
+  {
     "name": "Expenses",
     "icon": "Wallet",
     "path": "/dashboard/expenses",

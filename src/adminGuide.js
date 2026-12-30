@@ -5,6 +5,7 @@ export const ROUTINE = [
   "Open the Dashboard. Check who is ending soon, any cancellations, and the red numbers in the menu (new À la carte orders and Contact Messages).",
   "Open the Meal Delivery List and load the day's lunch and dinner. Print the packing sheet and the meal labels.",
   "Open the Dietary Stock Report to see how many veg and non-veg meals to buy for.",
+  "In Inventory, record the stock that arrived under Purchases and check the low-stock warnings. After dinner, look at Meal usage for any dish served without a recipe.",
   "Work through À la carte orders: Placed, Confirmed, Out for delivery, Delivered.",
   "Reply to Contact Messages and write anything the team must remember in Notes & Tasks.",
   "Call or WhatsApp customers whose plans are ending soon so they can renew.",
@@ -30,6 +31,10 @@ export const GOOD_TO_KNOW = [
   {
     title: "Test and admin accounts",
     body: "Admin accounts and the test customer are left out of revenue and Recent Activity, so practice orders never distort the numbers. They still appear in lists like À la carte Orders.",
+  },
+  {
+    title: "Stock goes out on its own",
+    body: "After the 10:45 AM lunch and 4:45 PM dinner deliveries, Inventory takes out each dish's ingredients using its recipe for every customer's carb type. A dish with no recipe takes nothing out and is flagged under Meal usage.",
   },
   {
     title: "Nothing is silently changed",
@@ -101,6 +106,19 @@ export const GUIDE_GROUPS = [
         note: "Treat Projected numbers as an estimate, not a purchase order.",
       },
       {
+        path: "/dashboard/inventory",
+        summary: "Stock on hand: what came in, what the meals used, what was wasted, and the opening and closing balance of every item.",
+        can: [
+          "Stock: opening, purchased, used, wasted, corrections and closing for any dates, with stock value, low-stock warnings and an Excel export. Click an item to see every entry.",
+          "Purchases: record stock as it arrives, with the price and supplier. Each purchase is also added to Expenses under Raw Material, unless you untick it.",
+          "Wastage: record stock that was thrown away, with a reason.",
+          "Stock count: enter what is on the shelf. Any difference is saved as a correction, so the balance matches what you counted.",
+          "Meal usage: see what each lunch and dinner took out and which dishes had no recipe. Recalculate a day after fixing a recipe or a menu.",
+          "Items & opening: add stock items and categories, set low-stock levels, and enter the opening balances on the day you start.",
+        ],
+        note: "Usage comes from delivered meals. Veg dishes count for veg customers, non-veg dishes for non-veg customers, and shared dishes like rice and salad for everyone. Recipes are set per carb type on each dish in the Meal Library. An item's unit can't change once it has entries, so add a new item instead.",
+      },
+      {
         path: "/dashboard/add-holiday",
         summary: "Mark non-operational days. Those dates are blocked for meal deliveries and subscriptions.",
         can: ["Add a day the kitchen is closed.", "Customers' estimated plan end dates skip holidays."],
@@ -154,12 +172,21 @@ export const GUIDE_GROUPS = [
       {
         path: "/dashboard/add-menu",
         summary: "Publish a day's menu: a reference photo plus the items being served.",
-        can: ["Upload a reference photo.", "Add items from the Meal Library, or create new ones on the spot.", "Publish so customers see it in Food Menu."],
+        can: [
+          "Upload a reference photo.",
+          "Add items from the Meal Library, or create new ones on the spot.",
+          "Publish so customers see it in Food Menu.",
+          "Dishes picked from the Meal Library stay linked to their recipe, so Inventory knows what they use.",
+        ],
       },
       {
         path: "/dashboard/meal-library",
         summary: "Reusable meal items with pricing, nutrition and customisation, built once and reused on any day's menu.",
-        can: ["Add, edit and organise items.", "Set price, nutrition and customisation options once."],
+        can: [
+          "Add, edit and organise items.",
+          "Set price, nutrition and customisation options once.",
+          "Set each dish's recipe with the chef's hat button: the raw ingredients for one serving, for every carb type. Inventory uses it after each delivery.",
+        ],
       },
       {
         path: "/dashboard/meal-categories",
@@ -236,6 +263,7 @@ export const GUIDE_GROUPS = [
           "Filter by month or dates and see the totals in a chart.",
           "Print the list or save it as a PDF.",
         ],
+        note: "Stock purchases recorded in Inventory appear here under Raw Material. Edit or delete those in Inventory, so the stock and the expense stay in step.",
       },
     ],
   },
@@ -279,8 +307,13 @@ export const GUIDE_GROUPS = [
     modules: [
       {
         path: "/dashboard/audit-log",
-        summary: "Every admin change to a customer's subscription, across everyone, for a chosen period.",
-        can: ["Pick a month and year.", "Filter by Create, Update or Cancel.", "See who made each change and the reason given."],
+        summary: "Every admin change to a customer's subscription, and every account deletion, for a chosen period.",
+        can: [
+          "Pick a month and year.",
+          "Filter by Create, Update, Cancel or Account deleted.",
+          "See who made each change and the reason given.",
+          "Account deletions show whether an admin or the customer did it, their contact details, and the meals and wallet balance that were lost.",
+        ],
       },
       {
         path: "/dashboard/catalog-log",

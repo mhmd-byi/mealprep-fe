@@ -15,6 +15,7 @@ import MacroCalculator from "./pages/Macro-Calculator";
 import Wallet from "./pages/Wallet";
 import ManageReferrals from "./pages/Admin/Referrals";
 import ManageDashboardBanners from "./pages/Admin/DashboardBanners";
+import Inventory from "./pages/Admin/Inventory";
 import AddMeal from "./pages/Admin/Add-Meal";
 import MealLibrary from "./pages/Admin/Meal-Library";
 import MealCategories from "./pages/Admin/Meal-Categories";
@@ -141,6 +142,11 @@ export const routes = [
   {
     path: "/dashboard/dashboard-banners",
     component: ManageDashboardBanners,
+    exact: true,
+  },
+  {
+    path: "/dashboard/inventory",
+    component: Inventory,
     exact: true,
   },
   {

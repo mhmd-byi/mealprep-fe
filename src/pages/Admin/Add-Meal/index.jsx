@@ -356,6 +356,7 @@ const AddMeal = () => {
             cookingStyles: d.form.cookingStyles || [],
             dishTypes: d.form.dishTypes || [],
             category: d.form.category || "",
+            ...(d.libraryId ? { libraryItemId: d.libraryId } : {}),
           },
         }))
       );

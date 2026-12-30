@@ -230,6 +230,61 @@ export const TOURS = {
       },
     ]
   ),
+  inventory: tour(
+    "inventory",
+    "Inventory tour",
+    "/dashboard/inventory",
+    "Recording stock, reading opening and closing balances, and how meals take stock out.",
+    [
+      {
+        title: "Inventory",
+        body: "Inventory keeps track of every stock item: what came in, what the meals used, what was wasted and what is left. Stock goes out on its own after each delivery, using the recipes you set in the Meal Library.",
+      },
+      {
+        target: '[data-tour="inv-tabs"]',
+        title: "Six tabs",
+        body: "Each tab is one job.",
+        points: [
+          "Stock: the opening and closing balance of every item.",
+          "Purchases and Wastage: stock coming in and stock thrown away.",
+          "Stock count: correct the balance to what is really on the shelf.",
+          "Meal usage: what each lunch and dinner took out.",
+          "Items & opening: your stock items and their opening balances.",
+        ],
+      },
+      {
+        target: '[data-tour="inv-setup"]',
+        title: "Getting started",
+        body: "Add your stock items and enter their opening balances in Items & opening. Then add a recipe to each dish in the Meal Library and record purchases as stock arrives.",
+      },
+      {
+        target: '[data-tour="inv-range"]',
+        title: "Choose the dates",
+        body: "The summary covers the dates you pick. Export (Excel) downloads it as a spreadsheet.",
+      },
+      {
+        target: '[data-tour="inv-tiles"]',
+        title: "At a glance",
+        body: "The value of the stock at average cost, what was spent on purchases, items at or under their low-stock level, and the meals counted for stock usage.",
+      },
+      {
+        target: '[data-tour="inv-table"]',
+        title: "Opening to closing",
+        body: "Each row runs from the opening balance to the closing balance: closing = opening + purchased − used − wasted ± count corrections.",
+        points: ["Amber means low stock and red means below zero.", "Click an item to see every entry with a running balance."],
+      },
+      {
+        title: "How meals take stock out",
+        body: "After the 10:45 AM lunch and 4:45 PM dinner deliveries, every dish on the menu takes out its recipe for each customer's carb type.",
+        points: [
+          "Veg dishes count for veg customers, non-veg dishes for non-veg customers, and shared dishes like rice and salad for everyone.",
+          "A dish without a recipe takes nothing out and is flagged in Meal usage. Fix the recipe, then recalculate that day.",
+          "Count your stock every week or month so the balance stays true.",
+        ],
+      },
+    ],
+    { waitFor: '[data-tour="inv-tabs"]' }
+  ),
   notifications: tour(
     "notifications",
     "Notifications tour",
