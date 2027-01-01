@@ -63,6 +63,27 @@ export const outlineButton =
 
 export const cardClass = "p-4 bg-white rounded-2xl border border-gray-100 shadow-sm sm:p-5";
 
+const isBlank = (value) => value === null || value === undefined || value === "";
+
+const compareValues = (a, b) => {
+  if (typeof a === "number" && typeof b === "number") return a - b;
+  return String(a).localeCompare(String(b), "en", { numeric: true, sensitivity: "base" });
+};
+
+export const sortRows = (rows, getter, dir = "asc") =>
+  [...rows].sort((x, y) => {
+    const a = getter(x);
+    const b = getter(y);
+    if (isBlank(a) || isBlank(b)) return isBlank(a) === isBlank(b) ? 0 : isBlank(a) ? 1 : -1;
+    const result = compareValues(a, b);
+    return dir === "asc" ? result : -result;
+  });
+
+export const matchesSearch = (term, values) => {
+  const needle = term.trim().toLowerCase();
+  return !needle || values.some((value) => String(value || "").toLowerCase().includes(needle));
+};
+
 export const itemsByCategory = (items) => {
   const groups = new Map();
   items.forEach((item) => {

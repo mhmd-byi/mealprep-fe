@@ -1,9 +1,9 @@
 import { useMemo, useState } from "react";
-import { AlertTriangle, Boxes, Download, Search } from "lucide-react";
+import { AlertTriangle, Boxes, Download } from "lucide-react";
 import Popup from "../../../components/common/Popup/Popup";
 import { useCarbLookup } from "../../../carbTypes";
 import { downloadCSV } from "../Finance-Dashboard/exportCsv";
-import { EmptyState, RangePicker, Tile } from "./InventoryParts";
+import { EmptyState, FilterSelect, RangePicker, ResultCount, SearchBox, SortTh, Tile, useSort } from "./InventoryParts";
 import {
   KIND_LABELS,
   cardClass,
@@ -11,18 +11,51 @@ import {
   formatINR,
   formatQty,
   formatSignedQty,
-  inputClass,
+  matchesSearch,
   monthStartKey,
   outlineButton,
+  sortRows,
   todayKey,
   useInventoryQuery,
 } from "./inventoryShared";
 
 const csvCell = (value) => `"${String(value ?? "").replace(/"/g, '""')}"`;
 
-const exportSummary = (data) => {
+const STATUS_OPTIONS = [
+  { value: "", label: "All items" },
+  { value: "low", label: "Low stock or below zero" },
+  { value: "below", label: "Below zero" },
+  { value: "moved", label: "Used or bought in these dates" },
+  { value: "idle", label: "No movement in these dates" },
+  { value: "active", label: "Active items only" },
+  { value: "archived", label: "Archived items only" },
+];
+
+const keepStatus = (status) => (line) => {
+  const moved = line.purchased || line.used || line.wasted || line.adjusted;
+  if (status === "low") return line.isLow || line.closing < 0;
+  if (status === "below") return line.closing < 0;
+  if (status === "moved") return Boolean(moved);
+  if (status === "idle") return !moved;
+  if (status === "active") return line.isActive;
+  if (status === "archived") return !line.isActive;
+  return true;
+};
+
+const SORT_VALUE = {
+  name: (line) => line.name,
+  opening: (line) => line.opening,
+  purchased: (line) => line.purchased,
+  used: (line) => line.used,
+  wasted: (line) => line.wasted,
+  adjusted: (line) => line.adjusted,
+  closing: (line) => line.closing,
+  value: (line) => line.value,
+};
+
+const exportSummary = (data, lines) => {
   const header = ["Item", "Category", "Unit", "Opening", "Purchased", "Used in meals", "Wasted", "Count corrections", "Closing", "Avg cost per unit", "Closing value", "Low stock"];
-  const rows = data.lines.map((line) => [
+  const rows = lines.map((line) => [
     line.name,
     line.categoryName,
     line.unit,
@@ -120,18 +153,28 @@ export const StockTab = ({ onGoTo }) => {
   const [range, setRange] = useState({ start: monthStartKey(), end: todayKey() });
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("");
-  const [lowOnly, setLowOnly] = useState(false);
+  const [status, setStatus] = useState("");
+  const [sort, onSort] = useSort({ key: "name", dir: "asc" });
   const [historyItem, setHistoryItem] = useState(null);
   const { data, isLoading } = useInventoryQuery("summary", range);
 
   const lines = useMemo(() => data?.lines || [], [data]);
   const categories = useMemo(() => [...new Set(lines.map((line) => line.categoryName || "Other"))].sort(), [lines]);
-  const visible = lines.filter(
-    (line) =>
-      (!search || line.name.toLowerCase().includes(search.toLowerCase())) &&
-      (!category || (line.categoryName || "Other") === category) &&
-      (!lowOnly || line.isLow || line.closing < 0)
+  const visible = useMemo(
+    () =>
+      sortRows(
+        lines.filter((line) => matchesSearch(search, [line.name]) && (!category || (line.categoryName || "Other") === category)).filter(keepStatus(status)),
+        SORT_VALUE[sort.key],
+        sort.dir
+      ),
+    [lines, search, category, status, sort]
   );
+  const filtered = Boolean(search || category || status);
+  const clearFilters = () => {
+    setSearch("");
+    setCategory("");
+    setStatus("");
+  };
 
   if (!isLoading && lines.length === 0) {
     return (
@@ -157,7 +200,7 @@ export const StockTab = ({ onGoTo }) => {
     <div className="space-y-4">
       <div data-tour="inv-range" className="flex flex-wrap gap-3 justify-between items-center">
         <RangePicker start={range.start} end={range.end} onChange={setRange} />
-        <button type="button" className={outlineButton} disabled={!data} onClick={() => exportSummary(data)}>
+        <button type="button" className={outlineButton} disabled={!data} onClick={() => exportSummary(data, visible)}>
           <Download className="w-4 h-4" />
           Export (Excel)
         </button>
@@ -187,23 +230,18 @@ export const StockTab = ({ onGoTo }) => {
       )}
 
       <div data-tour="inv-table" className={cardClass}>
-        <div className="flex flex-wrap gap-2 items-center mb-3">
-          <div className="flex flex-1 gap-2 items-center px-3 py-2 rounded-lg border border-gray-300 min-w-[180px]">
-            <Search className="w-4 h-4 text-gray-400" />
-            <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search items..." className="w-full text-sm focus:outline-none" />
-          </div>
-          <select value={category} onChange={(e) => setCategory(e.target.value)} className={`${inputClass} w-auto`}>
-            <option value="">All categories</option>
-            {categories.map((name) => (
-              <option key={name} value={name}>
-                {name}
-              </option>
-            ))}
-          </select>
-          <label className="flex gap-2 items-center text-sm text-gray-700">
-            <input type="checkbox" checked={lowOnly} onChange={(e) => setLowOnly(e.target.checked)} className="rounded text-theme-color-1 focus:ring-theme-color-1" />
-            Low stock only
-          </label>
+        <div className="flex flex-wrap gap-2 items-center mb-2">
+          <SearchBox value={search} onChange={setSearch} placeholder="Search items..." />
+          <FilterSelect
+            label="Category"
+            value={category}
+            onChange={setCategory}
+            options={[{ value: "", label: "All categories" }, ...categories.map((name) => ({ value: name, label: name }))]}
+          />
+          <FilterSelect label="Status" value={status} onChange={setStatus} options={STATUS_OPTIONS} />
+        </div>
+        <div className="mb-3">
+          <ResultCount shown={visible.length} total={lines.length} noun="items" filtered={filtered} onClear={clearFilters} />
         </div>
 
         {isLoading ? (
@@ -213,14 +251,14 @@ export const StockTab = ({ onGoTo }) => {
             <table className="w-full text-sm">
               <thead>
                 <tr className="text-xs font-semibold tracking-wide text-left text-gray-500 uppercase border-b border-gray-100">
-                  <th className="py-2 pr-3">Item</th>
-                  <th className="py-2 pr-3 text-right">Opening</th>
-                  <th className="py-2 pr-3 text-right">Purchased</th>
-                  <th className="py-2 pr-3 text-right">Used</th>
-                  <th className="py-2 pr-3 text-right">Wasted</th>
-                  <th className="py-2 pr-3 text-right">Corrections</th>
-                  <th className="py-2 pr-3 text-right">Closing</th>
-                  <th className="py-2 text-right">Value</th>
+                  <SortTh label="Item" column="name" sort={sort} onSort={onSort} />
+                  <SortTh label="Opening" column="opening" sort={sort} onSort={onSort} numeric />
+                  <SortTh label="Purchased" column="purchased" sort={sort} onSort={onSort} numeric />
+                  <SortTh label="Used" column="used" sort={sort} onSort={onSort} numeric />
+                  <SortTh label="Wasted" column="wasted" sort={sort} onSort={onSort} numeric />
+                  <SortTh label="Corrections" column="adjusted" sort={sort} onSort={onSort} numeric />
+                  <SortTh label="Closing" column="closing" sort={sort} onSort={onSort} numeric />
+                  <SortTh label="Value" column="value" sort={sort} onSort={onSort} numeric className="pr-0" />
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
@@ -253,7 +291,7 @@ export const StockTab = ({ onGoTo }) => {
             </table>
             {visible.length === 0 && <p className="py-6 text-center text-sm text-gray-500">No items match.</p>}
             <p className="mt-3 text-xs text-gray-400">
-              Closing = opening + purchased − used − wasted ± count corrections. Click an item to see every entry.
+              Closing = opening + purchased − used − wasted ± count corrections. Click a column heading to sort, and an item to see every entry. Export saves what is shown.
             </p>
           </div>
         )}

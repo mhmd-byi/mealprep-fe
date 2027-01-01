@@ -1,21 +1,49 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { AlertTriangle, Moon, RefreshCw, Sun, UtensilsCrossed } from "lucide-react";
-import { EmptyState, Field, RangePicker } from "./InventoryParts";
+import { EmptyState, Field, FilterSelect, RangePicker, ResultCount, SearchBox } from "./InventoryParts";
 import {
   cardClass,
   errorText,
   formatDate,
   inputClass,
   inventoryApi,
+  matchesSearch,
   monthStartKey,
   outlineButton,
   primaryButton,
+  sortRows,
   todayKey,
   useInventoryQuery,
   useInventoryRefresh,
 } from "./inventoryShared";
+
+const SLOT_OPTIONS = [
+  { value: "", label: "Lunch and dinner" },
+  { value: "lunch", label: "Lunch only" },
+  { value: "dinner", label: "Dinner only" },
+];
+
+const SORT_OPTIONS = [
+  { value: "newest", label: "Sort: newest first" },
+  { value: "oldest", label: "Sort: oldest first" },
+  { value: "most-meals", label: "Sort: most meals served" },
+  { value: "fewest-meals", label: "Sort: fewest meals served" },
+  { value: "most-items", label: "Sort: most stock items used" },
+  { value: "missing", label: "Sort: missing recipes first" },
+];
+
+const runKey = (run) => `${run.date} ${run.slot === "dinner" ? 2 : 1}`;
+
+const SORTS = {
+  newest: [runKey, "desc"],
+  oldest: [runKey, "asc"],
+  "most-meals": [(run) => run.mealsServed, "desc"],
+  "fewest-meals": [(run) => run.mealsServed, "asc"],
+  "most-items": [(run) => run.itemsUsed, "desc"],
+  missing: [(run) => run.missing.reduce((sum, entry) => sum + (entry.portions || 0), 0), "desc"],
+};
 
 const reasonText = (entry, carbName) => {
   if (entry.reason === "not_in_library") return "isn't in the Meal Library, so it has no recipe";
@@ -101,7 +129,30 @@ export const UsageTab = () => {
   const [manual, setManual] = useState({ date: todayKey(), slot: "both" });
   const [busyKey, setBusyKey] = useState("");
   const { data, isLoading } = useInventoryQuery("usage", range);
-  const runs = data?.runs || [];
+  const [slot, setSlot] = useState("");
+  const [dish, setDish] = useState("");
+  const [missingOnly, setMissingOnly] = useState(false);
+  const [sortBy, setSortBy] = useState("newest");
+  const runs = useMemo(() => data?.runs || [], [data]);
+  const visible = useMemo(() => {
+    const [getter, dir] = SORTS[sortBy];
+    return sortRows(
+      runs.filter(
+        (run) =>
+          (!slot || run.slot === slot) &&
+          (!missingOnly || run.missing.length > 0 || (!run.hasMenu && run.mealsServed > 0)) &&
+          matchesSearch(dish, [...run.portions.map((entry) => entry.dishName), ...run.missing.map((entry) => entry.dishName)])
+      ),
+      getter,
+      dir
+    );
+  }, [runs, slot, dish, missingOnly, sortBy]);
+  const filtered = Boolean(slot || dish || missingOnly);
+  const clearFilters = () => {
+    setSlot("");
+    setDish("");
+    setMissingOnly(false);
+  };
   const carbs = new Map((data?.carbTypes || []).map((carbType) => [carbType.slug, carbType]));
   const carbName = (slug) => carbs.get(slug)?.name || (slug === "unknown" ? "no carb type" : slug);
   const carbCode = (slug) => carbs.get(slug)?.shortCode || (slug === "unknown" ? "—" : slug);
@@ -146,8 +197,20 @@ export const UsageTab = () => {
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-3 justify-between items-center">
-        <RangePicker start={range.start} end={range.end} onChange={setRange} />
+      <div className="space-y-2">
+        <div className="flex flex-wrap gap-2 items-center">
+          <RangePicker start={range.start} end={range.end} onChange={setRange} />
+          <FilterSelect label="Meal" value={slot} onChange={setSlot} options={SLOT_OPTIONS} />
+          <FilterSelect label="Sort" value={sortBy} onChange={setSortBy} options={SORT_OPTIONS} />
+          <label className="flex gap-2 items-center text-sm text-gray-700">
+            <input type="checkbox" checked={missingOnly} onChange={(e) => setMissingOnly(e.target.checked)} className="rounded text-theme-color-1 focus:ring-theme-color-1" />
+            Only with missing recipes
+          </label>
+        </div>
+        <div className="flex flex-wrap gap-2 items-center">
+          <SearchBox value={dish} onChange={setDish} placeholder="Search by dish..." />
+        </div>
+        {runs.length > 0 && <ResultCount shown={visible.length} total={runs.length} noun="meals" filtered={filtered} onClear={clearFilters} />}
       </div>
 
       {isLoading ? (
@@ -158,8 +221,12 @@ export const UsageTab = () => {
             Usage is recorded automatically after each delivery once at least one dish has a recipe. To fill in earlier days, recalculate them above.
           </EmptyState>
         </div>
+      ) : visible.length === 0 ? (
+        <div className={cardClass}>
+          <p className="py-6 text-sm text-center text-gray-500">No meals match.</p>
+        </div>
       ) : (
-        runs.map((run) => (
+        visible.map((run) => (
           <RunCard
             key={run._id}
             run={run}

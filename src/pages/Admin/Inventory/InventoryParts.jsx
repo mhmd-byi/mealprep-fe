@@ -1,4 +1,61 @@
+import { useState } from "react";
+import { ChevronDown, ChevronUp, ChevronsUpDown, Search } from "lucide-react";
 import { itemsByCategory, inputClass } from "./inventoryShared";
+
+export const useSort = (initial) => {
+  const [sort, setSort] = useState(initial);
+  const onSort = (key, firstDir = "asc") =>
+    setSort((current) => (current.key === key ? { key, dir: current.dir === "asc" ? "desc" : "asc" } : { key, dir: firstDir }));
+  return [sort, onSort];
+};
+
+export const SortTh = ({ label, column, sort, onSort, numeric = false, className = "" }) => {
+  const active = sort.key === column;
+  const Icon = active ? (sort.dir === "asc" ? ChevronUp : ChevronDown) : ChevronsUpDown;
+  return (
+    <th className={`py-2 pr-3 ${numeric ? "text-right" : ""} ${className}`} aria-sort={active ? (sort.dir === "asc" ? "ascending" : "descending") : "none"}>
+      <button
+        type="button"
+        onClick={() => onSort(column, numeric ? "desc" : "asc")}
+        title={numeric ? "Sort by amount" : "Sort A to Z"}
+        className={`inline-flex gap-1 items-center font-semibold tracking-wide uppercase whitespace-nowrap hover:text-gray-800 ${active ? "text-theme-color-1" : ""}`}
+      >
+        {label}
+        <Icon className={`w-3.5 h-3.5 ${active ? "" : "text-gray-300"}`} />
+      </button>
+    </th>
+  );
+};
+
+export const SearchBox = ({ value, onChange, placeholder = "Search..." }) => (
+  <div className="flex flex-1 gap-2 items-center px-3 py-2 bg-white rounded-lg border border-gray-300 min-w-[180px]">
+    <Search className="w-4 h-4 text-gray-400" />
+    <input value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className="w-full text-sm focus:outline-none" />
+  </div>
+);
+
+export const FilterSelect = ({ value, onChange, options, label }) => (
+  <select value={value} onChange={(e) => onChange(e.target.value)} aria-label={label} className={`${inputClass} w-auto`}>
+    {options.map((option) => (
+      <option key={option.value} value={option.value}>
+        {option.label}
+      </option>
+    ))}
+  </select>
+);
+
+export const ResultCount = ({ shown, total, noun = "entries", filtered, onClear }) => (
+  <div className="flex flex-wrap gap-2 items-center text-xs text-gray-500">
+    <span>
+      Showing <b className="text-gray-700">{shown}</b> of {total} {noun}
+    </span>
+    {filtered && (
+      <button type="button" onClick={onClear} className="font-semibold text-theme-color-1 hover:underline">
+        Clear filters
+      </button>
+    )}
+  </div>
+);
 
 export const RangePicker = ({ start, end, onChange }) => (
   <div className="flex flex-wrap gap-2 items-center text-sm text-gray-600">

@@ -166,6 +166,7 @@ export const GUIDE_GROUPS = [
           "Stock count: enter what is on the shelf. Any difference is saved as a correction, so the balance matches what you counted.",
           "Meal usage: see what each lunch and dinner took out and which dishes had no recipe. Recalculate a day after fixing a recipe or a menu.",
           "Items & opening: add stock items and categories, set low-stock levels, and enter the opening balances on the day you start.",
+          "Sort and filter every list: click a column heading to sort A to Z or by quantity (click again to reverse), and use the search box, category and status filters to narrow it down. Clear filters puts everything back.",
         ],
         note: "Usage comes from delivered meals. Veg dishes count for veg customers, non-veg dishes for non-veg customers, and shared dishes like rice and salad for everyone. Recipes are set per carb type on each dish in the Meal Library. An item's unit can't change once it has entries, so add a new item instead.",
       },

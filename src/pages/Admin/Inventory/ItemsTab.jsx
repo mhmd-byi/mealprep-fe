@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Archive, ArchiveRestore, Package, Pencil, Plus, Tags, Trash2, Warehouse } from "lucide-react";
 import Popup from "../../../components/common/Popup/Popup";
-import { EmptyState, Field } from "./InventoryParts";
+import { EmptyState, Field, FilterSelect, ResultCount, SearchBox, SortTh, useSort } from "./InventoryParts";
 import {
   cardClass,
   errorText,
@@ -12,8 +12,10 @@ import {
   inputClass,
   inventoryApi,
   itemsByCategory,
+  matchesSearch,
   outlineButton,
   primaryButton,
+  sortRows,
   todayKey,
   useInventoryQuery,
   useInventoryRefresh,
@@ -301,14 +303,65 @@ const OpeningPopup = ({ items, onClose, onSaved }) => {
   );
 };
 
+const STATUS_OPTIONS = [
+  { value: "", label: "All items" },
+  { value: "active", label: "Active items only" },
+  { value: "archived", label: "Archived items only" },
+  { value: "low", label: "Low stock or below zero" },
+  { value: "no-opening", label: "Opening balance not set" },
+  { value: "no-recipe", label: "Not in any recipe" },
+  { value: "in-recipe", label: "Used in recipes" },
+];
+
+const keepStatus = (status) => (item) => {
+  if (status === "active") return item.isActive;
+  if (status === "archived") return !item.isActive;
+  if (status === "low") return item.isLow || item.balance < 0;
+  if (status === "no-opening") return !item.opening;
+  if (status === "no-recipe") return !item.recipeCount;
+  if (status === "in-recipe") return item.recipeCount > 0;
+  return true;
+};
+
+const SORT_VALUE = {
+  name: (item) => item.name,
+  unit: (item) => item.unit,
+  balance: (item) => item.balance,
+  reorderLevel: (item) => item.reorderLevel || null,
+  opening: (item) => (item.opening ? item.opening.quantity : null),
+  recipes: (item) => item.recipeCount || 0,
+};
+
 export const ItemsTab = ({ itemsData }) => {
   const refresh = useInventoryRefresh();
   const [form, setForm] = useState(null);
   const [showCategories, setShowCategories] = useState(false);
   const [showOpening, setShowOpening] = useState(false);
-  const items = itemsData?.items || [];
+  const items = useMemo(() => itemsData?.items || [], [itemsData]);
   const activeItems = items.filter((item) => item.isActive);
   const { data: categoryRows = [] } = useInventoryQuery("categories");
+  const [search, setSearch] = useState("");
+  const [category, setCategory] = useState("");
+  const [status, setStatus] = useState("");
+  const [sort, onSort] = useSort({ key: "name", dir: "asc" });
+  const categories = useMemo(() => [...new Set(items.map((item) => item.categoryName || "Other"))].sort(), [items]);
+  const visible = useMemo(
+    () =>
+      sortRows(
+        items
+          .filter((item) => matchesSearch(search, [item.name, item.categoryName]) && (!category || (item.categoryName || "Other") === category))
+          .filter(keepStatus(status)),
+        SORT_VALUE[sort.key],
+        sort.dir
+      ),
+    [items, search, category, status, sort]
+  );
+  const filtered = Boolean(search || category || status);
+  const clearFilters = () => {
+    setSearch("");
+    setCategory("");
+    setStatus("");
+  };
 
   const toggle = async (item) => {
     try {
@@ -355,20 +408,28 @@ export const ItemsTab = ({ itemsData }) => {
           </EmptyState>
         ) : (
           <div className="overflow-x-auto">
+            <div className="mb-3 space-y-2">
+              <div className="flex flex-wrap gap-2 items-center">
+                <SearchBox value={search} onChange={setSearch} placeholder="Search items..." />
+                <FilterSelect label="Category" value={category} onChange={setCategory} options={[{ value: "", label: "All categories" }, ...categories.map((name) => ({ value: name, label: name }))]} />
+                <FilterSelect label="Status" value={status} onChange={setStatus} options={STATUS_OPTIONS} />
+              </div>
+              <ResultCount shown={visible.length} total={items.length} noun="items" filtered={filtered} onClear={clearFilters} />
+            </div>
             <table className="w-full text-sm">
               <thead>
                 <tr className="text-xs font-semibold tracking-wide text-left text-gray-500 uppercase border-b border-gray-100">
-                  <th className="py-2 pr-3">Item</th>
-                  <th className="py-2 pr-3">Unit</th>
-                  <th className="py-2 pr-3 text-right">In stock now</th>
-                  <th className="py-2 pr-3 text-right">Low-stock level</th>
-                  <th className="py-2 pr-3">Opening</th>
-                  <th className="py-2 pr-3">Recipes</th>
+                  <SortTh label="Item" column="name" sort={sort} onSort={onSort} />
+                  <SortTh label="Unit" column="unit" sort={sort} onSort={onSort} />
+                  <SortTh label="In stock now" column="balance" sort={sort} onSort={onSort} numeric />
+                  <SortTh label="Low-stock level" column="reorderLevel" sort={sort} onSort={onSort} numeric />
+                  <SortTh label="Opening" column="opening" sort={sort} onSort={onSort} numeric />
+                  <SortTh label="Recipes" column="recipes" sort={sort} onSort={onSort} numeric />
                   <th className="py-2" />
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
-                {items.map((item) => (
+                {visible.map((item) => (
                   <tr key={item._id} className={item.isActive ? "" : "opacity-60"}>
                     <td className="py-2.5 pr-3">
                       <p className="font-semibold text-gray-900">{item.name}</p>
@@ -382,10 +443,10 @@ export const ItemsTab = ({ itemsData }) => {
                       {formatQty(item.balance, item.unit)}
                     </td>
                     <td className="py-2.5 pr-3 text-right text-gray-600 whitespace-nowrap">{item.reorderLevel ? formatQty(item.reorderLevel, item.unit) : "—"}</td>
-                    <td className="py-2.5 pr-3 text-xs text-gray-600 whitespace-nowrap">
+                    <td className="py-2.5 pr-3 text-xs text-right text-gray-600 whitespace-nowrap">
                       {item.opening ? `${formatQty(item.opening.quantity, item.unit)} on ${formatDate(item.opening.date)}` : <span className="text-amber-600">Not set</span>}
                     </td>
-                    <td className="py-2.5 pr-3 text-xs text-gray-600">{item.recipeCount ? `${item.recipeCount} dish${item.recipeCount === 1 ? "" : "es"}` : "—"}</td>
+                    <td className="py-2.5 pr-3 text-xs text-right text-gray-600">{item.recipeCount ? `${item.recipeCount} dish${item.recipeCount === 1 ? "" : "es"}` : "—"}</td>
                     <td className="py-2.5 text-right whitespace-nowrap">
                       <button type="button" onClick={() => setForm({ item })} className="p-2 text-gray-500 rounded-lg hover:bg-gray-100" aria-label="Edit">
                         <Pencil className="w-4 h-4" />
@@ -403,6 +464,7 @@ export const ItemsTab = ({ itemsData }) => {
                 ))}
               </tbody>
             </table>
+            {visible.length === 0 && <p className="py-6 text-sm text-center text-gray-500">No items match.</p>}
           </div>
         )}
       </div>

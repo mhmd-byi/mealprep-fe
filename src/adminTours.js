@@ -341,7 +341,11 @@ export const TOURS = {
         target: '[data-tour="inv-table"]',
         title: "Opening to closing",
         body: "Each row runs from the opening balance to the closing balance: closing = opening + purchased − used − wasted ± count corrections.",
-        points: ["Amber means low stock and red means below zero.", "Click an item to see every entry with a running balance."],
+        points: [
+          "Amber means low stock and red means below zero.",
+          "Click an item to see every entry with a running balance.",
+          "Click any column heading to sort A to Z or by quantity, and use the search, category and status filters. Every tab has them.",
+        ],
       },
       {
         title: "How meals take stock out",

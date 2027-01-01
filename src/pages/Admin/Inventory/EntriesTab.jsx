@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Pencil, Plus, ShoppingCart, Trash2 } from "lucide-react";
 import Popup from "../../../components/common/Popup/Popup";
-import { EmptyState, Field, ItemSelect, RangePicker } from "./InventoryParts";
+import { EmptyState, Field, FilterSelect, ItemSelect, RangePicker, ResultCount, SearchBox, SortTh, useSort } from "./InventoryParts";
 import {
   PAYMENT_METHODS,
   cardClass,
@@ -12,8 +12,10 @@ import {
   formatQty,
   inputClass,
   inventoryApi,
+  matchesSearch,
   monthStartKey,
   primaryButton,
+  sortRows,
   todayKey,
   useInventoryQuery,
   useInventoryRefresh,
@@ -160,17 +162,64 @@ const EntryFormPopup = ({ kind, entry, items, onClose, onSaved }) => {
   );
 };
 
+const SORT_VALUE = {
+  date: (entry) => `${entry.date} ${entry.createdAt || ""}`,
+  item: (entry) => entry.itemName,
+  quantity: (entry) => Math.abs(entry.quantity),
+  amount: (entry) => entry.amount,
+  unitCost: (entry) => entry.unitCost,
+  detail: (entry) => [entry.supplier, entry.note].filter(Boolean).join(" "),
+  by: (entry) => entry.createdByName,
+};
+
+const distinct = (values) => [...new Set(values.filter(Boolean))].sort((a, b) => a.localeCompare(b, "en", { sensitivity: "base" }));
+
 export const EntriesTab = ({ kind, items }) => {
   const isPurchase = kind === "purchase";
   const refresh = useInventoryRefresh();
   const [range, setRange] = useState({ start: monthStartKey(), end: todayKey() });
   const [itemFilter, setItemFilter] = useState("");
   const [form, setForm] = useState(null);
+  const [search, setSearch] = useState("");
+  const [category, setCategory] = useState("");
+  const [detail, setDetail] = useState("");
+  const [payment, setPayment] = useState("");
+  const [sort, onSort] = useSort({ key: "date", dir: "desc" });
   const params = { kind, ...range, ...(itemFilter ? { itemId: itemFilter } : {}) };
   const { data, isLoading } = useInventoryQuery("movements", params);
-  const entries = data?.movements || [];
   const activeItems = items.filter((item) => item.isActive);
-  const spend = entries.reduce((sum, entry) => sum + (entry.amount || 0), 0);
+
+  const entries = useMemo(() => {
+    const categoryOf = new Map(items.map((item) => [String(item._id), item.categoryName || "Other"]));
+    return (data?.movements || []).map((entry) => ({ ...entry, categoryName: categoryOf.get(String(entry.itemId)) || "Other" }));
+  }, [data, items]);
+
+  const categories = useMemo(() => distinct(entries.map((entry) => entry.categoryName)), [entries]);
+  const details = useMemo(() => distinct(entries.map((entry) => (isPurchase ? entry.supplier : entry.note))), [entries, isPurchase]);
+
+  const visible = useMemo(
+    () =>
+      sortRows(
+        entries.filter(
+          (entry) =>
+            matchesSearch(search, [entry.itemName, entry.supplier, entry.note, entry.createdByName]) &&
+            (!category || entry.categoryName === category) &&
+            (!detail || (isPurchase ? entry.supplier : entry.note) === detail) &&
+            (!payment || (payment === "none" ? !entry.inExpenses : entry.inExpenses && entry.paymentMethod === payment))
+        ),
+        SORT_VALUE[sort.key],
+        sort.dir
+      ),
+    [entries, search, category, detail, payment, isPurchase, sort]
+  );
+  const spend = visible.reduce((sum, entry) => sum + (entry.amount || 0), 0);
+  const filtered = Boolean(search || category || detail || payment);
+  const clearFilters = () => {
+    setSearch("");
+    setCategory("");
+    setDetail("");
+    setPayment("");
+  };
 
   const remove = async (entry) => {
     const message = entry.inExpenses
@@ -202,6 +251,31 @@ export const EntriesTab = ({ kind, items }) => {
       </div>
 
       <div className={cardClass}>
+        {entries.length > 0 && (
+          <div className="mb-3 space-y-2">
+            <div className="flex flex-wrap gap-2 items-center">
+              <SearchBox value={search} onChange={setSearch} placeholder={isPurchase ? "Search item, supplier, note or who..." : "Search item, reason or who..."} />
+              <FilterSelect label="Category" value={category} onChange={setCategory} options={[{ value: "", label: "All categories" }, ...categories.map((name) => ({ value: name, label: name }))]} />
+              {details.length > 0 && (
+                <FilterSelect
+                  label={isPurchase ? "Supplier" : "Reason"}
+                  value={detail}
+                  onChange={setDetail}
+                  options={[{ value: "", label: isPurchase ? "All suppliers" : "All reasons" }, ...details.map((name) => ({ value: name, label: name }))]}
+                />
+              )}
+              {isPurchase && (
+                <FilterSelect
+                  label="Payment"
+                  value={payment}
+                  onChange={setPayment}
+                  options={[{ value: "", label: "Any payment" }, ...PAYMENT_METHODS.map((method) => ({ value: method, label: `Paid by ${method}` })), { value: "none", label: "Not in Expenses" }]}
+                />
+              )}
+            </div>
+            <ResultCount shown={visible.length} total={entries.length} filtered={filtered} onClear={clearFilters} />
+          </div>
+        )}
         {isLoading ? (
           <p className="py-8 text-center text-gray-500">Loading...</p>
         ) : entries.length === 0 ? (
@@ -213,26 +287,34 @@ export const EntriesTab = ({ kind, items }) => {
             <table className="w-full text-sm">
               <thead>
                 <tr className="text-xs font-semibold tracking-wide text-left text-gray-500 uppercase border-b border-gray-100">
-                  <th className="py-2 pr-3">Date</th>
-                  <th className="py-2 pr-3">Item</th>
-                  <th className="py-2 pr-3 text-right">Quantity</th>
-                  {isPurchase && <th className="py-2 pr-3 text-right">Price</th>}
-                  <th className="py-2 pr-3">{isPurchase ? "Supplier / note" : "Reason"}</th>
-                  <th className="py-2 pr-3">By</th>
+                  <SortTh label="Date" column="date" sort={sort} onSort={onSort} />
+                  <SortTh label="Item" column="item" sort={sort} onSort={onSort} />
+                  <SortTh label="Quantity" column="quantity" sort={sort} onSort={onSort} numeric />
+                  {isPurchase && <SortTh label="Price" column="amount" sort={sort} onSort={onSort} numeric />}
+                  {isPurchase && <SortTh label="Per unit" column="unitCost" sort={sort} onSort={onSort} numeric />}
+                  <SortTh label={isPurchase ? "Supplier / note" : "Reason"} column="detail" sort={sort} onSort={onSort} />
+                  <SortTh label="By" column="by" sort={sort} onSort={onSort} />
                   <th className="py-2" />
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
-                {entries.map((entry) => (
+                {visible.map((entry) => (
                   <tr key={entry._id} className="align-top">
                     <td className="py-2.5 pr-3 text-gray-600 whitespace-nowrap">{formatDate(entry.date)}</td>
-                    <td className="py-2.5 pr-3 font-semibold text-gray-900">{entry.itemName}</td>
+                    <td className="py-2.5 pr-3">
+                      <p className="font-semibold text-gray-900">{entry.itemName}</p>
+                      <p className="text-xs text-gray-500">{entry.categoryName}</p>
+                    </td>
                     <td className="py-2.5 pr-3 text-right whitespace-nowrap">{formatQty(Math.abs(entry.quantity), entry.unit)}</td>
                     {isPurchase && (
                       <td className="py-2.5 pr-3 text-right whitespace-nowrap">
                         <p className="font-semibold text-gray-900">{formatINR(entry.amount)}</p>
-                        <p className="text-xs text-gray-500">{formatINR(entry.unitCost)} / {entry.unit}</p>
                         {entry.inExpenses && <p className="text-[11px] font-semibold text-theme-color-1">In Expenses · {entry.paymentMethod}</p>}
+                      </td>
+                    )}
+                    {isPurchase && (
+                      <td className="py-2.5 pr-3 text-right text-gray-600 whitespace-nowrap">
+                        {formatINR(entry.unitCost)} / {entry.unit}
                       </td>
                     )}
                     <td className="py-2.5 pr-3 text-gray-600">{[entry.supplier, entry.note].filter(Boolean).join(" · ") || "—"}</td>
@@ -249,7 +331,12 @@ export const EntriesTab = ({ kind, items }) => {
                 ))}
               </tbody>
             </table>
-            {isPurchase && <p className="mt-3 text-sm text-right text-gray-700">Total spent: <b>{formatINR(spend)}</b></p>}
+            {visible.length === 0 && <p className="py-6 text-sm text-center text-gray-500">No entries match.</p>}
+            {isPurchase && (
+              <p className="mt-3 text-sm text-right text-gray-700">
+                Total spent{filtered ? " (filtered)" : ""}: <b>{formatINR(spend)}</b>
+              </p>
+            )}
             {data?.truncated && <p className="mt-2 text-xs text-amber-700">Showing the latest 1,000 entries. Narrow the dates to see older ones.</p>}
           </div>
         )}
