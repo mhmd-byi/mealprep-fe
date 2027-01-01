@@ -230,7 +230,7 @@ export const StockTab = ({ onGoTo }) => {
       )}
 
       <div data-tour="inv-table" className={cardClass}>
-        <div className="flex flex-wrap gap-2 items-center mb-2">
+        <div data-tour="inv-filters" className="flex flex-wrap gap-2 items-center mb-2">
           <SearchBox value={search} onChange={setSearch} placeholder="Search items..." />
           <FilterSelect
             label="Category"
@@ -249,7 +249,7 @@ export const StockTab = ({ onGoTo }) => {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead>
+              <thead data-tour="inv-sort">
                 <tr className="text-xs font-semibold tracking-wide text-left text-gray-500 uppercase border-b border-gray-100">
                   <SortTh label="Item" column="name" sort={sort} onSort={onSort} />
                   <SortTh label="Opening" column="opening" sort={sort} onSort={onSort} numeric />

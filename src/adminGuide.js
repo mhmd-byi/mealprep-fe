@@ -159,6 +159,21 @@ export const GUIDE_GROUPS = [
       {
         path: "/dashboard/inventory",
         summary: "Stock on hand: what came in, what the meals used, what was wasted, and the opening and closing balance of every item.",
+        howItWorks: [
+          {
+            title: "Sorting and filtering",
+            points: [
+              "Click a column heading to sort the list by it. Words go A to Z and quantities start with the highest. Click the same heading again to reverse the order. An arrow shows which column is sorted, and empty values always go to the bottom.",
+              "Use the search box and the filters above each list to narrow it down. 'Showing X of Y' tells you how many are hidden, and Clear filters shows everything again.",
+              "Stock: filter by category, or by status: low stock, below zero, used or bought in these dates, no movement in these dates, active or archived. Export (Excel) saves exactly what's on screen, in the same order.",
+              "Purchases: search by item, supplier, note or who recorded it, and filter by category, supplier or payment method (or 'Not in Expenses'). Total spent follows your filters.",
+              "Wastage: search, and filter by category or reason.",
+              "Meal usage: show lunch or dinner only, search by dish, show only meals with missing recipes, and sort by newest, oldest, meals served, stock items used or missing recipes.",
+              "Items & opening: filter by category, or find archived items, low stock, items without an opening balance, and items that are or aren't in any recipe.",
+              "Stock count: show only items not counted yet, counted, counted with a difference, or below zero, and sort by category, name, system quantity or biggest difference.",
+            ],
+          },
+        ],
         can: [
           "Stock: opening, purchased, used, wasted, corrections and closing for any dates, with stock value, low-stock warnings and an Excel export. Click an item to see every entry.",
           "Purchases: record stock as it arrives, with the price and supplier. Each purchase is also added to Expenses under Raw Material, unless you untick it.",
@@ -166,7 +181,7 @@ export const GUIDE_GROUPS = [
           "Stock count: enter what is on the shelf. Any difference is saved as a correction, so the balance matches what you counted.",
           "Meal usage: see what each lunch and dinner took out and which dishes had no recipe. Recalculate a day after fixing a recipe or a menu.",
           "Items & opening: add stock items and categories, set low-stock levels, and enter the opening balances on the day you start.",
-          "Sort and filter every list: click a column heading to sort A to Z or by quantity (click again to reverse), and use the search box, category and status filters to narrow it down. Clear filters puts everything back.",
+          "Sort and filter every list to find things quickly (see Sorting and filtering above).",
         ],
         note: "Usage comes from delivered meals. Veg dishes count for veg customers, non-veg dishes for non-veg customers, and shared dishes like rice and salad for everyone. Recipes are set per carb type on each dish in the Meal Library. An item's unit can't change once it has entries, so add a new item instead.",
       },

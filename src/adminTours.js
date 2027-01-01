@@ -338,13 +338,36 @@ export const TOURS = {
         body: "The value of the stock at average cost, what was spent on purchases, items at or under their low-stock level, and the meals counted for stock usage.",
       },
       {
+        target: '[data-tour="inv-filters"]',
+        title: "Find items fast",
+        body: "When the list gets long, narrow it down.",
+        points: [
+          "Search by item name.",
+          "Pick a category, or a status: low stock, below zero, used or bought in these dates, no movement, active or archived.",
+          "'Showing X of Y' tells you how many are hidden. Clear filters shows everything again.",
+          "Export (Excel) saves exactly what's on screen, in the same order.",
+        ],
+      },
+      {
+        target: '[data-tour="inv-sort"]',
+        title: "Sort any column",
+        body: "Click a column heading to sort by it. Words go A to Z and quantities start with the highest. Click the same heading again to reverse it. The arrow shows which column is sorted, and empty values always go to the bottom.",
+      },
+      {
         target: '[data-tour="inv-table"]',
         title: "Opening to closing",
         body: "Each row runs from the opening balance to the closing balance: closing = opening + purchased − used − wasted ± count corrections.",
+        points: ["Amber means low stock and red means below zero.", "Click an item to see every entry with a running balance."],
+      },
+      {
+        title: "Sorting and filters on every tab",
+        body: "The other tabs work the same way.",
         points: [
-          "Amber means low stock and red means below zero.",
-          "Click an item to see every entry with a running balance.",
-          "Click any column heading to sort A to Z or by quantity, and use the search, category and status filters. Every tab has them.",
+          "Purchases: filter by category, supplier or payment method (or 'Not in Expenses'), and sort by date, item, quantity or price. Total spent follows your filters.",
+          "Wastage: filter by category or reason, and sort by date, item or quantity.",
+          "Meal usage: show lunch or dinner only, search by dish, show only meals with missing recipes, and sort by date or meals served.",
+          "Items & opening: find archived items, low stock, items without an opening balance, or items not in any recipe.",
+          "Stock count: show only items not counted yet or counted with a difference, and sort by name, system quantity or biggest difference.",
         ],
       },
       {
