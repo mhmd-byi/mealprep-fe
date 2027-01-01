@@ -24,6 +24,7 @@ import { useSignup } from "./useSignup";
 import { checkPincode } from "./usePincodeValidation";
 import { MAPS_LINK_HELP } from "../../mapsLink";
 import { checkReferralCode, formatINR } from "../../wallet";
+import { LegalConsent } from "../../components/common/LegalLinks/LegalLinks";
 
 const STEPS = ["Phone", "Details", "Delivery"];
 
@@ -358,6 +359,7 @@ const Signup = () => {
             <AuthButton type="submit" disabled={!pincodeValid || loaderState}>
               {loaderState ? "Creating account..." : "Create account"}
             </AuthButton>
+            <LegalConsent />
           </>
         )}
       </form>

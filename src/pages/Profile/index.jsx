@@ -15,6 +15,7 @@ import { ProfileDetailsFields } from "../../components/common/ProfileDetailsFiel
 import { MapsLink } from "../../components/common/MapsLink/MapsLink";
 import { pickProfileFields } from "../../profileFields";
 import { MAPS_LINK_HELP } from "../../mapsLink";
+import { LegalLinksCard } from "../../components/common/LegalLinks/LegalLinks";
 
 const SESSION_KEYS = ["token", "refreshToken", "tokenExpireDate", "userId"];
 
@@ -346,6 +347,8 @@ const Profile = () => {
                 {isLoading ? "Updating..." : "Update Profile"}
               </button>
             </form>
+
+            <LegalLinksCard />
 
             {userDetails.role !== "admin" && (
               <div className="p-4 sm:p-6 space-y-3 bg-white rounded-2xl border border-red-100 shadow-sm">
